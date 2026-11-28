@@ -10,12 +10,22 @@ var take_progress := 0.0:
 		modulate.a = 1.0 - value
 var collect: Callable
 
-func configure(category: String, title: String, scene: PackedScene, grant: Callable, card: CardData = null) -> void:
+func configure(category: String, title: String, scene: PackedScene, grant: Callable, card: CardData = null, item: Collectible = null) -> void:
 	$Category.text = category
 	$Title.text = title
 	collect = grant
 	$Image.texture = preview.get_texture()
-	if card != null:
+	if item != null:
+		if item.card_scene != null:
+			var tile := item.card_scene.instantiate()
+			if tile is CollectibleCard:
+				tile.item = item
+				tile.position = Vector2(24, 8)
+				preview.add_child(tile)
+			else:
+				tile.free()
+				push_warning("收藏品卡面根节点应继承 CollectibleCard：%s" % item.display_name)
+	elif card != null:
 		var face := FACE.instantiate() as CardView
 		preview.add_child(face)
 		face.show_card(card)

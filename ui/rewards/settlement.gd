@@ -1,9 +1,8 @@
-﻿extends ColorRect
+extends ColorRect
 
 signal departed
 const BUTTON := preload("res://ui/rewards/reward_button.tscn")
-const AMBER := preload("res://public/meshs/living_amber.tscn")
-const TAG := preload("res://collections/templates/watch_tag.tscn")
+const AMBER := preload("res://collections/templates/living_amber.tscn")
 const POOL := preload("res://map/res/data/map_content_pool.tres")
 
 const CARD_PITCH := 278.0
@@ -38,7 +37,7 @@ func _close_gap() -> void:
 	if slot == 0:
 		%Leave.grab_focus()
 
-func populate(player: RunPlayerState, encounter_seed: int) -> void:
+func populate(player: RunPlayerState, encounter_seed: int, pool: CollectionPool, config: CollectionRewardConfig) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = encounter_seed
 	var amount := rng.randi_range(POOL.battle_gold_min, POOL.battle_gold_max)
@@ -46,14 +45,15 @@ func populate(player: RunPlayerState, encounter_seed: int) -> void:
 	if not player.deck.reward_pool.is_empty():
 		var card := player.deck.reward_pool[rng.randi_range(0, player.deck.reward_pool.size()-1)]
 		_offer("战术卡牌", card.display_name, null, player.add_card.bind(card), card)
-	if not player.collectibles.has(TAG):
-		_offer("收藏品", preload("res://collections/scripts/watch_tag.gd").DISPLAY_NAME, TAG, func(): player.collectibles.append(TAG))
+	var item := pool.offer(config, rng)
+	if item != null:
+		_offer("收藏品", item.display_name, null, pool.claim.bind(item), null, item)
 	%Leave.pressed.connect(func(): departed.emit(), CONNECT_ONE_SHOT)
 	%Rewards.get_child(0).grab_focus()
 
-func _offer(category: String, title: String, scene: PackedScene, grant: Callable, card: CardData = null) -> void:
+func _offer(category: String, title: String, scene: PackedScene, grant: Callable, card: CardData = null, item: Collectible = null) -> void:
 	var button = BUTTON.instantiate()
 	button.position.x = %Rewards.get_child_count() * CARD_PITCH
 	%Rewards.add_child(button)
 	button.taken.connect(_close_gap)
-	button.configure(category, title, scene, grant, card)
+	button.configure(category, title, scene, grant, card, item)

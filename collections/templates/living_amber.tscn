@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://2x5lfmmxvwid"]
+
+[ext_resource type="Material" uid="uid://b7eyhufeq08n8" path="res://public/meshs/living_amber.tres" id="1_uxnon"]
+[ext_resource type="ArrayMesh" uid="uid://b5yalvm1pw7sx" path="res://public/meshs/LivingAmber.obj" id="2_38uxu"]
+
+[node name="LivingAmber" type="MeshInstance3D" unique_id=962216550]
+material_override = ExtResource("1_uxnon")
+mesh = ExtResource("2_38uxu")

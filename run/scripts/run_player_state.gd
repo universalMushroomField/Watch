@@ -7,10 +7,21 @@ var max_health: int
 ## 当前生命。
 var health: int
 ## 当前金币。
-var gold: int
+var backpack: RunBackpack
+var _starting_balance: int
+var gold: int:
+	get:
+		return backpack.gold if backpack != null else _starting_balance
+	set(value):
+		if backpack != null:
+			backpack.gold = maxi(value, 0)
+		else:
+			_starting_balance = maxi(value, 0)
 ## 本局使用的卡组，从角色配置复制而来。
 var deck: CardDeck
-var collectibles: Array[PackedScene] = []
+var collectibles: Array[Collectible]:
+	get:
+		return backpack.items if backpack != null else []
 
 
 func _init(initial_max_health: int = 70, starting_gold: int = 50, starting_deck: CardDeck = null) -> void:

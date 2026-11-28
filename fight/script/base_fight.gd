@@ -20,6 +20,9 @@ const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card_sprit
 ## 相邻敌人精灵中心之间的水平间距。
 @export_range(0.0, 1024.0, 1.0, "or_greater") var enemy_spacing: float = 140.0
 
+@export var collection_reward := CollectionRewardConfig.new()
+var collection_rules: Array[CollectionTrigger] = []
+
 var round_count: int = 0
 var cur_stage: BattlePhase.Stage = BattlePhase.Stage.START
 
@@ -158,6 +161,13 @@ func _finish_if_decided() -> bool:
 func _enter_stage(next_stage: BattlePhase.Stage) -> void:
 	cur_stage = next_stage
 	card_manager.effect_processor.enter_stage(next_stage)
+	var target: Enemy
+	for enemy in enemies:
+		if is_instance_valid(enemy) and enemy.health > 0:
+			target = enemy
+			break
+	card_manager.effect_processor.resolve_collections(collection_rules, next_stage, card_manager.sequence,
+		{&"player": player_character, &"target": target, &"enemies": enemies, &"card_manager": card_manager, &"round": round_count})
 
 
 func _has_living_enemy() -> bool:

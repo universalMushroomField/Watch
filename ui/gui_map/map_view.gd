@@ -99,6 +99,7 @@ func _on_node_entered(node: MapNode) -> void:
 
 func _start_battle() -> void:
 	var battle := content_scenes[MapNode.Type.BATTLE].instantiate() as BaseFight
+	run_state.effect_relay.attach(run_state.backpack, battle)
 	battle.player_character.health = run_state.player.health
 	battle.player_character.deck = run_state.player.deck
 	battle.finished.connect(_on_battle_finished.bind(battle), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
@@ -119,7 +120,7 @@ func _on_battle_finished(victory: bool, battle: BaseFight) -> void:
 	if victory:
 		var settlement := preload("res://ui/rewards/settlement.tscn").instantiate()
 		_battle_layer.add_child(settlement)
-		settlement.populate(run_state.player, run_state.run_seed + run_state.act_index * 7919 + run.current_id)
+		settlement.populate(run_state.player, run_state.run_seed + run_state.act_index * 7919 + run.current_id, run_state.collection_pool, battle.collection_reward)
 		settlement.departed.connect(_return_to_map, CONNECT_ONE_SHOT)
 		return
 	_return_to_map()

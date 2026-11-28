@@ -29,6 +29,10 @@ var player_character: CharacterSelectable
 ## 当前这一局的地图进度。
 var map: MapRun
 ## 当前玩家的局内状态（生命、金币、卡组）。
+var backpack: RunBackpack
+var bonus_applier: CollectionBonusApplier
+var effect_relay: CollectionEffectRelay
+var collection_pool: CollectionPool
 var player: RunPlayerState
 
 
@@ -55,6 +59,18 @@ func create_map(layout: HexLayout) -> MapRun:
 		if player_character != null and player_character.deck != null:
 			deck = player_character.deck
 		player = RunPlayerState.new(max_health, starting_gold, deck)
+		backpack = RunBackpack.new()
+		collection_pool = CollectionPool.new()
+		effect_relay = CollectionEffectRelay.new()
+		bonus_applier = CollectionBonusApplier.new()
+		backpack.gold = player.gold
+		player.backpack = backpack
+		# create_map() 会在子视图的 _ready() 里被调用，此时本节点还在初始化子节点，
+		# 不能同步 add_child()，否则会报 "Parent node is busy setting up children"。
+		for service in [backpack, bonus_applier, effect_relay, collection_pool]:
+			add_child.call_deferred(service, true)
+		collection_pool.backpack = backpack
+		bonus_applier.bind(backpack, player)
 	if map == null:
 		map = MapRun.new(map_config, layout)
 		_generate_act()

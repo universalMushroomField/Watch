@@ -4,6 +4,17 @@ extends RefCounted
 var _pending: Array[EffectInstance] = []
 var _stage: BattlePhase.Stage = BattlePhase.Stage.START
 var _draining := false
+var _spent_rules := {}
+
+func resolve_collections(rules: Array[CollectionTrigger], stage: BattlePhase.Stage, sequence: CardSequence, context: Dictionary) -> void:
+	for rule in rules:
+		if rule == null or rule.stage != stage or _spent_rules.has(rule):
+			continue
+		if rule.health_at_most >= 0 and context.player.health > rule.health_at_most:
+			continue
+		if process_effects(rule.effects, sequence, context) and rule.once_per_battle:
+			_spent_rules[rule] = true
+
 
 
 static func can_apply(effects: Array[Effect], context: Dictionary) -> bool:
@@ -15,6 +26,7 @@ static func can_apply(effects: Array[Effect], context: Dictionary) -> bool:
 
 func reset() -> void:
 	_pending.clear()
+	_spent_rules.clear()
 	_stage = BattlePhase.Stage.START
 
 
