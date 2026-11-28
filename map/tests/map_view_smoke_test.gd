@@ -160,7 +160,7 @@ func _run() -> void:
 				_check(view.run_state.player.get_deck_size() == deck_size + 1, "奖励卡加入本局卡组")
 				if rewards.get_child_count() == 3:
 					rewards.get_child(2).pressed.emit()
-				_check(view.run_state.player.collectibles.size() == 1, "铭牌加入本局收藏")
+				_check(view.run_state.player.collectibles.size() == 1, "手记加入本局收藏")
 				settlement.get_node("%Leave").pressed.emit()
 				_check(view.visible and view.run.current_id == node_id, "胜利返回原地图")
 			continue
