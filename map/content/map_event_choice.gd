@@ -1,4 +1,4 @@
-## 未知事件里的一个选项，结算金币、生命和生命上限的变化。
+## 未知事件里的一个选项，结算活性晶珀、生命和生命上限的变化。
 class_name MapEventChoice
 extends Resource
 
@@ -6,7 +6,7 @@ extends Resource
 @export var label: String = "继续"
 ## 结算后显示的说明。
 @export_multiline var result_text: String = ""
-## 金币变化，负数表示失去金币。
+## 活性晶珀变化，负数表示失去活性晶珀。
 @export var gold_delta: int = 0
 ## 生命变化，负数表示失去生命。
 @export var health_delta: int = 0
