@@ -6,6 +6,9 @@
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	win.pressed.connect(_win)
+	%NextStage.pressed.connect(_next_stage)
+	%NextMap.pressed.connect(_next_map)
+	%FreeMove.toggled.connect(_toggle_free_move)
 	%Close.pressed.connect(panel.hide)
 
 func _input(event: InputEvent) -> void:
@@ -17,13 +20,41 @@ func _input(event: InputEvent) -> void:
 	panel.visible = not panel.visible
 	if panel.visible:
 		win.disabled = _battle() == null
-		%Close.grab_focus() if win.disabled else win.grab_focus()
+		var view = _map_view()
+		%NextStage.disabled = view == null or not view.debug_can_advance_stage()
+		%NextMap.disabled = view == null or not view.debug_can_advance()
+		%FreeMove.disabled = view == null
+		%FreeMove.set_pressed_no_signal(view != null and view.run.debug_free_move)
+		%Close.grab_focus()
+
+func _map_view():
+	for view in get_tree().get_nodes_in_group("debug_map_views"):
+		if not view.is_queued_for_deletion() and view.run != null:
+			return view
+	return null
+
+func _next_stage() -> void:
+	var view = _map_view()
+	if view != null and view.debug_can_advance_stage():
+		panel.hide()
+		view.debug_advance_stage()
+
+func _next_map() -> void:
+	var view = _map_view()
+	if view != null and view.debug_can_advance():
+		panel.hide()
+		view._advance_act()
+
+func _toggle_free_move(enabled: bool) -> void:
+	var view = _map_view()
+	if view != null:
+		view.debug_set_free_move(enabled)
 
 func _battle() -> BaseFight:
-	var battle := get_tree().get_first_node_in_group("active_battles") as BaseFight
-	if battle == null or battle.is_queued_for_deletion() or battle.cur_stage == BattlePhase.Stage.FINISHED:
-		return null
-	return battle
+	for battle in get_tree().get_nodes_in_group("active_battles"):
+		if battle is BaseFight and not battle.is_queued_for_deletion() and battle.cur_stage != BattlePhase.Stage.FINISHED:
+			return battle
+	return null
 
 func _win() -> void:
 	panel.hide()

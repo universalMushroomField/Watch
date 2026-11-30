@@ -19,6 +19,15 @@ text = "调试面板"
 [node name="Win" type="Button" parent="Overlay/Center/Actions"]
 unique_name_in_owner = true
 text = "战斗胜利"
+[node name="NextMap" type="Button" parent="Overlay/Center/Actions"]
+unique_name_in_owner = true
+text = "跳转到下一地图"
+[node name="NextStage" type="Button" parent="Overlay/Center/Actions"]
+unique_name_in_owner = true
+text = "跳转到下一极端度阶段"
+[node name="FreeMove" type="CheckButton" parent="Overlay/Center/Actions"]
+unique_name_in_owner = true
+text = "允许任意移动"
 [node name="Close" type="Button" parent="Overlay/Center/Actions"]
 unique_name_in_owner = true
 text = "关闭"
