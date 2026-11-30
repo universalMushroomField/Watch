@@ -24,6 +24,7 @@ script = ExtResource("1_r1ich")
 deck = ExtResource("2_tepe0")
 character_id = "a_1_t"
 character_name = "A"
+health = 30
 sprite = NodePath("AnimatedSprite2D")
 metadata/_custom_type_script = "uid://b73i3n7qwx06n"
 

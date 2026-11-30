@@ -18,13 +18,17 @@ const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card.tscn"
 ## 玩家的定位位置
 @export var player_pos: Node2D
 ## 相邻敌人精灵中心之间的水平间距。
-@export_range(0.0, 1024.0, 1.0, "or_greater") var enemy_spacing: float = 140.0
+@export_range(0.0, 1024.0, 1.0, "or_greater") var enemy_spacing: float = 264.0
 
 @export var collection_reward := CollectionRewardConfig.new()
 var collection_rules: Array[CollectionTrigger] = []
 
 var round_count: int = 0
 var cur_stage: BattlePhase.Stage = BattlePhase.Stage.START
+
+
+func set_backdrop(texture: Texture2D) -> void:
+	$Backdrop.texture = texture
 
 
 func load_group(group: EnemyGroup) -> void:
@@ -44,6 +48,7 @@ func load_group(group: EnemyGroup) -> void:
 
 func _ready() -> void:
 	add_to_group("active_battles")
+	get_viewport().size_changed.connect(prepare)
 	if fight_ui != null:
 		var end_button := fight_ui.get_node_or_null("OverRoundButton") as Button
 		if end_button != null:
@@ -73,16 +78,26 @@ func start_fight(player: CharacterSelectable) -> bool:
 
 ## 玩家放在玩家锚点，敌人从最右侧锚点向左排开。
 func prepare() -> void:
+	var viewport_size := get_viewport_rect().size
+	$Backdrop.size = viewport_size
+	var battle_line := (viewport_size.y - 372.0 + 92.0) * 0.5
+	if player_pos != null:
+		player_pos.position = Vector2(viewport_size.x * 0.18, battle_line)
+	if enemy_pos != null:
+		enemy_pos.position = Vector2(viewport_size.x * 0.82, battle_line)
 	if is_instance_valid(player_character) and is_instance_valid(player_character.sprite) and is_instance_valid(player_pos):
+		player_character.fit_battle_sprite(256.0)
 		player_character.sprite.global_position = player_pos.global_position
 
 	if not is_instance_valid(enemy_pos):
 		return
+	var spacing := minf(enemy_spacing, viewport_size.x * 0.58 / maxi(enemies.size(), 1))
 	for index in range(enemies.size()):
 		var enemy := enemies[index]
 		if not is_instance_valid(enemy) or not is_instance_valid(enemy.sprite):
 			continue
-		var offset := Vector2((index - enemies.size() + 1) * enemy_spacing, 0.0)
+		enemy.fit_battle_sprite(minf(256.0, spacing - 16.0))
+		var offset := Vector2((index - enemies.size() + 1) * spacing, 0.0)
 		enemy.sprite.global_position = enemy_pos.to_global(offset)
 
 

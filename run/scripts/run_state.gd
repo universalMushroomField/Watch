@@ -13,6 +13,11 @@ signal act_started(act_index: int, graph: MapGraph)
 signal act_completed(act_index: int, decay_ratio: float)
 
 enum MapType { 百人斩, 喉舌, 防疫官 }
+const REGION_BACKDROPS := {
+	MapType.百人斩: preload("res://public/art/watch/blade-yard.png"),
+	MapType.喉舌: preload("res://public/art/watch/echo-marsh.png"),
+	MapType.防疫官: preload("res://public/art/watch/spore-ward.png"),
+}
 const POOLS := [preload("res://fight/encounters/executioner.tres"), preload("res://fight/encounters/mouthpiece.tres"), preload("res://fight/encounters/officer.tres")]
 var region_order := MapType.values()
 var map_type: MapType
@@ -92,6 +97,29 @@ func advance_act() -> void:
 		return
 	act_index += 1
 	_generate_act()
+
+
+func _region_seed() -> int:
+	return run_seed + act_index * 7919
+
+
+func encounter_seed() -> int:
+	return _region_seed() + map.current_id
+
+
+## 在战斗节点入树前绑定本次遭遇及单局玩家状态。
+func prepare_battle(battle: BaseFight) -> void:
+	battle.set_backdrop(REGION_BACKDROPS[map_type])
+	battle.load_group(map.get_current_node().enemy_group)
+	effect_relay.attach(backpack, battle)
+	battle.player_character.health = player.health
+	battle.player_character.deck = player.deck
+	fight_system = battle
+
+
+func finish_battle(battle: BaseFight) -> void:
+	player.health = maxi(0, battle.player_character.health)
+	fight_system = null
 
 
 func _generate_act() -> void:

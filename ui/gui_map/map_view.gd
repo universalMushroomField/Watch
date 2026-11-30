@@ -143,17 +143,18 @@ func _enter_content(node: MapNode) -> void:
 	_open_panel(node.get_type_label())
 	var content: PackedScene = content_scenes.get(node.type)
 	if content != null:
-		_choices.add_child(content.instantiate())
+		var panel := content.instantiate()
+		_choices.add_child(panel)
+		if node.type == MapNode.Type.EVENT and panel.has_method("present"):
+			panel.closed.connect(_close_panel, CONNECT_ONE_SHOT)
+			_panel_title.text = panel.present(run_state.player, run_state.encounter_seed())
+			return
 	_add_action(GameText.shared().close_panel_action, _close_panel)
 
 func _start_battle() -> void:
 	var battle := content_scenes[MapNode.Type.BATTLE].instantiate() as BaseFight
-	battle.load_group(run.get_current_node().enemy_group)
-	run_state.effect_relay.attach(run_state.backpack, battle)
-	battle.player_character.health = run_state.player.health
-	battle.player_character.deck = run_state.player.deck
+	run_state.prepare_battle(battle)
 	battle.finished.connect(_on_battle_finished.bind(battle), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
-	run_state.fight_system = battle
 	hide()
 	process_mode = Node.PROCESS_MODE_DISABLED
 	_battle_layer = CanvasLayer.new()
@@ -163,8 +164,7 @@ func _start_battle() -> void:
 
 
 func _on_battle_finished(victory: bool, battle: BaseFight) -> void:
-	run_state.player.health = maxi(0, battle.player_character.health)
-	run_state.fight_system = null
+	run_state.finish_battle(battle)
 	battle.hide()
 	battle.queue_free()
 	if victory:

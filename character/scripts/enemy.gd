@@ -41,6 +41,11 @@ func reset_action_state() -> void:
 	current_state = initial_state
 
 
+func fit_battle_sprite(target_size: float) -> void:
+	super.fit_battle_sprite(target_size)
+	_refresh_intent()
+
+
 func _refresh_intent() -> void:
 	if _intent_view == null:
 		return
@@ -53,9 +58,10 @@ func _refresh_intent() -> void:
 	_intent_view.visible = not text.is_empty()
 	_intent_view.reset_size()
 	var bounds := _sprite_bounds()
+	_intent_view.scale = Vector2.ONE / sprite.scale
 	_intent_view.position = Vector2(
-		bounds.get_center().x - _intent_view.size.x * 0.5,
-		bounds.position.y - _intent_view.size.y - 8.0
+		bounds.get_center().x - _intent_view.size.x * _intent_view.scale.x * 0.5,
+		bounds.position.y - (_intent_view.size.y + 8.0) * _intent_view.scale.y
 	)
 
 

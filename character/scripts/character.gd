@@ -49,7 +49,18 @@ func _refresh_health_bar() -> void:
 	if persistent_armor > 0:
 		armor_text.text += " · 持续甲 %d" % persistent_armor
 	var bounds := _sprite_bounds()
-	_health_bar.position = Vector2(bounds.get_center().x - _health_bar.size.x * 0.5, bounds.end.y + 8.0)
+	_health_bar.scale = Vector2.ONE / sprite.scale
+	_health_bar.position = Vector2(bounds.get_center().x - _health_bar.size.x * _health_bar.scale.x * 0.5, bounds.end.y + 8.0 / sprite.scale.y)
+
+
+## 只在战场使用整数倍缩放，标签保持原字号。
+func fit_battle_sprite(target_size: float) -> void:
+	var bounds := _sprite_bounds()
+	var extent := maxf(bounds.size.x, bounds.size.y)
+	if extent <= 0:
+		return
+	sprite.scale = Vector2.ONE * maxi(1, floori(target_size / extent))
+	_refresh_health_bar()
 
 
 func has_sprite_at(viewport_position: Vector2) -> bool:
