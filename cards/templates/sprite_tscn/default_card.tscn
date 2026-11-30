@@ -1,15 +1,15 @@
 [gd_scene format=3 uid="uid://vr3wbp1durv7"]
 
-[ext_resource type="AnimationLibrary" uid="uid://csqmfeasdf7b6" path="res://public/animations/cards/card_animation.tres" id="2_fbw7b"]
-[ext_resource type="Script" uid="uid://b0y4anj681ef5" path="res://cards/scripts/card_view.gd" id="3_hover"]
+[ext_resource type="Script" uid="uid://b0y4anj681ef5" path="res://cards/scripts/card_view.gd" id="1_yn3ja"]
+[ext_resource type="AnimationLibrary" uid="uid://csqmfeasdf7b6" path="res://public/animations/cards/card_animation.tres" id="2_qkx1u"]
 
 [sub_resource type="StyleBoxFlat" id="CardFace"]
-bg_color = Color(0.20392157, 0.27058824, 0.34901961, 1)
+bg_color = Color(0.20392157, 0.27058825, 0.34901962, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.38431373, 0.47058824, 0.44705882, 1)
+border_color = Color(0.38431373, 0.47058824, 0.44705883, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -46,13 +46,14 @@ _data = {
 }
 
 [node name="DefaultCardSprite" type="Control" unique_id=473818863]
+z_index = 1
 custom_minimum_size = Vector2(128, 128)
 layout_mode = 3
 anchors_preset = 0
 offset_right = 128.0
 offset_bottom = 128.0
 mouse_filter = 2
-script = ExtResource("3_hover")
+script = ExtResource("1_yn3ja")
 
 [node name="Artwork" type="Panel" parent="." unique_id=682080452]
 layout_mode = 0
@@ -67,7 +68,7 @@ offset_left = 8.0
 offset_top = 8.0
 offset_right = 120.0
 offset_bottom = 34.0
-theme_override_colors/font_color = Color(0.94509804, 0.91764706, 0.87450980, 1)
+theme_override_colors/font_color = Color(0.94509804, 0.91764706, 0.8745098, 1)
 theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 text_overrun_behavior = 3
@@ -85,4 +86,4 @@ max_lines_visible = 5
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=940528677]
 libraries/ = SubResource("AnimationLibrary_j5bbo")
-libraries/card_animation = ExtResource("2_fbw7b")
+libraries/card_animation = ExtResource("2_qkx1u")

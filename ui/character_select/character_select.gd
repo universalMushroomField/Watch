@@ -1,6 +1,6 @@
 extends Control
 
-const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card_sprite.tscn")
+const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card.tscn")
 const RUN := preload("res://run/templates/run.tscn")
 @export var characters: Array[PackedScene] = [preload("res://character/templates/character_a.tscn")]
 
