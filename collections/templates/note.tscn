@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://5xms351qmaij"]
 
 [ext_resource type="Script" uid="uid://ctl7xug5c2o8u" path="res://collections/scripts/collectible_card.gd" id="1_bw0dh"]
-[ext_resource type="Texture2D" uid="uid://bp5riably1qnm" path="res://public/ui/icon.svg" id="3_ldd78"]
 
 [node name="CollectibleCard" type="PanelContainer" unique_id=1296288663]
 custom_minimum_size = Vector2(192, 192)
@@ -15,21 +14,3 @@ layout_mode = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-
-[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=1905706079]
-layout_mode = 2
-stretch = true
-
-[node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=2117638532]
-handle_input_locally = false
-size = Vector2i(164, 164)
-render_target_update_mode = 4
-
-[node name="Node2D" type="Node2D" parent="SubViewportContainer/SubViewport" unique_id=664063533]
-
-[node name="Sprite2D" type="Sprite2D" parent="SubViewportContainer/SubViewport/Node2D" unique_id=2108520681]
-position = Vector2(81.5, 76.00001)
-scale = Vector2(1.0859375, 1.0937501)
-texture = ExtResource("3_ldd78")
-
-[node name="Camera2D" type="Camera2D" parent="SubViewportContainer/SubViewport/Node2D" unique_id=680036158]

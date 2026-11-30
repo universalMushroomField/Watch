@@ -41,7 +41,7 @@ func populate(player: RunPlayerState, encounter_seed: int, pool: CollectionPool,
 	var rng := RandomNumberGenerator.new()
 	rng.seed = encounter_seed
 	var amount := rng.randi_range(POOL.battle_gold_min, POOL.battle_gold_max)
-	_offer("物资", "活性精珀 × %d" % amount, AMBER, player.add_gold.bind(amount))
+	_offer("物资", "%s × %d" % [GameText.shared().currency_name, amount], AMBER, player.add_gold.bind(amount))
 	if not player.deck.reward_pool.is_empty():
 		var card := player.deck.reward_pool[rng.randi_range(0, player.deck.reward_pool.size()-1)]
 		_offer("战术卡牌", card.display_name, null, player.add_card.bind(card), card)
