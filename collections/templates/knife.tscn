@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3 uid="uid://bq4knm2xvth0d"]
+
+[ext_resource type="PackedScene" uid="uid://cjw7hx2rkqfnp" path="res://collections/templates/knife_sc.tscn" id="1_view"]
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_knife"]
+viewport_path = NodePath("SubViewport")
+
+[node name="Knife" type="Sprite2D"]
+texture = SubResource("ViewportTexture_knife")
+
+[node name="SubViewport" type="SubViewport" parent="."]
+own_world_3d = true
+transparent_bg = true
+size = Vector2i(512, 512)
+size_2d_override_stretch = true
+
+[node name="KnifeSc" parent="SubViewport" instance=ExtResource("1_view")]

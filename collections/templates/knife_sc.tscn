@@ -1,0 +1,42 @@
+[gd_scene load_steps=5 format=3 uid="uid://cjw7hx2rkqfnp"]
+
+[ext_resource type="PackedScene" uid="uid://dsyea7ooucxt4" path="res://collectibles/dao/dao.fbx" id="1_model"]
+[ext_resource type="Texture2D" uid="uid://yrogh8yxsjx6" path="res://collectibles/dao/dao.png" id="2_texture"]
+
+[sub_resource type="Environment" id="Environment_ambient"]
+background_mode = 0
+ambient_light_source = 2
+ambient_light_color = Color(0.86, 0.9, 1, 1)
+ambient_light_energy = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Material_blade"]
+albedo_texture = ExtResource("2_texture")
+texture_filter = 0
+
+[node name="KnifeSc" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(0.442367, 0, 0, 0, 0.442367, 0, 0, 0, 0.442367, 0, -0.212388, 0)
+
+[node name="jian" parent="Model" index="0"]
+surface_material_override/0 = SubResource("Material_blade")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
+projection = 1
+current = true
+size = 3.61
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_ambient")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, 0, 0.573576, 0.368688, 0.766044, -0.526541, -0.439385, 0.642788, 0.627507, 0, 0, 0)
+light_energy = 0.95
+shadow_enabled = false
+
+[node name="FillLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.939693, 0, 0.34202, 0.0885213, 0.965926, 0.24321, -0.330366, 0.258819, -0.907673, 0, 0, 0)
+light_color = Color(0.75, 0.82, 1, 1)
+light_energy = 0.45
+shadow_enabled = false

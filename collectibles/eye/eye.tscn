@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://dpqycesid5ts1"]
+
+[ext_resource type="PackedScene" uid="uid://18vyxobioipf" path="res://collectibles/眼睛/眼睛.fbx" id="1_p542r"]
+[ext_resource type="Texture2D" uid="uid://cyhep3h86juug" path="res://collectibles/眼睛/mushroom32_split_lut.png" id="2_xbfpe"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xbfpe"]
+shading_mode = 0
+albedo_texture = ExtResource("2_xbfpe")
+texture_filter = 0
+
+[node name="眼睛" unique_id=1482086995 instance=ExtResource("1_p542r")]
+
+[node name="球体_001" parent="." index="0" unique_id=2107949411]
+surface_material_override/0 = SubResource("StandardMaterial3D_xbfpe")
+
+[node name="融球_007" parent="." index="1" unique_id=688373545]
+surface_material_override/0 = SubResource("StandardMaterial3D_xbfpe")
