@@ -12,3 +12,7 @@ run/tests/*.png.import
 ohmygame.json
 .ohmygame/*
 canvas/
+# Local game studio tools
+/.local/Claude-Code-Game-Studios-Codex/
+/.agents/skills/studio-*/
+/.codex/agents/studio-*.toml
