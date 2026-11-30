@@ -19,6 +19,10 @@ var armor: int = 0:
 	set(value):
 		armor = value
 		_refresh_health_bar()
+var persistent_armor := 0:
+	set(value):
+		persistent_armor = value
+		_refresh_health_bar()
 var _blocked_sources: Array[Character] = []
 
 
@@ -42,6 +46,8 @@ func _refresh_health_bar() -> void:
 	text.text = "%d / %d" % [maxi(0, health), capacity]
 	var armor_text := _health_bar.get_node("ArmorText") as Label
 	armor_text.text = "甲 %d" % armor
+	if persistent_armor > 0:
+		armor_text.text += " · 持续甲 %d" % persistent_armor
 	var bounds := _sprite_bounds()
 	_health_bar.position = Vector2(bounds.get_center().x - _health_bar.size.x * 0.5, bounds.end.y + 8.0)
 
@@ -79,7 +85,10 @@ func prepare_damage(amount: int, source: Character = null) -> int:
 		return 0
 	var absorbed := mini(armor, amount)
 	armor -= absorbed
-	return amount - absorbed
+	var remaining := amount - absorbed
+	var persistent_absorbed := mini(persistent_armor, remaining)
+	persistent_armor -= persistent_absorbed
+	return remaining - persistent_absorbed
 
 
 func apply_resolved_damage(amount: int) -> int:

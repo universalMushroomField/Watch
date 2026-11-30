@@ -37,6 +37,7 @@ func get_deck(deck: CardDeck, player_unit: Character = null) -> void:
 			add_child(_default_player)
 		_default_player.health = 1
 		_default_player.armor = 0
+		_default_player.persistent_armor = 0
 		_default_player.clear_damage_blocks()
 		player_unit = _default_player
 	player = player_unit
