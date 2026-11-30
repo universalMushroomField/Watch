@@ -178,11 +178,7 @@ layout_mode = 2
 size_flags_vertical = 3
 vertical_scroll_mode = 2
 
-[node name="PileGridPadding" type="MarginContainer" parent="PileView/Content/PileScroll"]
-layout_mode = 2
-theme_override_constants/margin_top = 60
-
-[node name="PileGrid" type="GridContainer" parent="PileView/Content/PileScroll/PileGridPadding" unique_id=942751872]
+[node name="PileGrid" type="GridContainer" parent="PileView/Content/PileScroll" unique_id=942751872]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 12
