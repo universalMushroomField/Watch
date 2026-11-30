@@ -12,6 +12,7 @@
 | 商店 | 数据结构已定义，UI 与结算未接入 | `map/content/` | [docs/商店系统.md](docs/商店系统.md) |
 | 事件 | 数据结构已定义，3 个示例事件，UI 未接入 | `map/content/` `map/res/data/events/` | [docs/事件系统.md](docs/事件系统.md) |
 | 收集品 | 未开始 | — | [docs/收集品与局外养成.md](docs/收集品与局外养成.md) |
+| 藏品图标 2D 化 | 模板与回归测试已实现，3 个图标，未接入界面 | `collections/templates/` `collections/tests/` | [docs/模型2D化.md](docs/模型2D化.md) |
 | 局外养成与存档 | 未开始 | — | [docs/收集品与局外养成.md](docs/收集品与局外养成.md) |
 | 主题与叙事 | 文案草案（六个极端度阶段、三个 Boss） | — | [docs/主题与叙事.md](docs/主题与叙事.md) |
 
@@ -61,6 +62,8 @@ emm....少女折寿中
 | `map/` | 地图生成、节点、内容资源与地图界面 |
 | `run/` | 单局状态（种子、配置、生命、活性晶珀） |
 | `shop/` | 商店条目与库存数据 |
+| `collections/` | 藏品数据、卡面与 2D 化图标模板（`templates/`）、回归测试（`tests/`） |
+| `collectibles/` | 协作者提供的 3D 模型与贴图源文件，供 `collections/templates/` 的 2D 化图标取景 |
 | `public/` | 全局基础色板 `color_base.tres` 与运行时取色入口 `scripts/art_palette.gd` |
 | `components/` | 通用组件（网格生成、种子生成、地形噪声） |
 | `ui/` | 开始菜单、设置、确认弹窗、字体、主题、界面文案（`ui/text/`）与图标（`public/ui/`） |
@@ -97,6 +100,7 @@ godot --headless --path . -s res://public/tests/art_palette_test.gd
 | [docs/商店系统.md](docs/商店系统.md) | 商店服务、活性晶珀来源、商人台词需求 |
 | [docs/事件系统.md](docs/事件系统.md) | 六类事件、结算数据、与卡组的耦合缺口 |
 | [docs/收集品与局外养成.md](docs/收集品与局外养成.md) | 收集品数据与触发点、局外评价与解锁 |
+| [docs/模型2D化.md](docs/模型2D化.md) | 3D 模型渲染成 sprite 的两场景结构、取景标定、新增步骤与回流测试 |
 | [docs/主题与叙事.md](docs/主题与叙事.md) | 世界设定、智慧个体、六个极端度阶段 |
 | [docs/资源需求.md](docs/资源需求.md) | 文案、美术、音效、数值需求与阻塞项 |
 | [docs/数值表.md](docs/数值表.md) | 各项当前值、生效位置、目标值，以及配了但不生效的项 |
