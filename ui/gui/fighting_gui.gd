@@ -1,7 +1,7 @@
 class_name FightingGui
 extends Control
 
-const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card_sprite.tscn")
+const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card.tscn")
 
 @export_range(1, 20, 1, "or_greater") var cards_per_row: int = 6
 

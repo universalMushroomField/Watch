@@ -1,4 +1,4 @@
-## 一局游戏中随地图推进的玩家状态：生命、金币和卡组。
+## 一局游戏中随地图推进的玩家状态：生命、活性晶珀和卡组。
 class_name RunPlayerState
 extends RefCounted
 
@@ -6,11 +6,22 @@ extends RefCounted
 var max_health: int
 ## 当前生命。
 var health: int
-## 当前金币。
-var gold: int
+## 当前活性晶珀。
+var backpack: RunBackpack
+var _starting_balance: int
+var gold: int:
+	get:
+		return backpack.gold if backpack != null else _starting_balance
+	set(value):
+		if backpack != null:
+			backpack.gold = maxi(value, 0)
+		else:
+			_starting_balance = maxi(value, 0)
 ## 本局使用的卡组，从角色配置复制而来。
 var deck: CardDeck
-var collectibles: Array[PackedScene] = []
+var collectibles: Array[Collectible]:
+	get:
+		return backpack.items if backpack != null else []
 
 
 func _init(initial_max_health: int = 70, starting_gold: int = 50, starting_deck: CardDeck = null) -> void:
@@ -50,12 +61,12 @@ func change_max_health(delta: int) -> void:
 	health = mini(health, max_health)
 
 
-## 增加或扣除金币，金币不会低于 0。
+## 增加或扣除活性晶珀，活性晶珀不会低于 0。
 func add_gold(amount: int) -> void:
 	gold = maxi(gold + amount, 0)
 
 
-## 支付金币，金币不足时返回 false。
+## 支付活性晶珀，活性晶珀不足时返回 false。
 func spend_gold(amount: int) -> bool:
 	if amount < 0 or gold < amount:
 		return false

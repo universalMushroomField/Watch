@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Resource_search"]
 script = ExtResource("2_choice")
 label = "翻找营地"
-result_text = "你找到一些散落的金币，但被碎木划伤了。"
+result_text = "你找到一些散落的活性晶珀，但被碎木划伤了。"
 gold_delta = 15
 health_delta = -5
 

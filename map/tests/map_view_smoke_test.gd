@@ -31,8 +31,9 @@ func _run() -> void:
 	_check(copy.currency_name != "" and copy.currency_icon != null, "文案资源配了货币名与图标")
 	_check(view._gold_label.text == copy.currency_amount_format % [copy.currency_name, view.run_state.player.gold],
 		"顶栏货币按文案资源显示名称与数量")
-	_check(not view._gold_label.text.contains("金币"), "顶栏不再有写死的旧货币名")
-	_check(view._currency_icon.texture == copy.currency_icon and view._currency_icon.visible, "顶栏货币图标来自文案资源")
+	_check(copy.currency_name == "活性晶珀", "货币名为活性晶珀")
+	var amber := view.get_node("%CurrencyIcon/LivingAmber") as Sprite2D
+	_check(amber != null and amber.texture is ViewportTexture and amber.is_visible_in_tree(), "地图顶栏显示活性晶珀场景")
 	_check(view.run.layout != null, "地图使用六边形布局")
 	_check(view._hex_layer != null, "六边形层已创建")
 	var board: HexLayout = view.run.layout
@@ -58,8 +59,8 @@ func _run() -> void:
 	var locations_valid := true
 	for node in view.run.graph.nodes:
 		var location := layer.get_location(node.id)
-		locations_valid = locations_valid and location != null and location.scene_file_path == layer.LOCATION_SCENES[node.type].resource_path and view.content_scenes.has(node.type)
-	_check(locations_valid, "每个地点加载对应类型的独立场景及内容资源")
+		locations_valid = locations_valid and location != null and location.scene_file_path == layer.LOCATION_SCENE.resource_path and location.palette_index == layer.get_location(view.run.graph.start_id).palette_index and view.content_scenes.has(node.type)
+	_check(locations_valid, "所有地点共用模板并统一基础色并按类型加载内容")
 	var attached := true
 	var planar := true
 	var edges := 0
@@ -160,7 +161,7 @@ func _run() -> void:
 				_check(view.run_state.player.get_deck_size() == deck_size + 1, "奖励卡加入本局卡组")
 				if rewards.get_child_count() == 3:
 					rewards.get_child(2).pressed.emit()
-				_check(view.run_state.player.collectibles.size() == 1, "铭牌加入本局收藏")
+				_check(view.run_state.player.collectibles.size() == 1, "手记加入本局收藏")
 				settlement.get_node("%Leave").pressed.emit()
 				_check(view.visible and view.run.current_id == node_id, "胜利返回原地图")
 			continue

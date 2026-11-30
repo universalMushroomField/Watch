@@ -2,6 +2,8 @@
 class_name MapNode
 extends RefCounted
 
+var enemy_group: EnemyGroup
+
 ## 地点类型。
 enum Type {
 	START,

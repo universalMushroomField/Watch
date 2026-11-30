@@ -4,6 +4,20 @@ extends Character
 @export var action_states: Array[EnemyActionState] = []
 @export var initial_state: int = 0
 
+@export var use_encounter_budget := false
+
+## 双状态巡逻兵使用每个实例独立的行动和效果，避免覆盖其他战斗。
+func configure_patrol(attack: int, guard: int, opening_state: int) -> void:
+	action_states = action_states.duplicate_deep(Resource.DEEP_DUPLICATE_ALL)
+	var strike := action_states[0].effects[0] as DamageEffect
+	var block := action_states[1].effects[0] as ArmorEffect
+	strike.amount = attack
+	block.amount = guard
+	action_states[0].intent_text = "攻击 · %d 点伤害" % attack
+	action_states[1].intent_text = "防御 · %d 点护甲" % guard
+	initial_state = opening_state
+	health += attack + guard
+
 const INTENT_VIEW := preload("res://ui/character/enemy_intent.tscn")
 
 var _intent_view: Label

@@ -21,6 +21,9 @@ const STAGE_STEPS := [0, 12, 24, 32, 48, 64]
 const STAGE_NAMES := ["生境扩张", "菌核耐火化", "假性隐生化", "根系耗地化", "侵略性拟态", "自毁性利己"]
 
 signal first_hub_activated(node: MapNode)
+var enemy_pool: EnemyPool
+var encounter_rng := RandomNumberGenerator.new()
+var debug_free_move := false
 var extreme_steps := 0
 var _hub_support_used := false
 var _visited_ids := {}
@@ -34,6 +37,7 @@ func _init(map_config: MapConfig, hex_layout: HexLayout) -> void:
 ## 根据本幕种子重新生成地图，清空幕内探索记录。
 func generate(act_seed: int) -> void:
 	assert(layout != null, "创建地图前必须提供拟合后的棋盘布局。")
+	encounter_rng.seed = act_seed
 	graph = MapGenerator.new(config, layout).generate(act_seed)
 	_visited_ids.clear()
 	_hub_support_used = false
@@ -73,6 +77,8 @@ func can_travel_to(node_id: int) -> bool:
 	if graph == null or is_act_cleared():
 		return false
 	var node := graph.get_node_by_id(node_id)
+	if debug_free_move:
+		return node != null and node.id != current_id
 	if node == null or node.visited:
 		return false
 	for visited_id in _visited_ids:
@@ -135,8 +141,12 @@ func travel_to(node_id: int) -> bool:
 		return false
 	current_id = node_id
 	var node := graph.get_node_by_id(node_id)
+	if node.visited:
+		return true
 	_mark_visited(node_id)
 	extreme_steps += 1
+	if enemy_pool and node.type in [MapNode.Type.BATTLE, MapNode.Type.ELITE, MapNode.Type.BOSS]:
+		node.enemy_group = enemy_pool.choose(get_extreme_stage(), node.type, encounter_rng)
 	if node.type == MapNode.Type.HUB and not _hub_support_used:
 		_hub_support_used = true
 		first_hub_activated.emit(node)

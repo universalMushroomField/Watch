@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Resource_help"]
 script = ExtResource("2_choice")
 label = "帮他一把"
-result_text = "旅人留下一些金币，匆匆离开。"
+result_text = "旅人留下一些活性晶珀，匆匆离开。"
 gold_delta = 20
 health_delta = -8
 

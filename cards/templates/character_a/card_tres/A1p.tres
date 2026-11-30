@@ -6,13 +6,13 @@
 
 [sub_resource type="Resource" id="Effect"]
 script = ExtResource("2_10ssk")
-amount = 1
+amount = 2
 all_enemies = true
 
 [resource]
 script = ExtResource("1")
 id = &"A1p"
 display_name = "横扫"
-description = "消耗任意位置的攻守，对每个敌人造成1点伤害。"
+description = "消耗任意位置的攻守，对每个敌人造成2点伤害。"
 sequence_cost = Array[int]([0, 1])
 effects = Array[ExtResource("1_mdfe4")]([SubResource("Effect")])

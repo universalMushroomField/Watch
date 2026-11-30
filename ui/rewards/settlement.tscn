@@ -1,4 +1,4 @@
-﻿[gd_scene format=3]
+[gd_scene format=3]
 [ext_resource type="AnimationLibrary" path="res://public/animations/rewards/slide.tres" id="Motion"]
 [ext_resource type="Script" path="res://ui/rewards/settlement.gd" id="1"]
 [node name="Settlement" type="ColorRect"]

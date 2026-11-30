@@ -15,16 +15,7 @@ const HOVER_PATH := preload("res://map/templates/path/hover_path.tscn")
 const VERTICAL_TRIM := preload("res://map/templates/path/vertical_trim.tscn")
 const HIGHLIGHT := preload("res://map/templates/node/highlight.tscn")
 
-const LOCATION_SCENES := {
-	MapNode.Type.START: preload("res://map/templates/node/start.tscn"),
-	MapNode.Type.BATTLE: preload("res://map/templates/node/battle.tscn"),
-	MapNode.Type.ELITE: preload("res://map/templates/node/elite.tscn"),
-	MapNode.Type.EVENT: preload("res://map/templates/node/event.tscn"),
-	MapNode.Type.SHOP: preload("res://map/templates/node/shop.tscn"),
-	MapNode.Type.REST: preload("res://map/templates/node/rest.tscn"),
-	MapNode.Type.HUB: preload("res://map/templates/node/hub.tscn"),
-	MapNode.Type.BOSS: preload("res://map/templates/node/boss.tscn"),
-}
+const LOCATION_SCENE := preload("res://map/templates/node/location.tscn")
 
 
 ## 地形网格，用来读取地表高度。
@@ -137,7 +128,7 @@ func refresh() -> void:
 		var location := get_location(node.id)
 		if location == null:
 			continue
-		location.label.text = node.get_short_label()
+		location.set_label_text(node.get_short_label())
 		location.apply_state(_node_state(node, reachable), node.id == _hover_id)
 
 
@@ -374,8 +365,7 @@ func get_location(node_id: int) -> MapLocation:
 func _create_tiles() -> void:
 	var project_font := load(ProjectSettings.get_setting("gui/theme/custom_font")) as Font
 	for node in run.graph.nodes:
-		var scene: PackedScene = LOCATION_SCENES[node.type]
-		var location := scene.instantiate() as MapLocation
+		var location := LOCATION_SCENE.instantiate() as MapLocation
 		location.name = "Hex_%d" % node.id
 		tiles_root.add_child(location)
 		var center := _node_vertex(node)

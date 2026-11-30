@@ -9,18 +9,18 @@ extends Node2D
 signal act_started(act_index: int, graph: MapGraph)
 signal act_completed(act_index: int, decay_ratio: float)
 
+enum MapType { 百人斩, 喉舌, 防疫官 }
+const POOLS := [preload("res://fight/encounters/executioner.tres"), preload("res://fight/encounters/mouthpiece.tres"), preload("res://fight/encounters/officer.tres")]
+var region_order := MapType.values()
+var map_type: MapType
+var completed := false
 var act_index := 0
 
 ## 本局种子。为 0 时在初始化阶段从 SeedGenerator 取当前单局种子。
 @export var run_seed: int = 0
 ## 地图生成参数，留空时使用默认配置。
 @export var map_config: MapConfig = preload("res://map/res/data/map_config.tres")
-## 本局使用的角色卡组，会在开局时复制一份。
-@export var starting_deck: CardDeck = preload("res://cards/templates/character_a/deck.tres")
-## 玩家初始生命上限。
-@export var max_health: int = 70
-## 玩家初始金币。
-@export var starting_gold: int = 50
+const DEFAULT_CHARACTER := preload("res://character/templates/character_a.tscn")
 ### 战斗场景，根据实际战斗节点提供
 var fight_system: BaseFight
 ### 玩家角色，存在时优先使用它自己的卡组，由单局开始后角色选择后提供
@@ -28,7 +28,11 @@ var player_character: CharacterSelectable
 
 ## 当前这一局的地图进度。
 var map: MapRun
-## 当前玩家的局内状态（生命、金币、卡组）。
+## 当前玩家的局内状态（生命、活性晶珀、卡组）。
+var backpack: RunBackpack
+var bonus_applier: CollectionBonusApplier
+var effect_relay: CollectionEffectRelay
+var collection_pool: CollectionPool
 var player: RunPlayerState
 
 
@@ -51,25 +55,51 @@ func create_map(layout: HexLayout) -> MapRun:
 		return null
 	prepare()
 	if player == null:
-		var deck := starting_deck
-		if player_character != null and player_character.deck != null:
-			deck = player_character.deck
-		player = RunPlayerState.new(max_health, starting_gold, deck)
+		var character := player_character
+		if character == null:
+			character = DEFAULT_CHARACTER.instantiate() as CharacterSelectable
+		player = RunPlayerState.new(character.health, character.starting_amber, character.deck)
+		if player_character == null:
+			character.free()
+		backpack = RunBackpack.new()
+		collection_pool = CollectionPool.new()
+		effect_relay = CollectionEffectRelay.new()
+		bonus_applier = CollectionBonusApplier.new()
+		backpack.gold = player.gold
+		player.backpack = backpack
+		# create_map() 会在子视图的 _ready() 里被调用，此时本节点还在初始化子节点，
+		# 不能同步 add_child()，否则会报 "Parent node is busy setting up children"。
+		for service in [backpack, bonus_applier, effect_relay, collection_pool]:
+			add_child.call_deferred(service, true)
+		collection_pool.backpack = backpack
+		bonus_applier.bind(backpack, player)
 	if map == null:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = run_seed
+		for i in range(region_order.size() - 1, 0, -1):
+			var j := rng.randi_range(0, i)
+			var previous: int = region_order[i]
+			region_order[i] = region_order[j]
+			region_order[j] = previous
 		map = MapRun.new(map_config, layout)
 		_generate_act()
 	return map
 
 
 func advance_act() -> void:
-	if map == null:
+	if map == null or completed:
 		return
 	act_completed.emit(act_index, map.get_decay_ratio())
+	if act_index == region_order.size() - 1:
+		completed = true
+		return
 	act_index += 1
 	_generate_act()
 
 
 func _generate_act() -> void:
+	map_type = region_order[act_index]
+	map.enemy_pool = POOLS[map_type]
 	map.generate(run_seed + act_index * 7919)
 	act_started.emit(act_index, map.graph)
 

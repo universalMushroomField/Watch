@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://rqls3gamiye0" path="res://ui/gui/sequence_selector.gd" id="2_sequence"]
 
 [node name="FightingGui" type="Control" unique_id=202914131]
+z_index = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -131,13 +132,14 @@ text = "取消"
 
 [node name="PileView" type="ColorRect" parent="." unique_id=1946164332]
 visible = false
+z_index = 1
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.07
 anchor_top = 0.12
 anchor_right = 0.93
 anchor_bottom = 0.88
-color = Color(0.12549020, 0.12156863, 0.13725490, 0.97)
+color = Color(0.1254902, 0.12156863, 0.1372549, 0.97)
 
 [node name="Content" type="VBoxContainer" parent="PileView" unique_id=1674753385]
 layout_mode = 1
@@ -174,15 +176,12 @@ horizontal_alignment = 1
 
 [node name="PileScroll" type="ScrollContainer" parent="PileView/Content" unique_id=517435765]
 unique_name_in_owner = true
+clip_contents = false
 layout_mode = 2
 size_flags_vertical = 3
 vertical_scroll_mode = 2
 
-[node name="PileGridPadding" type="MarginContainer" parent="PileView/Content/PileScroll"]
-layout_mode = 2
-theme_override_constants/margin_top = 60
-
-[node name="PileGrid" type="GridContainer" parent="PileView/Content/PileScroll/PileGridPadding" unique_id=942751872]
+[node name="PileGrid" type="GridContainer" parent="PileView/Content/PileScroll" unique_id=942751872]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 12

@@ -44,6 +44,7 @@ animations = [{
 [node name="TestEnemy" type="Node" unique_id=1144898570 node_paths=PackedStringArray("sprite")]
 script = ExtResource("1")
 action_states = Array[ExtResource("2")]([SubResource("AttackState"), SubResource("DefenseState")])
+use_encounter_budget = true
 character_id = "test_enemy"
 character_name = "测试敌人"
 health = 1

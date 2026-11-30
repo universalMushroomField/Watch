@@ -32,6 +32,8 @@ var state: State = State.UNREACHED
 const CURRENT_LABEL_SCALE := 1.25
 
 var _type_color := Color.WHITE
+var _glyph_view := SubViewport.new()
+var _glyph := Label.new()
 var _label_height := 0.0
 var _attachment_material := StandardMaterial3D.new()
 var _interaction_material := StandardMaterial3D.new()
@@ -46,6 +48,42 @@ func _ready() -> void:
 	_paint_marker(attachment, _attachment_material)
 	_paint_marker(interaction, _interaction_material)
 	apply_state(State.UNREACHED)
+
+
+func set_label_text(value: String) -> void:
+	if _glyph_view.get_parent() != null:
+		if label.text != value:
+			label.text = value
+			_glyph.text = value
+			_glyph_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+		return
+	label.text = value
+	label.layers = 0
+	_glyph_view.transparent_bg = true
+	_glyph_view.disable_3d = true
+	_glyph_view.gui_disable_input = true
+	add_child(_glyph_view)
+	_glyph.text = value
+	if label.font != null:
+		_glyph.add_theme_font_override("font", label.font)
+	_glyph.add_theme_font_size_override("font_size", label.font_size)
+	_glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_glyph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_glyph_view.add_child(_glyph)
+	_glyph_view.size = Vector2i(_glyph.get_combined_minimum_size().ceil()) + Vector2i.ONE * (2 * label.outline_size + 4)
+	_glyph.size = _glyph_view.size
+	_glyph_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://public/shaders/node/node_text_pixelate.gdshader")
+	material.render_priority = label.render_priority
+	material.set_shader_parameter("glyph", _glyph_view.get_texture())
+	var quad := QuadMesh.new()
+	quad.size = Vector2(_glyph_view.size) * label.pixel_size
+	var display := MeshInstance3D.new()
+	display.mesh = quad
+	display.material_override = material
+	display.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	label.add_child(display)
 
 
 ## 本地点类型在色板里的颜色。
@@ -81,6 +119,9 @@ func apply_state(next_state: State, hovered: bool = false) -> void:
 	_attachment_material.albedo_color = get_state_color(next_state)
 	_interaction_material.albedo_color = get_state_color(next_state)
 	label.modulate = get_label_color(next_state, hovered)
+	if _glyph.modulate != label.modulate:
+		_glyph.modulate = label.modulate
+		_glyph_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	label.scale = Vector3.ONE * (CURRENT_LABEL_SCALE if next_state == State.CURRENT else 1.0)
 	set_label_offset(0.0)
 	_apply_highlight(next_state, hovered)

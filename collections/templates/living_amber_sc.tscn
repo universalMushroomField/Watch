@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://c58n0d317rdow"]
+
+[ext_resource type="ArrayMesh" uid="uid://b5yalvm1pw7sx" path="res://public/meshs/LivingAmber.obj" id="1_rssbw"]
+[ext_resource type="Material" uid="uid://b7eyhufeq08n8" path="res://public/meshs/living_amber.tres" id="2_j22iw"]
+
+[node name="LivingAmberSc" type="Node3D" unique_id=1889151787]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=2094215028]
+mesh = ExtResource("1_rssbw")
+surface_material_override/0 = ExtResource("2_j22iw")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=588668544]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 12)
+projection = 1
+size = 3.61
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=179649031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3925974, 2.9996567, 0)
+light_energy = 3.684

@@ -1,6 +1,9 @@
 [gd_resource type="StandardMaterial3D" format=3 uid="uid://b7eyhufeq08n8"]
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6vd2c"]
+
 [resource]
+next_pass = SubResource("ShaderMaterial_6vd2c")
 albedo_color = Color(0.6392157, 0.19607843, 0.18823528, 1)
 metallic_specular = 0.85
 roughness = 0.055

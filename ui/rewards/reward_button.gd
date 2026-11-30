@@ -1,7 +1,7 @@
-﻿extends Button
+extends Button
 
-const FACE := preload("res://cards/templates/sprite_tscn/default_card_sprite.tscn")
-@onready var preview: SubViewport = $Preview
+const FACE := preload("res://cards/templates/sprite_tscn/default_card.tscn")
+@onready var preview: Control = $Preview
 signal taken
 var take_progress := 0.0:
 	set(value):
@@ -10,29 +10,36 @@ var take_progress := 0.0:
 		modulate.a = 1.0 - value
 var collect: Callable
 
-func configure(category: String, title: String, scene: PackedScene, grant: Callable, card: CardData = null) -> void:
+func configure(category: String, title: String, scene: PackedScene, grant: Callable, card: CardData = null, item: Collectible = null) -> void:
 	$Category.text = category
 	$Title.text = title
 	collect = grant
-	$Image.texture = preview.get_texture()
-	if card != null:
-		var face := FACE.instantiate() as CardView
-		preview.add_child(face)
-		face.show_card(card)
-		face.position = Vector2(24, 8)
-		face.scale = Vector2(1.5, 1.5)
-		face.process_mode = Node.PROCESS_MODE_DISABLED
-	else:
-		var model := scene.instantiate() as Node3D
-		preview.add_child(model)
-		var camera := Camera3D.new()
-		preview.add_child(camera)
-		camera.position = Vector3(0, 1, 5)
-		camera.look_at(Vector3(0, 0.8, 0))
-		var light := DirectionalLight3D.new()
-		preview.add_child(light)
-		light.rotation_degrees = Vector3(-38,-30,0)
-		light.light_energy = 1.7
+	var visual_scene := scene
+	if item != null:
+		visual_scene = item.card_scene
+	elif card != null:
+		visual_scene = FACE
+	if visual_scene != null:
+		var visual := visual_scene.instantiate()
+		if visual is CanvasItem:
+			preview.add_child(visual)
+			if visual is CardView:
+				visual.show_card(card)
+				visual.set_process(false)
+				visual.scale = Vector2(1.5, 1.5)
+			elif visual is CollectibleCard:
+				visual.item = item
+			if visual is Control:
+				visual.position = (preview.size - visual.size * visual.scale) * 0.5
+			elif visual is Node2D:
+				visual.position = preview.size * 0.5
+				if visual is Sprite2D and visual.texture != null:
+					var extent: Vector2 = visual.get_rect().size * visual.scale.abs()
+					if extent.x > 0 and extent.y > 0:
+						visual.scale *= minf(preview.size.x / extent.x, preview.size.y / extent.y)
+		else:
+			push_warning("奖励预览需要二维场景：" + visual_scene.resource_path)
+			visual.free()
 	pressed.connect(_claim)
 
 func _claim() -> void:

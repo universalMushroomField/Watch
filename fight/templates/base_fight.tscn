@@ -15,10 +15,6 @@ fight_ui = NodePath("UILayer/Gui")
 enemy_pos = NodePath("EnemyPosition")
 player_pos = NodePath("PlayerPosition")
 
-[node name="UILayer" type="CanvasLayer" parent="." unique_id=631134591]
-
-[node name="Gui" parent="UILayer" unique_id=202914131 instance=ExtResource("2_a6gbt")]
-
 [node name="CardManager" type="Node" parent="." unique_id=590390513]
 script = ExtResource("3_p2c5i")
 metadata/_custom_type_script = "uid://ctot6ggi73n7b"
@@ -38,3 +34,7 @@ character_name = "test_enemy"
 [node name="TestEnemy2" parent="." unique_id=1929864211 instance=ExtResource("5_1hogq")]
 
 [node name="TestEnemy3" parent="." unique_id=1521195439 instance=ExtResource("5_1hogq")]
+
+[node name="UILayer" type="CanvasLayer" parent="." unique_id=631134591]
+
+[node name="Gui" parent="UILayer" unique_id=202914131 instance=ExtResource("2_a6gbt")]

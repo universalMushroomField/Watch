@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://dqq1voienxij7"]
+
+[ext_resource type="PackedScene" uid="uid://c58n0d317rdow" path="res://collections/templates/living_amber_sc.tscn" id="1_k8yqh"]
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_ujkg3"]
+viewport_path = NodePath("SubViewport")
+
+[node name="LivingAmber" type="Sprite2D" unique_id=126664829]
+texture = SubResource("ViewportTexture_ujkg3")
+
+[node name="SubViewport" type="SubViewport" parent="." unique_id=945238964]
+own_world_3d = true
+transparent_bg = true
+size_2d_override_stretch = true
+
+[node name="LivingAmberSc" parent="SubViewport" unique_id=1889151787 instance=ExtResource("1_k8yqh")]
