@@ -6,12 +6,12 @@
 
 [sub_resource type="Resource" id="Effect"]
 script = ExtResource("2_54vy7")
-amount = 1
+amount = 2
 
 [resource]
 script = ExtResource("1")
 id = &"attack"
 display_name = "攻"
-description = "造成1点伤害。"
+description = "造成2点伤害。"
 kind = 0
 effects = Array[ExtResource("1_qhlbi")]([SubResource("Effect")])

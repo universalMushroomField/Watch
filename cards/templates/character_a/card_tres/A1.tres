@@ -6,12 +6,12 @@
 
 [sub_resource type="Resource" id="Effect"]
 script = ExtResource("2_ie3jk")
-amount = 3
+amount = 5
 
 [resource]
 script = ExtResource("3_7bcb8")
 id = &"A1"
 display_name = "破阵"
-description = "消耗任意位置的攻守，造成3点伤害。"
+description = "消耗任意位置的攻守，造成5点伤害。"
 sequence_cost = Array[int]([0, 1])
 effects = Array[ExtResource("1_yn31a")]([SubResource("Effect")])

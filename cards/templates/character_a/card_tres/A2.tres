@@ -6,12 +6,12 @@
 
 [sub_resource type="Resource" id="Effect"]
 script = ExtResource("2_hfxaa")
-amount = 3
+amount = 5
 
 [resource]
 script = ExtResource("1")
 id = &"A2"
 display_name = "固守"
-description = "消耗任意位置的守攻，获得3点护甲。"
+description = "消耗任意位置的守攻，获得5点护甲。"
 sequence_cost = Array[int]([1, 0])
 effects = Array[ExtResource("1_qorl8")]([SubResource("Effect")])
