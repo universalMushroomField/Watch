@@ -158,7 +158,17 @@ func _run() -> void:
 				var rewards = settlement.get_node("%Rewards")
 				var deck_size: int = view.run_state.player.get_deck_size()
 				rewards.get_child(1).pressed.emit()
-				_check(view.run_state.player.get_deck_size() == deck_size + 1, "奖励卡加入本局卡组")
+				await process_frame
+				var card_popup = get_first_node_in_group("card_choice_popups")
+				_check(card_popup != null, "胜利后打开卡牌三选一弹窗")
+				if card_popup != null:
+					var choices = card_popup.get_node("%Cards").get_children()
+					_check(choices.size() == 3, "三选一弹窗展示三张牌")
+					if not choices.is_empty():
+						choices[0].pressed.emit()
+						await process_frame
+						_check(view.run_state.player.get_deck_size() == deck_size + 1, "三选一奖励卡加入本局卡组")
+						_check(not is_instance_valid(card_popup), "选牌后卡牌弹窗关闭")
 				if rewards.get_child_count() == 3:
 					rewards.get_child(2).pressed.emit()
 				_check(view.run_state.player.collectibles.size() == 1, "手记加入本局收藏")

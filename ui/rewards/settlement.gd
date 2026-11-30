@@ -2,6 +2,7 @@ extends ColorRect
 
 signal departed
 const BUTTON := preload("res://ui/rewards/reward_button.tscn")
+const CARD_CHOICE := preload("res://ui/rewards/card_choice_popup.tscn")
 const AMBER := preload("res://collections/templates/living_amber.tscn")
 const POOL := preload("res://map/res/data/map_content_pool.tres")
 
@@ -43,13 +44,42 @@ func populate(player: RunPlayerState, encounter_seed: int, pool: CollectionPool,
 	var amount := rng.randi_range(POOL.battle_gold_min, POOL.battle_gold_max)
 	_offer("物资", "%s × %d" % [GameText.shared().currency_name, amount], AMBER, player.add_gold.bind(amount))
 	if not player.deck.reward_pool.is_empty():
-		var card := player.deck.reward_pool[rng.randi_range(0, player.deck.reward_pool.size()-1)]
-		_offer("战术卡牌", card.display_name, null, player.add_card.bind(card), card)
+		var cards := _pick_cards(player.deck.reward_pool, rng, 3)
+		if not cards.is_empty():
+			var placeholder := CardData.new()
+			placeholder.display_name = "三选一"
+			placeholder.description = "点击后从三张战术卡牌中选择一张加入卡组。"
+			_offer("战术卡牌", "三选一", null, _offer_card_choice.bind(cards, player), placeholder)
 	var item := pool.offer(config, rng)
 	if item != null:
 		_offer("收藏品", item.display_name, null, pool.claim.bind(item), null, item)
 	%Leave.pressed.connect(func(): departed.emit(), CONNECT_ONE_SHOT)
 	%Rewards.get_child(0).grab_focus()
+
+
+## 从奖励池中抽取 [param count] 张互不相同的牌。
+func _pick_cards(source: Array[CardData], rng: RandomNumberGenerator, count: int) -> Array[CardData]:
+	var candidates: Array[CardData] = []
+	for card in source:
+		if card != null and not candidates.has(card):
+			candidates.append(card)
+	var result: Array[CardData] = []
+	while result.size() < count and not candidates.is_empty():
+		var index := rng.randi_range(0, candidates.size() - 1)
+		result.append(candidates[index])
+		candidates.remove_at(index)
+	return result
+
+
+## 奖励按钮只负责打开弹窗；真正加入卡组发生在玩家选中一张牌之后。
+func _offer_card_choice(cards: Array[CardData], player: RunPlayerState) -> void:
+	var popup = CARD_CHOICE.instantiate()
+	var tree := get_tree()
+	var host: Node = tree.current_scene if tree.current_scene != null else tree.root
+	host.add_child(popup)
+	popup.present(cards, "选择一张战术卡牌")
+	popup.chosen.connect(player.add_card)
+
 
 func _offer(category: String, title: String, scene: PackedScene, grant: Callable, card: CardData = null, item: Collectible = null) -> void:
 	var button = BUTTON.instantiate()
