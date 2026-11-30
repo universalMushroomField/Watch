@@ -43,7 +43,12 @@ unique_name_in_owner = true
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Cards" type="HFlowContainer" parent="Layout/Body/Preview/Scroll"]
+[node name="CardsPadding" type="MarginContainer" parent="Layout/Body/Preview/Scroll"]
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/margin_top = 60
+
+[node name="Cards" type="HFlowContainer" parent="Layout/Body/Preview/Scroll/CardsPadding"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 12
