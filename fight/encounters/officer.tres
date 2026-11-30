@@ -1,0 +1,72 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://fight/encounters/pool.gd" id="pool"]
+[ext_resource type="Script" path="res://fight/encounters/group.gd" id="group"]
+[ext_resource type="PackedScene" path="res://fight/encounters/officer.tscn" id="boss"]
+[ext_resource type="PackedScene" path="res://fight/encounters/officer_guard.tscn" id="guard"]
+[ext_resource type="PackedScene" path="res://character/templates/test_enemy.tscn" id="scout"]
+
+[sub_resource type="Resource" id="g0_0"]
+script = ExtResource("group")
+difficulty = 0
+enemies = Array[PackedScene]([ExtResource("guard")])
+
+[sub_resource type="Resource" id="g0_1"]
+script = ExtResource("group")
+difficulty = 0
+enemies = Array[PackedScene]([ExtResource("guard"), ExtResource("scout")])
+
+[sub_resource type="Resource" id="g1_0"]
+script = ExtResource("group")
+difficulty = 1
+enemies = Array[PackedScene]([ExtResource("guard")])
+
+[sub_resource type="Resource" id="g1_1"]
+script = ExtResource("group")
+difficulty = 1
+enemies = Array[PackedScene]([ExtResource("guard"), ExtResource("scout")])
+
+[sub_resource type="Resource" id="g2_0"]
+script = ExtResource("group")
+difficulty = 2
+enemies = Array[PackedScene]([ExtResource("guard"), ExtResource("scout")])
+
+[sub_resource type="Resource" id="g2_1"]
+script = ExtResource("group")
+difficulty = 2
+enemies = Array[PackedScene]([ExtResource("guard"), ExtResource("scout"), ExtResource("scout")])
+
+[sub_resource type="Resource" id="g3_0"]
+script = ExtResource("group")
+difficulty = 3
+enemies = Array[PackedScene]([ExtResource("guard"), ExtResource("guard")])
+
+[sub_resource type="Resource" id="g3_1"]
+script = ExtResource("group")
+difficulty = 3
+enemies = Array[PackedScene]([ExtResource("guard"), ExtResource("guard"), ExtResource("scout")])
+
+[sub_resource type="Resource" id="g4_0"]
+script = ExtResource("group")
+difficulty = 4
+enemies = Array[PackedScene]([ExtResource("guard"), ExtResource("guard")])
+
+[sub_resource type="Resource" id="g4_1"]
+script = ExtResource("group")
+difficulty = 4
+enemies = Array[PackedScene]([ExtResource("guard"), ExtResource("guard"), ExtResource("scout")])
+
+[sub_resource type="Resource" id="g5_0"]
+script = ExtResource("group")
+difficulty = 5
+enemies = Array[PackedScene]([ExtResource("guard"), ExtResource("guard"), ExtResource("scout")])
+
+[sub_resource type="Resource" id="g5_1"]
+script = ExtResource("group")
+difficulty = 5
+enemies = Array[PackedScene]([ExtResource("guard"), ExtResource("guard"), ExtResource("scout"), ExtResource("scout")])
+
+[resource]
+script = ExtResource("pool")
+boss = ExtResource("boss")
+groups = Array[ExtResource("group")]([SubResource("g0_0"), SubResource("g0_1"), SubResource("g1_0"), SubResource("g1_1"), SubResource("g2_0"), SubResource("g2_1"), SubResource("g3_0"), SubResource("g3_1"), SubResource("g4_0"), SubResource("g4_1"), SubResource("g5_0"), SubResource("g5_1")])

@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://character/templates/test_enemy.tscn" id="1"]
+
+[node name="mouthpiece" instance=ExtResource("1")]
+character_id = "mouthpiece"
+character_name = "喉舌"
+health = 13

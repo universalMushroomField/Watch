@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://character/templates/test_enemy.tscn" id="1"]
+
+[node name="officer" instance=ExtResource("1")]
+character_id = "officer"
+character_name = "防疫官"
+health = 14

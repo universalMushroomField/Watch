@@ -21,7 +21,6 @@ extends Control
 
 @onready var _act_label: Label = %ActLabel
 @onready var _health_label: Label = %HealthLabel
-@onready var _currency_icon: TextureRect = %CurrencyIcon
 @onready var _gold_label: Label = %GoldLabel
 @onready var _deck_label: Label = %DeckLabel
 @onready var _decay_label: Label = %DecayLabel
@@ -41,6 +40,7 @@ var _battle_layer: CanvasLayer
 
 
 func _ready() -> void:
+	add_to_group("debug_map_views")
 	if run_state == null:
 		run_state = RunState.new()
 		run_state.name = "RunState"
@@ -62,15 +62,13 @@ func _ready() -> void:
 
 func _refresh() -> void:
 	var copy := GameText.shared()
-	_act_label.text = copy.act_label_format % (run_state.act_index + 1)
+	_act_label.text = copy.act_label_format % (run_state.act_index + 1) + " · " + RunState.MapType.keys()[run_state.map_type]
 	_health_label.text = copy.health_label_format % [
 		run_state.player.health, run_state.player.max_health]
 	_gold_label.text = copy.currency_amount_format % [copy.currency_name, run_state.player.gold]
-	_currency_icon.texture = copy.currency_icon
-	_currency_icon.visible = copy.currency_icon != null
 	_deck_label.text = copy.deck_label_format % run_state.player.get_deck_size()
 	var stage := run.get_extreme_stage()
-	_decay_label.text = copy.decay_label_format % [run.extreme_steps, stage, MapRun.STAGE_NAMES[stage]]
+	_decay_label.text = copy.decay_label_format % [run.extreme_steps, stage, copy.stage_names[stage]]
 	_decay_bar.value = run.get_decay_ratio()
 	_hex_layer.refresh()
 
@@ -84,21 +82,57 @@ func _on_act_started(_act_index: int, _graph: MapGraph) -> void:
 
 func _on_node_entered(node: MapNode) -> void:
 	_refresh()
-	if node.type == MapNode.Type.BATTLE:
+	if run.extreme_steps in MapRun.STAGE_STEPS:
+		_show_stage_notice(_enter_content.bind(node))
+		return
+	_enter_content(node)
+
+
+func debug_can_advance_stage() -> bool:
+	return run != null and _battle_layer == null and not _panel_open and run.get_extreme_stage() + 1 < MapRun.STAGE_STEPS.size()
+
+
+func debug_advance_stage() -> void:
+	if not debug_can_advance_stage():
+		return
+	run.extreme_steps = MapRun.STAGE_STEPS[run.get_extreme_stage() + 1]
+	run.decay_changed.emit(run.get_decay_ratio())
+	_refresh()
+	_show_stage_notice()
+
+
+func _show_stage_notice(after_close := Callable()) -> void:
+	var copy := GameText.shared()
+	var stage := run.get_extreme_stage()
+	_open_panel(copy.stage_names[stage])
+	var lines := [copy.stage_caption, copy.stage_effects[stage], copy.stage_quotes[stage]]
+	for index in lines.size():
+		var label := Label.new()
+		label.text = lines[index]
+		label.add_theme_font_size_override("font_size", [14, 19, 15][index])
+		if index == 2:
+			label.modulate = Color("c7bba6")
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_choices.add_child(label)
+	_add_action(copy.continue_action, func():
+		_close_panel()
+		if after_close.is_valid():
+			after_close.call())
+
+
+func _enter_content(node: MapNode) -> void:
+	if node.enemy_group != null:
 		_start_battle()
 		return
 	_open_panel(node.get_type_label())
 	var content: PackedScene = content_scenes.get(node.type)
 	if content != null:
 		_choices.add_child(content.instantiate())
-	if node.type == MapNode.Type.BOSS:
-		var copy := GameText.shared()
-		_add_action(copy.next_act_action, _advance_act)
-	else:
-		_add_action(GameText.shared().close_panel_action, _close_panel)
+	_add_action(GameText.shared().close_panel_action, _close_panel)
 
 func _start_battle() -> void:
 	var battle := content_scenes[MapNode.Type.BATTLE].instantiate() as BaseFight
+	battle.load_group(run.get_current_node().enemy_group)
 	run_state.effect_relay.attach(run_state.backpack, battle)
 	battle.player_character.health = run_state.player.health
 	battle.player_character.deck = run_state.player.deck
@@ -121,11 +155,20 @@ func _on_battle_finished(victory: bool, battle: BaseFight) -> void:
 		var settlement := preload("res://ui/rewards/settlement.tscn").instantiate()
 		_battle_layer.add_child(settlement)
 		settlement.populate(run_state.player, run_state.run_seed + run_state.act_index * 7919 + run.current_id, run_state.collection_pool, battle.collection_reward)
-		settlement.departed.connect(_return_to_map, CONNECT_ONE_SHOT)
+		settlement.departed.connect(_leave_settlement, CONNECT_ONE_SHOT)
 		return
 	_return_to_map()
 	_open_panel("战斗失败")
 	_add_action("返回主菜单", func(): get_tree().change_scene_to_file("res://ui/start_menu/start_menu.tscn"))
+
+
+func _leave_settlement() -> void:
+	_return_to_map()
+	if run.get_current_node().type == MapNode.Type.BOSS:
+		run_state.advance_act()
+		if run_state.completed:
+			_open_panel(GameText.shared().victory_title)
+			_add_action(GameText.shared().menu_action, func(): get_tree().change_scene_to_file("res://ui/start_menu/start_menu.tscn"))
 
 
 func _return_to_map() -> void:
@@ -143,7 +186,17 @@ func _on_node_travel_rejected(_node_id: int) -> void:
 func _on_node_pressed(node: MapNode) -> void:
 	if _battle_layer != null or _panel_open or node.id == run.current_id:
 		return
-	run.travel_to(node.id)
+	if run.travel_to(node.id):
+		_refresh()
+
+
+func debug_can_advance() -> bool:
+	return run != null and _battle_layer == null and run_state.player.health > 0 and run_state.act_index + 1 < run_state.region_order.size()
+
+
+func debug_set_free_move(enabled: bool) -> void:
+	run.debug_free_move = enabled
+	_refresh()
 
 
 func _advance_act() -> void:

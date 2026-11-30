@@ -4,7 +4,7 @@ extends Node2D
 
 signal finished(victory: bool)
 
-const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card_sprite.tscn")
+const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card.tscn")
 
 @export var card_manager: CardManager
 @export var player_character: CharacterSelectable
@@ -25,6 +25,21 @@ var collection_rules: Array[CollectionTrigger] = []
 
 var round_count: int = 0
 var cur_stage: BattlePhase.Stage = BattlePhase.Stage.START
+
+
+func load_group(group: EnemyGroup) -> void:
+	for enemy in enemies:
+		enemy.free()
+	enemies.clear()
+	var count := group.enemies.size()
+	for index in count:
+		var enemy := group.enemies[index].instantiate() as Enemy
+		if enemy.use_encounter_budget:
+			var attack := floori(float(group.attack_budget) / count) + int(index < group.attack_budget % count)
+			var guard := floori(float(group.armor_budget) / count) + int(index < group.armor_budget % count)
+			enemy.configure_patrol(attack, guard, index % 2)
+		add_child(enemy)
+		enemies.append(enemy)
 
 
 func _ready() -> void:
@@ -96,6 +111,9 @@ func end_player_turn() -> void:
 	if _finish_if_decided():
 		return
 	card_manager.end_turn()
+	for enemy in enemies:
+		if is_instance_valid(enemy):
+			enemy.armor = 0
 	_enter_stage(BattlePhase.Stage.ENEMYTURN)
 	if _finish_if_decided():
 		return
@@ -127,6 +145,8 @@ func play_card(instance: CardInstance, target: Enemy, sequence_start: int) -> bo
 func _begin_player_turn() -> void:
 	if _finish_if_decided():
 		return
+	if round_count > 0:
+		player_character.armor = 0
 	_enter_stage(BattlePhase.Stage.DRAW)
 	if _finish_if_decided():
 		return
