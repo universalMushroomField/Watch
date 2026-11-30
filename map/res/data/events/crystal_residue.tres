@@ -1,0 +1,8 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://cards/scripts/card_data.gd" id="card"]
+[resource]
+script = ExtResource("card")
+id = &"crystal_residue"
+display_name = "污染结晶"
+description = "占用一次抽牌。打出后本场除外。"
+exhaust_on_play = true
