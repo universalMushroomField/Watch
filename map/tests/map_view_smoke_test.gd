@@ -1,7 +1,37 @@
 extends SceneTree
 ## 地图界面冒烟测试：实例化地图场景，沿路径走到 Boss，再进入下一幕。
 
+## 接入存档系统后，走过节点会触发自动存档、战斗胜利会写局外统计。测试先把自动存档
+## 关掉，并把 user:// 下的存档文件备份，结束时还原，避免覆盖玩家自己的存档。
+## 没有存档系统时（干净的 main）这些操作全部自动跳过。
+const SAVE_FILES := ["user://save_data.json", "user://save_data.bak.json", "user://save_data.json.tmp"]
+
 var _failures := 0
+var _settings: Node
+var _autosave_before := true
+var _save_backup: Dictionary = {}
+
+
+func _isolate_user_data() -> void:
+	_settings = root.get_node_or_null("SettingsManager")
+	if _settings != null:
+		_autosave_before = bool(_settings.get_value("gameplay/autosave"))
+		_settings.set_value("gameplay/autosave", false)
+	for path in SAVE_FILES:
+		if FileAccess.file_exists(path):
+			_save_backup[path] = FileAccess.get_file_as_bytes(path)
+
+
+func _restore_user_data() -> void:
+	for path in SAVE_FILES:
+		if _save_backup.has(path):
+			var file := FileAccess.open(path, FileAccess.WRITE)
+			if file != null:
+				file.store_buffer(_save_backup[path])
+		elif FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+	if _settings != null:
+		_settings.set_value("gameplay/autosave", _autosave_before)
 
 
 func _initialize() -> void:
@@ -9,6 +39,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	_isolate_user_data()
 	var scene: PackedScene = load("res://ui/gui_map/map_view.tscn")
 	_check(scene != null, "地图场景可以加载")
 	if scene == null:
@@ -253,6 +284,7 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _finish() -> void:
+	_restore_user_data()
 	if _failures == 0:
 		print("MAP VIEW SMOKE TEST PASSED")
 		quit(0)
