@@ -26,12 +26,39 @@ func show_card(card: CardData) -> void:
 	if card == null:
 		$Artwork/CardName.text = ""
 		$Artwork/Description.text = ""
+		$Artwork/ArtFrame/ArtTexture.texture = null
+		$Artwork/ArtFrame/ArtTexture.hide()
+		$Artwork/ArtFrame/ArtGlyph.text = ""
 		tooltip_text = ""
 		return
 	$Artwork/CardName.text = card.display_name
 	$Artwork/Description.text = card.description
+	$Artwork/ArtFrame/ArtTexture.texture = card.art
+	$Artwork/ArtFrame/ArtTexture.visible = card.art != null
+	$Artwork/ArtFrame/ArtGlyph.visible = card.art == null
+	$Artwork/ArtFrame/ArtGlyph.text = _kind_glyph(card.kind)
+	$Artwork/ArtFrame/ArtGlyph.add_theme_color_override("font_color", _kind_color(card.kind))
 	tooltip_text = card.display_name + "\n" + card.description
 	mouse_filter = Control.MOUSE_FILTER_PASS
+
+
+func _kind_glyph(kind: CardData.Kind) -> String:
+	var copy := GameText.shared()
+	match kind:
+		CardData.Kind.RED:
+			return copy.symbol_red_name
+		CardData.Kind.BLUE:
+			return copy.symbol_blue_name
+	return "术"
+
+
+func _kind_color(kind: CardData.Kind) -> Color:
+	match kind:
+		CardData.Kind.RED:
+			return Color(0.8509804, 0.47058824, 0.4000000, 1)
+		CardData.Kind.BLUE:
+			return Color(0.5019608, 0.72156864, 0.8509804, 1)
+	return Color(0.8509804, 0.72156864, 0.4000000, 1)
 
 
 func _process(_delta: float) -> void:

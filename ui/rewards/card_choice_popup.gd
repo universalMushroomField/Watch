@@ -9,7 +9,7 @@ signal chosen(card: CardData)
 signal canceled
 
 const CARD_SCENE := preload("res://cards/templates/sprite_tscn/default_card.tscn")
-const CARD_SCALE := 1.55
+const CARD_SCALE := 1.5
 
 @onready var _title: Label = %Title
 @onready var _card_row: HBoxContainer = %Cards
@@ -58,7 +58,7 @@ func present(cards: Array[CardData], title := "选择一张牌") -> void:
 
 func _make_card_button(card: CardData) -> Button:
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(220, 250)
+	button.custom_minimum_size = Vector2(210, 310)
 	button.flat = true
 	button.focus_mode = Control.FOCUS_ALL
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

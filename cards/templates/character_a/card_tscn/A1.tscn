@@ -5,11 +5,11 @@
 [ext_resource type="PackedScene" uid="uid://vr3wbp1durv7" path="res://cards/templates/sprite_tscn/default_card.tscn" id="3_sprite"]
 
 [node name="A1" type="Control" unique_id=760262253 node_paths=PackedStringArray("sprite")]
-custom_minimum_size = Vector2(128, 128)
+custom_minimum_size = Vector2(128, 192)
 layout_mode = 3
 anchors_preset = 0
 offset_right = 128.0
-offset_bottom = 128.0
+offset_bottom = 192.0
 mouse_filter = 2
 script = ExtResource("1_xd6au")
 card = ExtResource("2_2orkw")

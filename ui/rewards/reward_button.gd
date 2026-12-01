@@ -26,10 +26,15 @@ func configure(category: String, title: String, scene: PackedScene, grant: Calla
 			if visual is CardView:
 				visual.show_card(card)
 				visual.set_process(false)
-				visual.scale = Vector2(1.5, 1.5)
+				var available := preview.size - Vector2(8, 12)
+				var fit := minf(available.x / visual.size.x, available.y / visual.size.y)
+				visual.scale = Vector2(fit, fit)
 			elif visual is CollectibleCard:
 				visual.item = item
 			if visual is Control:
+				visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				for child in visual.find_children("*", "Control", true, false):
+					(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 				visual.position = (preview.size - visual.size * visual.scale) * 0.5
 			elif visual is Node2D:
 				visual.position = preview.size * 0.5
