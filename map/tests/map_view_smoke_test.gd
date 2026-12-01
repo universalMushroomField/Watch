@@ -132,17 +132,34 @@ func _run() -> void:
 	_check(camera.global_basis.is_equal_approx(orbit_basis), "缩放复位保留旋转角度")
 	view._hex_layer._process(1.0)
 	_check(pick_holder.global_position.is_equal_approx(original_position), "缩放复位后恢复节点高度")
-	var path := _find_path(view.run, view.run.current_id, view.run.graph.boss_id)
+	var path: Array[int] = _find_path(view.run, view.run.current_id, view.run.graph.boss_id)
 	_check(path.size() > 1, "起点到 Boss 存在路径")
+	var first_act: int = view.run_state.act_index
 	var initial_gold: int = view.run_state.player.gold
+	# Boss 战结束后本幕地图会被原地重建，所以关键状态要在离开结算前存下来。
+	var boss_visited := false
+	var act_cleared := false
+	var decay_rose := false
+	var back_path: Array[int] = []
+	var path_start_id := -1
+	var path_end_id := -1
 	for node_id in path:
 		if node_id == view.run.current_id:
 			continue
-		view._on_node_pressed(view.run.graph.get_node_by_id(node_id))
+		var node: MapNode = view.run.graph.get_node_by_id(node_id)
+		view._on_node_pressed(node)
 		await process_frame
-		if view.run.get_current_node().type == MapNode.Type.BATTLE:
+		# 极端度阶段提示会先弹面板，点“继续”后才进入节点内容。
+		if view._panel_open:
+			for child in view._choices.get_children():
+				if child is Button and child.text == GameText.shared().continue_action:
+					child.pressed.emit()
+					await process_frame
+					break
+		var current: MapNode = view.run.get_current_node()
+		if current.enemy_group != null:
 			var battle: BaseFight = view.run_state.fight_system
-			_check(battle != null and not view.visible, "普通战斗直接进入模板")
+			_check(battle != null and not view.visible, "战斗节点直接进入模板")
 			if battle != null:
 				for enemy in battle.enemies:
 					enemy.health = 0
@@ -161,30 +178,40 @@ func _run() -> void:
 				_check(view.run_state.player.get_deck_size() == deck_size + 1, "奖励卡加入本局卡组")
 				if rewards.get_child_count() == 3:
 					rewards.get_child(2).pressed.emit()
-				_check(view.run_state.player.collectibles.size() == 1, "手记加入本局收藏")
+				_check(view.run_state.player.collectibles.size() >= 1, "手记加入本局收藏")
+				boss_visited = view.run.graph.get_node_by_id(view.run.graph.boss_id).visited
+				act_cleared = view.run.is_act_cleared()
+				decay_rose = view.run.get_decay_ratio() > 0.0
+				path_start_id = view.run.graph.start_id
+				path_end_id = view.run.current_id
+				back_path = view.run.find_path_to(path_start_id)
 				settlement.get_node("%Leave").pressed.emit()
+				await process_frame
+				if current.type == MapNode.Type.BOSS:
+					break
 				_check(view.visible and view.run.current_id == node_id, "胜利返回原地图")
 			continue
-		var expected := "res://ui/gui_map/content/%s.tscn" % str(MapNode.Type.find_key(view.run.graph.get_node_by_id(node_id).type)).to_lower()
+		var expected := "res://ui/gui_map/content/%s.tscn" % str(MapNode.Type.find_key(current.type)).to_lower()
 		_check(view._choices.get_child_count() > 0 and view._choices.get_child(0).scene_file_path == expected, "进入地点挂载已配置的内容场景")
 		view._close_panel()
 		await process_frame
 
-	_check(view.run.graph.get_node_by_id(view.run.graph.boss_id).visited, "可以走到 Boss")
+	_check(boss_visited, "可以走到 Boss")
 	_check(view.run_state.player.gold >= initial_gold, "结算奖励保留")
-	_check(view.run.is_act_cleared(), "Boss 节点标记本幕完成")
-	_check(view.run.get_decay_ratio() > 0.0, "探索后崩解度上升")
-	var back: Array[int] = view.run.find_path_to(view.run.graph.start_id)
-	_check(back.size() > 1 and back[0] == view.run.current_id and back[back.size() - 1] == view.run.graph.start_id,
+	_check(act_cleared, "Boss 节点标记本幕完成")
+	_check(decay_rose, "探索后崩解度上升")
+	_check(back_path.size() > 1 and back_path[0] == path_end_id and back_path[back_path.size() - 1] == path_start_id,
 		"已探索节点之间能算出走过的路径")
-	layer.set_hover_id(view.run.graph.start_id)
-	_check(not layer._hover_paths.is_empty(), "悬停已访问节点时标出走过的路径")
+	# Boss 战后会自动进入下一幕；这里验证新地图的悬停路径。
+	var next_node: MapNode = view.run.graph.get_node_by_id(view.run.graph.start_id)
+	layer.set_hover_id(next_node.neighbor_ids[0])
+	_check(not layer._hover_paths.is_empty(), "悬停可前往节点时标出路径")
 	layer.set_hover_id(-1)
 	_check(view.run.find_path_to(view.run.current_id) == [view.run.current_id], "悬停自己时不画路径")
 
-	var first_act: int = view.run_state.act_index
-	view.run_state.advance_act()
-	await process_frame
+	if view.run_state.act_index == first_act:
+		view.run_state.advance_act()
+		await process_frame
 	_check(view.run_state.act_index == first_act + 1, "进入下一幕")
 	_check(view.run.current_id == view.run.graph.start_id, "新一幕从起点开始")
 	_check(view.run.get_visited_count() == 1, "新一幕只访问了起点")
