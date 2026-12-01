@@ -17,7 +17,7 @@ var layout: HexLayout
 ## 玩家当前所在节点编号。
 var current_id: int = -1
 
-const STAGE_STEPS := [0, 12, 24, 32, 48, 64]
+const STAGE_STEPS := [0, 6, 12, 18, 24, 32]
 const STAGE_NAMES := ["生境扩张", "菌核耐火化", "假性隐生化", "根系耗地化", "侵略性拟态", "自毁性利己"]
 
 signal first_hub_activated(node: MapNode)
