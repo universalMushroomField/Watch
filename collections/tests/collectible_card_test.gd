@@ -40,7 +40,7 @@ func _run() -> void:
 	button.configure("收藏品", item.display_name, null, func() -> void: pass, null, item)
 	await process_frame
 
-	var preview := button.get_node("Preview") as Control
+	var preview := button.get_node("Preview") as SubViewport
 	var shown := false
 	for child in preview.get_children():
 		if child is CollectibleCard and child.item == item:
