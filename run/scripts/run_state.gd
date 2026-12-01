@@ -3,6 +3,9 @@
 ## 这个节点是一局游戏的根：它从 [SeedGenerator] 取本局种子，创建 [MapRun] 和
 ## [RunPlayerState]，地图视图只负责显示它。后续接入战斗时，在这里切换
 ## [member fight_system] 与地图视图的可见性即可。
+##
+## 随机数约定：所有子系统的种子都从 [member run_seed] 派生，不要直接使用时间或
+## 自建随机源；这样同一个种子 + 同一串操作可以复现整局。
 class_name RunState
 extends Node2D
 
@@ -16,6 +19,9 @@ var map_type: MapType
 var completed := false
 var act_index := 0
 
+## 存档结构版本，读档时用来做兼容迁移。
+const SAVE_VERSION := 1
+
 ## 本局种子。为 0 时在初始化阶段从 SeedGenerator 取当前单局种子。
 @export var run_seed: int = 0
 ## 地图生成参数，留空时使用默认配置。
@@ -25,6 +31,8 @@ const DEFAULT_CHARACTER := preload("res://character/templates/character_a.tscn")
 var fight_system: BaseFight
 ### 玩家角色，存在时优先使用它自己的卡组，由单局开始后角色选择后提供
 var player_character: CharacterSelectable
+## 没有实例化角色时记录默认角色路径，保证存档仍能恢复角色。
+var character_scene_path := ""
 
 ## 当前这一局的地图进度。
 var map: MapRun
@@ -57,25 +65,14 @@ func create_map(layout: HexLayout) -> MapRun:
 	if player == null:
 		var character := player_character
 		if character == null:
+			character_scene_path = DEFAULT_CHARACTER.resource_path
 			character = DEFAULT_CHARACTER.instantiate() as CharacterSelectable
 		player = RunPlayerState.new(character.health, character.starting_amber, character.deck)
 		if player_character == null:
 			character.free()
-		backpack = RunBackpack.new()
-		collection_pool = CollectionPool.new()
-		effect_relay = CollectionEffectRelay.new()
-		bonus_applier = CollectionBonusApplier.new()
-		backpack.gold = player.gold
-		player.backpack = backpack
-		# create_map() 会在子视图的 _ready() 里被调用，此时本节点还在初始化子节点，
-		# 不能同步 add_child()，否则会报 "Parent node is busy setting up children"。
-		for service in [backpack, bonus_applier, effect_relay, collection_pool]:
-			add_child.call_deferred(service, true)
-		collection_pool.backpack = backpack
-		bonus_applier.bind(backpack, player)
+		_install_services(true)
 	if map == null:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = run_seed
+		var rng := _create_rng(&"region_order")
 		for i in range(region_order.size() - 1, 0, -1):
 			var j := rng.randi_range(0, i)
 			var previous: int = region_order[i]
@@ -100,21 +97,164 @@ func advance_act() -> void:
 func _generate_act() -> void:
 	map_type = region_order[act_index]
 	map.enemy_pool = POOLS[map_type]
-	map.generate(run_seed + act_index * 7919)
+	map.generate(get_act_seed())
 	act_started.emit(act_index, map.graph)
 
 
-## 从存档读取单局。存档格式未定，先保留入口。
-func load_run(_path: String) -> bool:
-	return false
+## 第 [param for_act] 幕的地图种子；传 -1 表示当前幕。
+func get_act_seed(for_act: int = -1) -> int:
+	var index := act_index if for_act < 0 else for_act
+	return _derive_indexed(&"act", index)
+
+
+## 当前幕某个节点的奖励种子。节点编号每幕都会重复，所以把幕序号也混进去。
+func get_reward_seed(node_id: int) -> int:
+	var generator := _seed_generator()
+	if generator != null:
+		return int(generator.derive_seed(run_seed, StringName("reward/%d/%d" % [act_index, node_id])))
+	var value := absi(hash("%d|reward/%d/%d" % [run_seed, act_index, node_id]))
+	return value if value != 0 else 1
+
+
+## 从存档读取单局。支持完整的 SaveManager 文件，也支持只有 run 段的字典文件。
+func load_run(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary:
+		return false
+	var run_data = parsed.get("run", parsed)
+	if not run_data is Dictionary:
+		return false
+	return from_dict(run_data)
+
+
+## 序列化单局。收集品不写入存档：读档后背包里的收集品为空。
+func to_dict() -> Dictionary:
+	var character_path := character_scene_path
+	if player_character != null and not player_character.scene_file_path.is_empty():
+		character_path = player_character.scene_file_path
+	var order: Array[int] = []
+	for value in region_order:
+		order.append(int(value))
+	return {
+		"version": SAVE_VERSION,
+		"run_seed": run_seed,
+		"act_index": act_index,
+		"completed": completed,
+		"map_type": int(map_type),
+		"region_order": order,
+		"character_scene": character_path,
+		"player": player.to_dict() if player != null else {},
+		"map": map.to_dict() if map != null else {},
+	}
+
+
+## 从 [method to_dict] 的结果恢复单局。返回是否恢复出了可玩的地图。
+func from_dict(data: Dictionary) -> bool:
+	if data.is_empty():
+		return false
+	run_seed = maxi(int(data.get("run_seed", run_seed)), 1)
+	act_index = clampi(int(data.get("act_index", 0)), 0, MapType.values().size() - 1)
+	completed = bool(data.get("completed", false))
+	map_type = int(data.get("map_type", 0))
+	region_order.clear()
+	for value in data.get("region_order", MapType.values()):
+		region_order.append(int(value))
+	if region_order.is_empty():
+		region_order = MapType.values()
+	_restore_character(String(data.get("character_scene", "")))
+	player = RunPlayerState.from_dict(data.get("player", {}))
+	_install_services(false)
+	var map_data: Dictionary = data.get("map", {})
+	if map_data.is_empty():
+		map = null
+		return false
+	map = MapRun.from_dict(map_data)
+	if map == null or map.graph == null:
+		map = null
+		return false
+	if map.config != null:
+		map_config = map.config
+	return true
 
 
 ## 确保本局种子已经确定：优先用场景里指定的值，否则取全局种子生成器。
 func _ensure_seed() -> void:
 	if run_seed != 0:
 		return
-	var generator := get_node_or_null("/root/SeedGenerator")
+	var generator := _seed_generator()
 	if generator != null:
 		run_seed = int(generator.get("run_seed"))
 	if run_seed == 0:
 		run_seed = int(Time.get_unix_time_from_system())
+
+
+func _derive_indexed(domain: StringName, index: int) -> int:
+	var generator := _seed_generator()
+	if generator != null:
+		return int(generator.derive_indexed_seed(run_seed, domain, index))
+	var value := absi(hash("%d|%s/%d" % [run_seed, domain, index]))
+	return value if value != 0 else 1
+
+
+func _create_rng(domain: StringName) -> RandomNumberGenerator:
+	var generator := _seed_generator()
+	if generator != null:
+		return generator.create_derived_rng(run_seed, domain)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _derive_indexed(domain, 0)
+	return rng
+
+
+## 取 SeedGenerator。单局节点在测试或读档时可能还没进入场景树，此时从主循环的
+## 根节点取，避免绝对路径 get_node 报错。
+func _seed_generator() -> Node:
+	if is_inside_tree():
+		return get_node_or_null("/root/SeedGenerator")
+	var loop := Engine.get_main_loop()
+	if loop is SceneTree:
+		return (loop as SceneTree).root.get_node_or_null("SeedGenerator")
+	return null
+
+
+## 创建背包、收集品服务和加成应用器。读档时立即挂载；地图视图初始化时延迟挂载，
+## 避免在父节点还在设置子节点时 add_child。
+func _install_services(defer: bool) -> void:
+	if backpack == null:
+		backpack = RunBackpack.new()
+	if collection_pool == null:
+		collection_pool = CollectionPool.new()
+	if effect_relay == null:
+		effect_relay = CollectionEffectRelay.new()
+	if bonus_applier == null:
+		bonus_applier = CollectionBonusApplier.new()
+	backpack.gold = player.gold if player != null else 0
+	if player != null:
+		player.backpack = backpack
+	collection_pool.backpack = backpack
+	if player != null:
+		bonus_applier.bind(backpack, player)
+	for service in [backpack, bonus_applier, effect_relay, collection_pool]:
+		if service.get_parent() != null:
+			continue
+		if defer:
+			add_child.call_deferred(service, true)
+		else:
+			add_child(service)
+
+
+func _restore_character(path: String) -> void:
+	character_scene_path = path
+	if player_character != null or path.is_empty():
+		return
+	var scene := load(path) as PackedScene
+	if scene == null:
+		push_warning("读档时找不到角色场景：%s" % path)
+		return
+	player_character = scene.instantiate() as CharacterSelectable
+	if player_character == null:
+		return
+	if player_character.sprite != null:
+		player_character.sprite.hide()
+	add_child(player_character)

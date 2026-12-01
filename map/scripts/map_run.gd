@@ -199,3 +199,50 @@ func _mark_visited(node_id: int) -> void:
 	var node := graph.get_node_by_id(node_id)
 	if node != null:
 		node.visited = true
+
+
+## 序列化为存档字典。敌群池按资源路径保存；遭遇 RNG 同时保存 seed 与 state，
+## 读档后继续抽敌群不会跳回序列开头。
+func to_dict() -> Dictionary:
+	return {
+		"config": config.resource_path if config != null else "",
+		"current_id": current_id,
+		"extreme_steps": extreme_steps,
+		"hub_support_used": _hub_support_used,
+		"visited_ids": _visited_ids.keys(),
+		"enemy_pool": enemy_pool.resource_path if enemy_pool != null else "",
+		"rng_seed": encounter_rng.seed,
+		"rng_state": encounter_rng.state,
+		"graph": graph.to_dict() if graph != null else {},
+	}
+
+
+static func from_dict(data: Dictionary) -> MapRun:
+	var graph_data: Dictionary = data.get("graph", {})
+	var layout_data: Dictionary = graph_data.get("layout", {})
+	var layout := HexLayout.new(
+		int(layout_data.get("columns", MapConfig.DEFAULT_COLUMNS)),
+		int(layout_data.get("rows", MapConfig.DEFAULT_ROWS)),
+		float(layout_data.get("hex_radius", MapConfig.DEFAULT_HEX_RADIUS)))
+	var config_path := String(data.get("config", ""))
+	var config: MapConfig = null
+	if not config_path.is_empty():
+		config = load(config_path) as MapConfig
+	if config == null:
+		config = MapConfig.new()
+	var run := MapRun.new(config, layout)
+	run.graph = MapGraph.from_dict(graph_data)
+	if run.graph == null or run.graph.nodes.is_empty():
+		return null
+	run.current_id = int(data.get("current_id", -1))
+	run.extreme_steps = maxi(int(data.get("extreme_steps", 0)), 0)
+	run._hub_support_used = bool(data.get("hub_support_used", false))
+	run._visited_ids.clear()
+	for node_id in data.get("visited_ids", []):
+		run._visited_ids[int(node_id)] = true
+	var pool_path := String(data.get("enemy_pool", ""))
+	if not pool_path.is_empty():
+		run.enemy_pool = load(pool_path) as EnemyPool
+	run.encounter_rng.seed = int(data.get("rng_seed", 0))
+	run.encounter_rng.state = int(data.get("rng_state", 0))
+	return run

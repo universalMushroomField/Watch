@@ -59,7 +59,9 @@ func _run_generation_suite(name: String, layout: HexLayout, config: MapConfig, e
 			continue
 		if not graph.is_fully_connected():
 			_failures.append(label + "存在不可达节点")
-		if graph.layout == null or graph.layout != layout:
+		# 生成器在节点数不足时会加宽列数（见 map_generator.gd），因此只要求
+		# 行数与传入布局一致、列数不少于传入值。
+		if graph.layout == null or graph.layout.rows != layout.rows or graph.layout.columns < layout.columns:
 			_failures.append(label + "地图没有使用传入的布局")
 			continue
 		if expected_nodes > 0 and graph.get_node_count() != expected_nodes:

@@ -10,6 +10,12 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var settings := root.get_node_or_null("/root/SettingsManager")
+	var autosave := true
+	if settings != null:
+		autosave = bool(settings.get_value("gameplay/autosave"))
+		settings.set_value("gameplay/autosave", false)
+
 	var scene: PackedScene = load("res://run/templates/run.tscn")
 	_check(scene != null, "单局场景可以加载")
 	if scene == null:
@@ -76,6 +82,8 @@ func _run() -> void:
 
 	run.queue_free()
 	await process_frame
+	if settings != null:
+		settings.set_value("gameplay/autosave", autosave)
 	if _failures == 0:
 		print("RUN SMOKE TEST PASSED")
 		quit(0)
