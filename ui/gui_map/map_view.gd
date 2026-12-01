@@ -65,6 +65,8 @@ func _ready() -> void:
 	_board_input.set_run(run)
 	_refresh()
 	SaveManager.autosave_run(run_state)
+	if run_state.battle_pending and run.get_current_node().enemy_group != null:
+		_start_battle()
 
 
 func _refresh() -> void:
@@ -90,6 +92,7 @@ func _on_act_started(_act_index: int, _graph: MapGraph) -> void:
 
 
 func _on_node_entered(node: MapNode) -> void:
+	run_state.battle_pending = node.enemy_group != null
 	_refresh()
 	SaveManager.autosave_run(run_state)
 	if run.extreme_steps in MapRun.STAGE_STEPS:
@@ -160,6 +163,7 @@ func _start_battle() -> void:
 
 
 func _on_battle_finished(victory: bool, battle: BaseFight) -> void:
+	run_state.battle_pending = false
 	run_state.finish_battle(battle)
 	battle.hide()
 	battle.queue_free()

@@ -21,6 +21,7 @@ const REGION_BACKDROPS := {
 const POOLS := [preload("res://fight/encounters/executioner.tres"), preload("res://fight/encounters/mouthpiece.tres"), preload("res://fight/encounters/officer.tres")]
 var region_order := MapType.values()
 var map_type: MapType
+var battle_pending := false
 var completed := false
 var act_index := 0
 
@@ -180,6 +181,7 @@ func to_dict() -> Dictionary:
 		"run_seed": run_seed,
 		"act_index": act_index,
 		"completed": completed,
+		"battle_pending": battle_pending,
 		"map_type": int(map_type),
 		"region_order": order,
 		"character_scene": character_path,
@@ -194,6 +196,7 @@ func from_dict(data: Dictionary) -> bool:
 		return false
 	run_seed = maxi(int(data.get("run_seed", run_seed)), 1)
 	act_index = clampi(int(data.get("act_index", 0)), 0, MapType.values().size() - 1)
+	battle_pending = bool(data.get("battle_pending", false))
 	completed = bool(data.get("completed", false))
 	map_type = int(data.get("map_type", 0))
 	region_order.clear()
