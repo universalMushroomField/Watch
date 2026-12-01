@@ -149,10 +149,17 @@ func _enter_content(node: MapNode) -> void:
 			panel.closed.connect(_close_panel, CONNECT_ONE_SHOT)
 			_panel_title.text = panel.present(run_state.player, run_state.encounter_seed())
 			return
+		var panel := content.instantiate()
+		_choices.add_child(panel)
+		if node.type == MapNode.Type.EVENT and panel.has_method("present"):
+			panel.closed.connect(_close_panel, CONNECT_ONE_SHOT)
+			_panel_title.text = panel.present(run_state.player, run_state.encounter_seed())
+			return
 	_add_action(GameText.shared().close_panel_action, _close_panel)
 
 func _start_battle() -> void:
 	var battle := content_scenes[MapNode.Type.BATTLE].instantiate() as BaseFight
+	run_state.prepare_battle(battle)
 	run_state.prepare_battle(battle)
 	battle.finished.connect(_on_battle_finished.bind(battle), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 	hide()
@@ -164,6 +171,7 @@ func _start_battle() -> void:
 
 
 func _on_battle_finished(victory: bool, battle: BaseFight) -> void:
+	run_state.finish_battle(battle)
 	run_state.finish_battle(battle)
 	battle.hide()
 	battle.queue_free()

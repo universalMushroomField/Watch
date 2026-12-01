@@ -122,10 +122,34 @@ func finish_battle(battle: BaseFight) -> void:
 	fight_system = null
 
 
+func _region_seed() -> int:
+	return run_seed + act_index * 7919
+
+
+func encounter_seed() -> int:
+	return _region_seed() + map.current_id
+
+
+## 在战斗节点入树前绑定本次遭遇及单局玩家状态。
+func prepare_battle(battle: BaseFight) -> void:
+	battle.set_backdrop(REGION_BACKDROPS[map_type])
+	battle.load_group(map.get_current_node().enemy_group)
+	effect_relay.attach(backpack, battle)
+	battle.player_character.health = player.health
+	battle.player_character.deck = player.deck
+	fight_system = battle
+
+
+func finish_battle(battle: BaseFight) -> void:
+	player.health = maxi(0, battle.player_character.health)
+	fight_system = null
+
+
 func _generate_act() -> void:
 	map_type = region_order[act_index]
 	map.enemy_pool = POOLS[map_type]
 	map.generate(get_act_seed())
+	map.generate(_region_seed())
 	act_started.emit(act_index, map.graph)
 
 
