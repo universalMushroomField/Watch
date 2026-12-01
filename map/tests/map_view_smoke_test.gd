@@ -135,12 +135,19 @@ func _run() -> void:
 	var path := _find_path(view.run, view.run.current_id, view.run.graph.boss_id)
 	_check(path.size() > 1, "起点到 Boss 存在路径")
 	var initial_gold: int = view.run_state.player.gold
+	var boss_leave: Button
 	for node_id in path:
 		if node_id == view.run.current_id:
 			continue
 		view._on_node_pressed(view.run.graph.get_node_by_id(node_id))
 		await process_frame
-		if view.run.get_current_node().type == MapNode.Type.BATTLE:
+		if view.run.extreme_steps in MapRun.STAGE_STEPS:
+			var continue_button := view._choices.get_child(-1) as Button
+			_check(continue_button != null and continue_button.text == GameText.shared().continue_action, "极端度提示可以继续")
+			if continue_button != null:
+				continue_button.pressed.emit()
+				await process_frame
+		if view.run.get_current_node().enemy_group != null:
 			var battle: BaseFight = view.run_state.fight_system
 			_check(battle != null and not view.visible, "普通战斗直接进入模板")
 			if battle != null:
@@ -170,8 +177,12 @@ func _run() -> void:
 						_check(view.run_state.player.get_deck_size() == deck_size + 1, "三选一奖励卡加入本局卡组")
 						_check(not is_instance_valid(card_popup), "选牌后卡牌弹窗关闭")
 				if rewards.get_child_count() == 3:
+					var previous_count: int = view.run_state.player.collectibles.size()
 					rewards.get_child(2).pressed.emit()
-				_check(view.run_state.player.collectibles.size() == 1, "手记加入本局收藏")
+					_check(view.run_state.player.collectibles.size() == previous_count + 1, "手记加入本局收藏")
+				if view.run.get_current_node().type == MapNode.Type.BOSS:
+					boss_leave = settlement.get_node("%Leave")
+					break
 				settlement.get_node("%Leave").pressed.emit()
 				_check(view.visible and view.run.current_id == node_id, "胜利返回原地图")
 			continue
@@ -193,7 +204,9 @@ func _run() -> void:
 	_check(view.run.find_path_to(view.run.current_id) == [view.run.current_id], "悬停自己时不画路径")
 
 	var first_act: int = view.run_state.act_index
-	view.run_state.advance_act()
+	_check(boss_leave != null, "Boss 胜利后可以离开奖励结算")
+	if boss_leave != null:
+		boss_leave.pressed.emit()
 	await process_frame
 	_check(view.run_state.act_index == first_act + 1, "进入下一幕")
 	_check(view.run.current_id == view.run.graph.start_id, "新一幕从起点开始")
