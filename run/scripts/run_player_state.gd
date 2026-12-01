@@ -85,3 +85,24 @@ func add_card(card: CardData) -> bool:
 ## 当前卡组张数。
 func get_deck_size() -> int:
 	return deck.cards.size()
+
+
+## 序列化为存档字典。收集品不在存档范围内，这里不处理 [member backpack]。
+func to_dict() -> Dictionary:
+	return {
+		"max_health": max_health,
+		"health": health,
+		"gold": gold,
+		"deck": deck.to_dict() if deck != null else {},
+	}
+
+
+static func from_dict(data: Dictionary) -> RunPlayerState:
+	var state := RunPlayerState.new()
+	state.max_health = maxi(int(data.get("max_health", state.max_health)), 1)
+	state.health = clampi(int(data.get("health", state.max_health)), 0, state.max_health)
+	state.gold = maxi(int(data.get("gold", 0)), 0)
+	var deck_data: Dictionary = data.get("deck", {})
+	if not deck_data.is_empty():
+		state.deck = CardDeck.from_dict(deck_data)
+	return state

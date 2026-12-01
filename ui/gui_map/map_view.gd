@@ -19,10 +19,14 @@ extends Control
 ## 单局状态。留空时自己创建一份，方便单独运行地图场景调试。
 @export var run_state: RunState
 
+const SETTINGS_MENU_SCENE := preload("res://ui/setting_menu/setting_menu.tscn")
+const SAVE_MENU_SCENE := preload("res://ui/save_menu/save_menu.tscn")
+
 @onready var _act_label: Label = %ActLabel
 @onready var _health_label: Label = %HealthLabel
 @onready var _gold_label: Label = %GoldLabel
 @onready var _deck_label: Label = %DeckLabel
+@onready var _seed_label: Label = %SeedLabel
 @onready var _decay_label: Label = %DecayLabel
 @onready var _decay_bar: ProgressBar = %DecayBar
 @onready var _hex_layer: MapHexLayer = %MapLayer0
@@ -48,16 +52,24 @@ func _ready() -> void:
 
 	run_state.prepare()
 	_status_label.text = GameText.shared().travel_hint
-	var layout := _hex_layer.make_layout(run_state.map_config)
-	run = run_state.create_map(layout)
+	var layout: HexLayout
+	if run_state.map != null:
+		run = run_state.map
+		layout = run.layout
+	else:
+		layout = _hex_layer.make_layout(run_state.map_config)
+		run = run_state.create_map(layout)
 
 	run_state.act_started.connect(_on_act_started)
 	run.node_entered.connect(_on_node_entered)
 	run.node_travel_rejected.connect(_on_node_travel_rejected)
 	_board_input.node_pressed.connect(_on_node_pressed)
+	%CopySeedButton.pressed.connect(_on_copy_seed_pressed)
+	%SaveButton.pressed.connect(_on_save_button_pressed)
 	_hex_layer.show_run(run)
 	_board_input.set_run(run)
 	_refresh()
+	SaveManager.autosave_run(run_state)
 
 
 func _refresh() -> void:
@@ -67,6 +79,7 @@ func _refresh() -> void:
 		run_state.player.health, run_state.player.max_health]
 	_gold_label.text = copy.currency_amount_format % [copy.currency_name, run_state.player.gold]
 	_deck_label.text = copy.deck_label_format % run_state.player.get_deck_size()
+	_seed_label.text = copy.seed_label_format % SeedGenerator.format_seed(run_state.run_seed)
 	var stage := run.get_extreme_stage()
 	_decay_label.text = copy.decay_label_format % [run.extreme_steps, stage, copy.stage_names[stage]]
 	_decay_bar.value = run.get_decay_ratio()
@@ -78,10 +91,12 @@ func _on_act_started(_act_index: int, _graph: MapGraph) -> void:
 	_board_input.set_run(run)
 	_refresh()
 	_show_status(GameText.shared().act_started_format % (run_state.act_index + 1))
+	SaveManager.autosave_run(run_state)
 
 
 func _on_node_entered(node: MapNode) -> void:
 	_refresh()
+	SaveManager.autosave_run(run_state)
 	if run.extreme_steps in MapRun.STAGE_STEPS:
 		_show_stage_notice(_enter_content.bind(node))
 		return
@@ -131,6 +146,7 @@ func _enter_content(node: MapNode) -> void:
 	_add_action(GameText.shared().close_panel_action, _close_panel)
 
 func _start_battle() -> void:
+	SaveManager.autosave_run(run_state)
 	var battle := content_scenes[MapNode.Type.BATTLE].instantiate() as BaseFight
 	battle.load_group(run.get_current_node().enemy_group)
 	run_state.effect_relay.attach(run_state.backpack, battle)
@@ -152,11 +168,14 @@ func _on_battle_finished(victory: bool, battle: BaseFight) -> void:
 	battle.hide()
 	battle.queue_free()
 	if victory:
+		SaveManager.record_battle_won()
+		SaveManager.autosave_run(run_state)
 		var settlement := preload("res://ui/rewards/settlement.tscn").instantiate()
 		_battle_layer.add_child(settlement)
-		settlement.populate(run_state.player, run_state.run_seed + run_state.act_index * 7919 + run.current_id, run_state.collection_pool, battle.collection_reward)
+		settlement.populate(run_state.player, run_state.get_reward_seed(run.current_id), run_state.collection_pool, battle.collection_reward)
 		settlement.departed.connect(_leave_settlement, CONNECT_ONE_SHOT)
 		return
+	SaveManager.finish_run(false, run_state.act_index)
 	_return_to_map()
 	_open_panel("战斗失败")
 	_add_action("返回主菜单", func(): get_tree().change_scene_to_file("res://ui/start_menu/start_menu.tscn"))
@@ -164,11 +183,16 @@ func _on_battle_finished(victory: bool, battle: BaseFight) -> void:
 
 func _leave_settlement() -> void:
 	_return_to_map()
+	var finished := false
 	if run.get_current_node().type == MapNode.Type.BOSS:
 		run_state.advance_act()
 		if run_state.completed:
+			finished = true
+			SaveManager.finish_run(true, run_state.act_index)
 			_open_panel(GameText.shared().victory_title)
 			_add_action(GameText.shared().menu_action, func(): get_tree().change_scene_to_file("res://ui/start_menu/start_menu.tscn"))
+	if not finished:
+		SaveManager.autosave_run(run_state)
 
 
 func _return_to_map() -> void:
@@ -188,6 +212,30 @@ func _on_node_pressed(node: MapNode) -> void:
 		return
 	if run.travel_to(node.id):
 		_refresh()
+
+
+func _on_copy_seed_pressed() -> void:
+	DisplayServer.clipboard_set(SeedGenerator.format_seed(run_state.run_seed))
+	_show_status(GameText.shared().copy_seed_message)
+
+
+func _on_save_button_pressed() -> void:
+	if get_node_or_null("SaveMenu") != null:
+		return
+	var menu := SAVE_MENU_SCENE.instantiate() as Control
+	menu.set("run_state", run_state)
+	add_child(menu)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	if _battle_layer != null or _panel_open:
+		return
+	if get_node_or_null("SettingMenu") != null or get_node_or_null("SaveMenu") != null:
+		return
+	get_viewport().set_input_as_handled()
+	add_child(SETTINGS_MENU_SCENE.instantiate())
 
 
 func debug_can_advance() -> bool:

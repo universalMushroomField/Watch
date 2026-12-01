@@ -11,9 +11,9 @@
 | 敌人 | 机制已实现（状态机 + 意图），内容未设计 | `character/` | [docs/敌人与Boss.md](docs/敌人与Boss.md) |
 | 商店 | 数据结构已定义，UI 与结算未接入 | `map/content/` | [docs/商店系统.md](docs/商店系统.md) |
 | 事件 | 数据结构已定义，3 个示例事件，UI 未接入 | `map/content/` `map/res/data/events/` | [docs/事件系统.md](docs/事件系统.md) |
-| 收集品 | 未开始 | — | [docs/收集品与局外养成.md](docs/收集品与局外养成.md) |
+| 收集品 | 局内原型，未进入存档 | `collections/` | [docs/收集品与局外养成.md](docs/收集品与局外养成.md) |
 | 藏品图标 2D 化 | 模板与回归测试已实现，3 个图标，未接入界面 | `collections/templates/` `collections/tests/` | [docs/模型2D化.md](docs/模型2D化.md) |
-| 局外养成与存档 | 未开始 | — | [docs/收集品与局外养成.md](docs/收集品与局外养成.md) |
+| 局外养成与存档 | 已实现：局外档案 + 单局存档（收集品除外） | `save/` `settings/` | [docs/存档与设置.md](docs/存档与设置.md) |
 | 主题与叙事 | 文案草案（六个极端度阶段、三个 Boss） | — | [docs/主题与叙事.md](docs/主题与叙事.md) |
 
 美术、音效、文案与数值的缺口汇总在 [docs/资源需求.md](docs/资源需求.md)；现在每个数是多少、在哪改、有没有生效，查 [docs/数值表.md](docs/数值表.md)。
@@ -34,7 +34,7 @@
 * [ ] 收集品系统 <- 宇宙霸主（XiaoMuSWW）在此，见开发分支 develop_usomf
 * [ ] 人物系统设计 <- 宇宙霸主（XiaoMuSWW）在此，见开发分支 develop_usomf
 * [ ] 敌人设计（血量、行为表、数值）<- 宇宙霸主（XiaoMuSWW）——在此，见开发分支 develop_usomf
-* [ ] 局外养成与存档
+* [x] 局外养成与存档（局外档案 + 单局存档，收集品除外） <- feature/save-settings-seed
 * [ ] 后续事项待补充
 
 ### 剧情
@@ -100,6 +100,7 @@ godot --headless --path . -s res://public/tests/art_palette_test.gd
 | [docs/商店系统.md](docs/商店系统.md) | 商店服务、活性晶珀来源、商人台词需求 |
 | [docs/事件系统.md](docs/事件系统.md) | 六类事件、结算数据、与卡组的耦合缺口 |
 | [docs/收集品与局外养成.md](docs/收集品与局外养成.md) | 收集品数据与触发点、局外评价与解锁 |
+| [docs/存档与设置.md](docs/存档与设置.md) | 局外档案与单局存档结构、种子规则、设置键与自动存档 |
 | [docs/模型2D化.md](docs/模型2D化.md) | 3D 模型渲染成 sprite 的两场景结构、取景标定、新增步骤与回流测试 |
 | [docs/主题与叙事.md](docs/主题与叙事.md) | 世界设定、智慧个体、六个极端度阶段 |
 | [docs/资源需求.md](docs/资源需求.md) | 文案、美术、音效、数值需求与阻塞项 |

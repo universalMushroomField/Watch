@@ -24,8 +24,15 @@ func _ready() -> void:
 		character.free()
 	%Confirm.pressed.connect(_confirm)
 	%Back.pressed.connect(func(): get_tree().change_scene_to_file("res://ui/start_menu/start_menu.tscn"))
+	%RandomSeedButton.pressed.connect(_on_random_seed_pressed)
+	%SeedInput.text = SeedGenerator.format_seed(SeedGenerator.run_seed)
 	if %Roster.get_child_count() > 0:
 		%Roster.get_child(0).grab_focus()
+
+
+func _on_random_seed_pressed() -> void:
+	SeedGenerator.randomize_run_seed()
+	%SeedInput.text = SeedGenerator.format_seed(SeedGenerator.run_seed)
 
 
 func _select(scene: PackedScene, title: String, deck: CardDeck) -> void:
@@ -49,9 +56,18 @@ func _select(scene: PackedScene, title: String, deck: CardDeck) -> void:
 func _confirm() -> void:
 	if selected == null or %Confirm.disabled:
 		return
+	var seed_value := SeedGenerator.parse_seed(%SeedInput.text)
+	if seed_value == 0:
+		SeedGenerator.randomize_run_seed()
+	else:
+		SeedGenerator.set_run_seed(seed_value)
 	var run := RUN.instantiate() as RunState
+	run.run_seed = SeedGenerator.run_seed
 	run.player_character = selected.instantiate() as CharacterSelectable
 	if run.player_character.sprite != null:
 		run.player_character.sprite.hide()
 	run.add_child(run.player_character)
+	# 等单局节点进入场景树、地图视图完成初始化后再记录开局并写档，
+	# 否则会先写入一份没有地图和玩家的半成品存档。
+	run.ready.connect(func() -> void: SaveManager.begin_run(run), CONNECT_ONE_SHOT)
 	get_tree().change_scene_to_node(run)

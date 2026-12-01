@@ -79,3 +79,61 @@ func get_short_label() -> String:
 ## 该地点是否会进入战斗。
 func is_combat() -> bool:
 	return type == Type.BATTLE or type == Type.ELITE or type == Type.BOSS
+
+
+## 序列化为存档字典。敌群在运行时从池里 duplicate 出来，没有资源路径，
+## 因此按字段保存，读档时重建一份等价的 [EnemyGroup]。
+func to_dict() -> Dictionary:
+	return {
+		"id": id,
+		"type": int(type),
+		"column": column,
+		"row": row,
+		"neighbor_ids": neighbor_ids.duplicate(),
+		"visited": visited,
+		"enemy_group": _enemy_group_to_dict(),
+	}
+
+
+static func from_dict(data: Dictionary) -> MapNode:
+	var node := MapNode.new()
+	node.id = int(data.get("id", -1))
+	node.type = int(data.get("type", Type.BATTLE))
+	node.column = int(data.get("column", 0))
+	node.row = int(data.get("row", 0))
+	node.visited = bool(data.get("visited", false))
+	node.neighbor_ids.clear()
+	for neighbor_id in data.get("neighbor_ids", []):
+		node.neighbor_ids.append(int(neighbor_id))
+	node.enemy_group = _enemy_group_from_dict(data.get("enemy_group", {}))
+	return node
+
+
+func _enemy_group_to_dict() -> Dictionary:
+	if enemy_group == null:
+		return {}
+	var paths: Array[String] = []
+	for scene in enemy_group.enemies:
+		paths.append(scene.resource_path if scene != null else "")
+	return {
+		"difficulty": enemy_group.difficulty,
+		"attack_budget": enemy_group.attack_budget,
+		"armor_budget": enemy_group.armor_budget,
+		"enemies": paths,
+	}
+
+
+static func _enemy_group_from_dict(data: Dictionary) -> EnemyGroup:
+	if data.is_empty():
+		return null
+	var group := EnemyGroup.new()
+	group.difficulty = int(data.get("difficulty", 0))
+	group.attack_budget = int(data.get("attack_budget", 0))
+	group.armor_budget = int(data.get("armor_budget", 0))
+	for path in data.get("enemies", []):
+		var scene := load(String(path)) as PackedScene
+		if scene != null:
+			group.enemies.append(scene)
+		else:
+			push_warning("读档时找不到敌人场景：%s" % path)
+	return group
