@@ -1,0 +1,86 @@
+extends SceneTree
+
+## 事件卡牌选择测试：事件选项不直接暴露牌名，点击后复用卡牌弹窗，选中才结算。
+
+const EVENT_SCENE := preload("res://ui/gui_map/content/event.tscn")
+const DECK := preload("res://cards/templates/character_a/deck.tres")
+## proposal_event.gd 的 Kind.SUPPLY 下标。
+const KIND_SUPPLY := 4
+
+var _failures: Array[String] = []
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var player := RunPlayerState.new(70, 50, DECK)
+	var event = EVENT_SCENE.instantiate()
+	root.add_child(event)
+	event.player = player
+	event.rng.seed = 1
+	event._cards(KIND_SUPPLY)
+	await process_frame
+
+	var action := event.get_child(0) as Button
+	_check(action != null, "补给事件提供操作按钮")
+	if action != null:
+		_check(action.text == "翻找补给", "选项不直接写牌名（实际：%s）" % action.text)
+		for card in player.deck.reward_pool:
+			_check(not action.text.contains(card.display_name), "选项不包含奖励牌名：%s" % card.display_name)
+
+	var deck_size := player.get_deck_size()
+	if action != null:
+		action.pressed.emit()
+		await process_frame
+	var popup = get_first_node_in_group("card_choice_popups")
+	_check(popup != null, "点击补给选项打开卡牌弹窗")
+	if popup != null:
+		var choices = popup.get_node("%Cards").get_children()
+		_check(choices.size() == 3, "补给弹窗展示三张牌")
+		if not choices.is_empty():
+			choices[0].pressed.emit()
+			await process_frame
+	_check(player.get_deck_size() == deck_size + 1, "选中补给牌后加入卡组")
+	_check(not is_instance_valid(popup), "选牌后弹窗关闭")
+	event.queue_free()
+	await process_frame
+
+	var cancel_event = EVENT_SCENE.instantiate()
+	root.add_child(cancel_event)
+	cancel_event.player = player
+	cancel_event.rng.seed = 2
+	cancel_event._cards(KIND_SUPPLY)
+	await process_frame
+	var cancel_action := cancel_event.get_child(0) as Button
+	var before_cancel := player.get_deck_size()
+	if cancel_action != null:
+		cancel_action.pressed.emit()
+		await process_frame
+	var cancel_popup = get_first_node_in_group("card_choice_popups")
+	_check(cancel_popup != null, "再次打开卡牌弹窗")
+	if cancel_popup != null:
+		(cancel_popup.get_node("%Cancel") as Button).pressed.emit()
+		await process_frame
+	_check(player.get_deck_size() == before_cancel, "取消选择不改变卡组")
+	_check(not cancel_event.resolved, "取消选择后事件仍可继续")
+	_check(not is_instance_valid(cancel_popup), "取消后弹窗关闭")
+	cancel_event.queue_free()
+
+	_finish()
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append(message)
+
+
+func _finish() -> void:
+	if _failures.is_empty():
+		print("EVENT CARD CHOICE TEST PASSED")
+		quit(0)
+		return
+	for failure in _failures:
+		push_error(failure)
+	quit(1)

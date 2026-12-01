@@ -10,5 +10,8 @@ run/tests/*.png
 run/tests/*.png.import
 
 ohmygame.json
-.ohmygame/*
-canvas/
+.ohmygame/
+.agents/
+.codex/
+.local/
+/canvas/

@@ -51,13 +51,9 @@ func _ready() -> void:
 
 	run_state.prepare()
 	_status_label.text = GameText.shared().travel_hint
-	var layout: HexLayout
-	if run_state.map != null:
-		run = run_state.map
-		layout = run.layout
-	else:
-		layout = _hex_layer.make_layout(run_state.map_config)
-		run = run_state.create_map(layout)
+	run = run_state.map
+	if run == null:
+		run = run_state.create_map(_hex_layer.make_layout(run_state.map_config))
 
 	run_state.act_started.connect(_on_act_started)
 	run.node_entered.connect(_on_node_entered)
@@ -69,6 +65,8 @@ func _ready() -> void:
 	_board_input.set_run(run)
 	_refresh()
 	SaveManager.autosave_run(run_state)
+	if run_state.battle_pending and run.get_current_node().enemy_group != null:
+		_start_battle()
 
 
 func _refresh() -> void:
@@ -94,6 +92,7 @@ func _on_act_started(_act_index: int, _graph: MapGraph) -> void:
 
 
 func _on_node_entered(node: MapNode) -> void:
+	run_state.battle_pending = node.enemy_group != null
 	_refresh()
 	SaveManager.autosave_run(run_state)
 	if run.extreme_steps in MapRun.STAGE_STEPS:
@@ -143,17 +142,18 @@ func _enter_content(node: MapNode) -> void:
 	_open_panel(node.get_type_label())
 	var content: PackedScene = content_scenes.get(node.type)
 	if content != null:
-		_choices.add_child(content.instantiate())
+		var panel := content.instantiate()
+		_choices.add_child(panel)
+		if node.type == MapNode.Type.EVENT and panel.has_method("present"):
+			panel.closed.connect(_close_panel, CONNECT_ONE_SHOT)
+			_panel_title.text = panel.present(run_state.player, run_state.encounter_seed())
+			return
 	_add_action(GameText.shared().close_panel_action, _close_panel)
 
 func _start_battle() -> void:
 	var battle := content_scenes[MapNode.Type.BATTLE].instantiate() as BaseFight
-	battle.load_group(run.get_current_node().enemy_group)
-	run_state.effect_relay.attach(run_state.backpack, battle)
-	battle.player_character.health = run_state.player.health
-	battle.player_character.deck = run_state.player.deck
+	run_state.prepare_battle(battle)
 	battle.finished.connect(_on_battle_finished.bind(battle), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
-	run_state.fight_system = battle
 	hide()
 	process_mode = Node.PROCESS_MODE_DISABLED
 	_battle_layer = CanvasLayer.new()
@@ -163,8 +163,8 @@ func _start_battle() -> void:
 
 
 func _on_battle_finished(victory: bool, battle: BaseFight) -> void:
-	run_state.player.health = maxi(0, battle.player_character.health)
-	run_state.fight_system = null
+	run_state.battle_pending = false
+	run_state.finish_battle(battle)
 	battle.hide()
 	battle.queue_free()
 	if victory:

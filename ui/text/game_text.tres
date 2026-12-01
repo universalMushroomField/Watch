@@ -1,10 +1,17 @@
-[gd_resource type="Resource" script_class="GameText" load_steps=3 format=3 uid="uid://blal61nc64ato"]
+[gd_resource type="Resource" script_class="GameText" format=3 uid="uid://blal61nc64ato"]
 
 [ext_resource type="Script" uid="uid://f6dqgavdh8cq" path="res://ui/text/game_text.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://4vrruuxjlc4t" path="res://public/ui/currency_icon.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_script")
+stage_names = PackedStringArray("生境扩张", "菌核耐火化", "假性隐生化", "根系耗地化", "侵略性拟态", "自毁性利己")
+stage_effects = PackedStringArray("地图上出现思维主体节点，和战斗节点", "全体敌方生命+原始生命10%  我方造成伤害-原始伤害10%，  增援节点无法提供燃烧弹扫荡(效果为指定一个战斗节点，直接清理)", "全体敌方获取护盾的值+20%  全体敌方伤害+原始伤害10%  战斗中的衍生体\"储藏体\"被替换为更强大的敌人", "增援节点不再提供战地恢复  全体敌方伤害提升+原始伤害20%", "部分非战斗节点被战斗节点替代，战斗中出现更强的衍生体，进入下一层时如果仍处于此阶段，则非战斗节点出现概率降低。", "全体敌方生命降低回阶段1状态，但  敌方战斗中造成伤害时，优先扣除我方的等量生命上限  当我方生命上限与生命值相等时，敌方伤害量提高到1.5倍")
+stage_quotes = PackedStringArray("我们……没有空间的族群，而这里是，族群的生命线", "人类……纵火暴行，要驱逐我们，族群，不……族群现在，存亡关头", "族群，把脂质变成爪牙，在存续之前，我们……什么都不要", "你们……榨干每一份养料，磨成刺刀，让土地回到它该在的位置", "给人类想要的\'总体战\'，你们……混入血肉之中，撕碎他们", "个体……无关紧要，你们，为族群的前进……玉碎")
+stage_caption = "极端度已经提升至："
+continue_action = "继续"
+victory_title = "三个区域已清理"
+menu_action = "返回主菜单"
 currency_name = "活性晶珀"
 currency_icon = ExtResource("2_icon")
 currency_amount_format = "%s %d"

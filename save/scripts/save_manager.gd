@@ -157,26 +157,16 @@ func finish_run(victory: bool, act_index: int) -> bool:
 
 ## 实例化并恢复指定栏位的单局。失败返回 null。
 func load_run(slot: String = AUTO_SLOT) -> RunState:
-	var run_data := _run_data(slot)
-	if run_data.is_empty():
-		return null
-	var run := _spawn_run()
-	if run == null:
-		return null
-	if not run.from_dict(run_data):
-		run.free()
-		return null
-	save_loaded.emit(run)
-	return run
+	return _restore_run(_run_data(slot))
 
 
 ## 从任意存档文件读取单局（用于「读取存档」选择文件）。
 func load_run_from_file(path: String) -> RunState:
-	var data := _read_json(path)
-	if data.is_empty():
-		return null
-	var run_data = data.get("run", data)
-	if not run_data is Dictionary or run_data.is_empty():
+	return _restore_run(RunState.extract_run_data(_read_json(path)))
+
+
+func _restore_run(run_data: Dictionary) -> RunState:
+	if run_data.is_empty():
 		return null
 	var run := _spawn_run()
 	if run == null:

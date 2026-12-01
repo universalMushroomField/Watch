@@ -19,6 +19,11 @@ enum Kind { RED, BLUE, SPECIAL }
 	set(value):
 		description = value
 		emit_changed()
+## 卡面中间区域的插画；留空时卡面显示类型占位符号。
+@export var art: Texture2D:
+	set(value):
+		art = value
+		emit_changed()
 ## 这张牌所属的类型。
 @export var kind: Kind = Kind.SPECIAL
 ## 出牌时消耗的连续子序列，按从序列顶到序列尾的方向填写。

@@ -13,9 +13,15 @@ signal act_started(act_index: int, graph: MapGraph)
 signal act_completed(act_index: int, decay_ratio: float)
 
 enum MapType { 百人斩, 喉舌, 防疫官 }
+const REGION_BACKDROPS := {
+	MapType.百人斩: preload("res://public/art/watch/blade-yard.png"),
+	MapType.喉舌: preload("res://public/art/watch/echo-marsh.png"),
+	MapType.防疫官: preload("res://public/art/watch/spore-ward.png"),
+}
 const POOLS := [preload("res://fight/encounters/executioner.tres"), preload("res://fight/encounters/mouthpiece.tres"), preload("res://fight/encounters/officer.tres")]
 var region_order := MapType.values()
 var map_type: MapType
+var battle_pending := false
 var completed := false
 var act_index := 0
 
@@ -94,6 +100,29 @@ func advance_act() -> void:
 	_generate_act()
 
 
+func _region_seed() -> int:
+	return run_seed + act_index * 7919
+
+
+func encounter_seed() -> int:
+	return _region_seed() + map.current_id
+
+
+## 在战斗节点入树前绑定本次遭遇及单局玩家状态。
+func prepare_battle(battle: BaseFight) -> void:
+	battle.set_backdrop(REGION_BACKDROPS[map_type])
+	battle.load_group(map.get_current_node().enemy_group)
+	effect_relay.attach(backpack, battle)
+	battle.player_character.health = player.health
+	battle.player_character.deck = player.deck
+	fight_system = battle
+
+
+func finish_battle(battle: BaseFight) -> void:
+	player.health = maxi(0, battle.player_character.health)
+	fight_system = null
+
+
 func _generate_act() -> void:
 	map_type = region_order[act_index]
 	map.enemy_pool = POOLS[map_type]
@@ -123,10 +152,20 @@ func load_run(path: String) -> bool:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not parsed is Dictionary:
 		return false
-	var run_data = parsed.get("run", parsed)
-	if not run_data is Dictionary:
-		return false
-	return from_dict(run_data)
+	return from_dict(extract_run_data(parsed))
+
+
+static func extract_run_data(data: Dictionary) -> Dictionary:
+	var entry: Variant = data
+	if data.has("slots"):
+		var slots: Variant = data["slots"]
+		if not slots is Dictionary:
+			return {}
+		entry = slots.get("auto", {})
+	if not entry is Dictionary:
+		return {}
+	var snapshot: Variant = entry.get("run", entry)
+	return snapshot if snapshot is Dictionary and snapshot.has("map") else {}
 
 
 ## 序列化单局。收集品不写入存档：读档后背包里的收集品为空。
@@ -142,6 +181,7 @@ func to_dict() -> Dictionary:
 		"run_seed": run_seed,
 		"act_index": act_index,
 		"completed": completed,
+		"battle_pending": battle_pending,
 		"map_type": int(map_type),
 		"region_order": order,
 		"character_scene": character_path,
@@ -156,6 +196,7 @@ func from_dict(data: Dictionary) -> bool:
 		return false
 	run_seed = maxi(int(data.get("run_seed", run_seed)), 1)
 	act_index = clampi(int(data.get("act_index", 0)), 0, MapType.values().size() - 1)
+	battle_pending = bool(data.get("battle_pending", false))
 	completed = bool(data.get("completed", false))
 	map_type = int(data.get("map_type", 0))
 	region_order.clear()

@@ -1,19 +1,17 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" script_class="EnemyPool" format=3 uid="uid://dosqax8x4afne"]
 
-[ext_resource type="Script" path="res://fight/encounters/pool.gd" id="pool"]
-[ext_resource type="Script" path="res://fight/encounters/group.gd" id="group"]
 [ext_resource type="PackedScene" path="res://fight/encounters/officer.tscn" id="boss"]
-[ext_resource type="PackedScene" path="res://fight/encounters/officer_guard.tscn" id="guard"]
-[ext_resource type="PackedScene" path="res://character/templates/test_enemy.tscn" id="scout"]
+[ext_resource type="Script" uid="uid://dnnefwxml1i6v" path="res://fight/encounters/group.gd" id="group"]
+[ext_resource type="PackedScene" path="res://character/templates/mobs/slime_mold.tscn" id="guard"]
+[ext_resource type="Script" uid="uid://bfdrn2tmjehdq" path="res://fight/encounters/pool.gd" id="pool"]
+[ext_resource type="PackedScene" path="res://character/templates/mobs/spearfoot.tscn" id="scout"]
 
 [sub_resource type="Resource" id="g0_0"]
 script = ExtResource("group")
-difficulty = 0
 enemies = Array[PackedScene]([ExtResource("guard")])
 
 [sub_resource type="Resource" id="g0_1"]
 script = ExtResource("group")
-difficulty = 0
 enemies = Array[PackedScene]([ExtResource("guard"), ExtResource("scout")])
 
 [sub_resource type="Resource" id="g1_0"]
@@ -68,5 +66,5 @@ enemies = Array[PackedScene]([ExtResource("guard"), ExtResource("guard"), ExtRes
 
 [resource]
 script = ExtResource("pool")
-boss = ExtResource("boss")
 groups = Array[ExtResource("group")]([SubResource("g0_0"), SubResource("g0_1"), SubResource("g1_0"), SubResource("g1_1"), SubResource("g2_0"), SubResource("g2_1"), SubResource("g3_0"), SubResource("g3_1"), SubResource("g4_0"), SubResource("g4_1"), SubResource("g5_0"), SubResource("g5_1")])
+boss = ExtResource("boss")

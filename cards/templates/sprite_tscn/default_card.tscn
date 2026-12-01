@@ -4,7 +4,7 @@
 [ext_resource type="AnimationLibrary" uid="uid://csqmfeasdf7b6" path="res://public/animations/cards/card_animation.tres" id="2_qkx1u"]
 
 [sub_resource type="StyleBoxFlat" id="CardFace"]
-bg_color = Color(0.20392157, 0.27058825, 0.34901962, 1)
+bg_color = Color(0.16470589, 0.21176471, 0.27450982, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -14,6 +14,18 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="ArtFrameStyle"]
+bg_color = Color(0.08235294, 0.10980392, 0.14509805, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.29803923, 0.37254903, 0.3529412, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [sub_resource type="Animation" id="Animation_wnsqu"]
 length = 0.001
@@ -47,42 +59,82 @@ _data = {
 
 [node name="DefaultCardSprite" type="Control" unique_id=473818863]
 z_index = 1
-custom_minimum_size = Vector2(128, 128)
+custom_minimum_size = Vector2(128, 192)
 layout_mode = 3
 anchors_preset = 0
 offset_right = 128.0
-offset_bottom = 128.0
+offset_bottom = 192.0
 mouse_filter = 2
 script = ExtResource("1_yn3ja")
 
 [node name="Artwork" type="Panel" parent="." unique_id=682080452]
 layout_mode = 0
 offset_right = 128.0
-offset_bottom = 128.0
+offset_bottom = 192.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("CardFace")
 
 [node name="CardName" type="Label" parent="Artwork" unique_id=1814081258]
 layout_mode = 0
 offset_left = 8.0
-offset_top = 8.0
+offset_top = 7.0
 offset_right = 120.0
-offset_bottom = 34.0
+offset_bottom = 31.0
 theme_override_colors/font_color = Color(0.94509804, 0.91764706, 0.8745098, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 horizontal_alignment = 1
+vertical_alignment = 1
 text_overrun_behavior = 3
+
+[node name="Rule" type="ColorRect" parent="Artwork" unique_id=1205593381]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 34.0
+offset_right = 120.0
+offset_bottom = 35.0
+mouse_filter = 2
+color = Color(0.38431373, 0.47058824, 0.44705883, 1)
+
+[node name="ArtFrame" type="Panel" parent="Artwork" unique_id=1234472815]
+clip_contents = true
+layout_mode = 0
+offset_left = 6.0
+offset_top = 38.0
+offset_right = 122.0
+offset_bottom = 126.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("ArtFrameStyle")
+
+[node name="ArtTexture" type="TextureRect" parent="Artwork/ArtFrame" unique_id=1800032068]
+layout_mode = 0
+offset_right = 116.0
+offset_bottom = 88.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="ArtGlyph" type="Label" parent="Artwork/ArtFrame" unique_id=1537192894]
+layout_mode = 0
+offset_right = 116.0
+offset_bottom = 88.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.7764706, 0.7019608, 0.4392157, 1)
+theme_override_font_sizes/font_size = 46
+text = "◆"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Description" type="Label" parent="Artwork" unique_id=809476577]
 layout_mode = 0
-offset_left = 9.0
-offset_top = 37.0
-offset_right = 119.0
-offset_bottom = 119.0
-theme_override_font_sizes/font_size = 13
+offset_left = 8.0
+offset_top = 130.0
+offset_right = 120.0
+offset_bottom = 186.0
+theme_override_colors/font_color = Color(0.81960785, 0.83137256, 0.7882353, 1)
+theme_override_font_sizes/font_size = 11
 autowrap_mode = 3
 text_overrun_behavior = 3
-max_lines_visible = 5
+max_lines_visible = 4
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=940528677]
 libraries/ = SubResource("AnimationLibrary_j5bbo")
