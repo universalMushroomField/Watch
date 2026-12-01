@@ -12,13 +12,12 @@ extends Node2D
 signal act_started(act_index: int, graph: MapGraph)
 signal act_completed(act_index: int, decay_ratio: float)
 
-enum MapType { 百人斩, 喉舌, 防疫官 }
+enum MapType { 百人斩, 喉舌 }
 const REGION_BACKDROPS := {
 	MapType.百人斩: preload("res://public/art/watch/blade-yard.png"),
 	MapType.喉舌: preload("res://public/art/watch/echo-marsh.png"),
-	MapType.防疫官: preload("res://public/art/watch/spore-ward.png"),
 }
-const POOLS := [preload("res://fight/encounters/executioner.tres"), preload("res://fight/encounters/mouthpiece.tres"), preload("res://fight/encounters/officer.tres")]
+const POOLS := [preload("res://fight/encounters/executioner.tres"), preload("res://fight/encounters/mouthpiece.tres")]
 var region_order := MapType.values()
 var map_type: MapType
 var battle_pending := false
@@ -201,9 +200,14 @@ func from_dict(data: Dictionary) -> bool:
 	map_type = int(data.get("map_type", 0))
 	region_order.clear()
 	for value in data.get("region_order", MapType.values()):
-		region_order.append(int(value))
-	if region_order.is_empty():
+		if int(value) in MapType.values() and not region_order.has(int(value)):
+			region_order.append(int(value))
+	if region_order.size() != 2:
 		region_order = MapType.values()
+	if region_order.has(map_type):
+		act_index = region_order.find(map_type)
+	else:
+		map_type = region_order[act_index]
 	_restore_character(String(data.get("character_scene", "")))
 	player = RunPlayerState.from_dict(data.get("player", {}))
 	_install_services(false)
@@ -215,6 +219,7 @@ func from_dict(data: Dictionary) -> bool:
 	if map == null or map.graph == null:
 		map = null
 		return false
+	map.enemy_pool = POOLS[map_type]
 	if map.config != null:
 		map_config = map.config
 	return true
