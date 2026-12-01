@@ -105,7 +105,7 @@ mouse_filter = 2
 [node name="PlayHint" type="Label" parent="PlayArea/PlayZone" unique_id=2046821503]
 unique_name_in_owner = true
 layout_mode = 2
-text = "将卡牌拖到这里"
+text = "拖到此处或敌人身上"
 horizontal_alignment = 1
 vertical_alignment = 1
 

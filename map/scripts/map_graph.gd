@@ -106,3 +106,40 @@ func is_fully_connected() -> bool:
 	if start_id < 0:
 		return false
 	return collect_reachable_ids(start_id).size() == nodes.size()
+
+
+## 序列化为存档字典。
+func to_dict() -> Dictionary:
+	var node_data: Array[Dictionary] = []
+	for node in nodes:
+		node_data.append(node.to_dict())
+	return {
+		"nodes": node_data,
+		"start_id": start_id,
+		"boss_id": boss_id,
+		"layout": _layout_to_dict(),
+	}
+
+
+static func from_dict(data: Dictionary) -> MapGraph:
+	var graph := MapGraph.new()
+	graph.start_id = int(data.get("start_id", -1))
+	graph.boss_id = int(data.get("boss_id", -1))
+	var layout_data: Dictionary = data.get("layout", {})
+	graph.layout = HexLayout.new(
+		int(layout_data.get("columns", MapConfig.DEFAULT_COLUMNS)),
+		int(layout_data.get("rows", MapConfig.DEFAULT_ROWS)),
+		float(layout_data.get("hex_radius", MapConfig.DEFAULT_HEX_RADIUS)))
+	for entry in data.get("nodes", []):
+		graph.nodes.append(MapNode.from_dict(entry))
+	return graph
+
+
+func _layout_to_dict() -> Dictionary:
+	if layout == null:
+		return {}
+	return {
+		"columns": layout.columns,
+		"rows": layout.rows,
+		"hex_radius": layout.hex_radius,
+	}

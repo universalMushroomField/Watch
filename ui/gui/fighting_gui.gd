@@ -85,18 +85,24 @@ func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
 		return false
 	var viewport_position := get_global_transform_with_canvas() * at_position
 	if data.card.requires_target():
-		return _enemy_at(viewport_position) != null
-	return Rect2(Vector2.ZERO, _play_zone.size).has_point(
-		_play_zone.get_global_transform_with_canvas().affine_inverse() * viewport_position
-	)
+		if _enemy_at(viewport_position) != null:
+			return true
+		# 目标牌也允许拖到出牌区，松手后再点击敌人选择目标。
+		return _has_living_enemy() and _is_in_play_zone(viewport_position)
+	return _is_in_play_zone(viewport_position)
 
 
 func _drop_data(at_position: Vector2, data: Variant) -> void:
 	if not _can_drop_data(at_position, data):
 		return
-	var target: Enemy
-	if data.card.requires_target():
-		target = _enemy_at(get_global_transform_with_canvas() * at_position)
+	var viewport_position := get_global_transform_with_canvas() * at_position
+	var target := _enemy_at(viewport_position)
+	if data.card.requires_target() and target == null:
+		_pending_card = data
+		_pending_target = null
+		_cancel_button.show()
+		_play_hint.text = "选择目标：点击敌人"
+		return
 	var starts := card_manager.get_play_positions(card_manager.hand.find(data))
 	if starts.is_empty():
 		_play_hint.text = "当前序列无法支付这张牌"
@@ -108,6 +114,41 @@ func _drop_data(at_position: Vector2, data: Variant) -> void:
 	_pending_target = target
 	_cancel_button.show()
 	_refresh_sequence()
+
+
+func _input(event: InputEvent) -> void:
+	if not is_instance_valid(_pending_card) or is_instance_valid(_pending_target):
+		return
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		cancel_play()
+		return
+	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
+		return
+	var enemy := _enemy_at(event.position)
+	if enemy == null:
+		return
+	get_viewport().set_input_as_handled()
+	_pending_target = enemy
+	if _pending_card.card.sequence_cost.is_empty():
+		var card := _pending_card
+		cancel_play()
+		_commit_play(card, enemy, 0)
+	else:
+		_refresh_sequence()
+
+
+func _is_in_play_zone(viewport_position: Vector2) -> bool:
+	return Rect2(Vector2.ZERO, _play_zone.size).has_point(
+		_play_zone.get_global_transform_with_canvas().affine_inverse() * viewport_position
+	)
+
+
+func _has_living_enemy() -> bool:
+	for enemy in _fight.enemies:
+		if is_instance_valid(enemy) and enemy.health > 0:
+			return true
+	return false
 
 
 func _enemy_at(viewport_position: Vector2) -> Enemy:
@@ -149,7 +190,7 @@ func cancel_play() -> void:
 	_selected_start = -1
 	_selected_count = 0
 	_cancel_button.hide()
-	_play_hint.text = "将卡牌拖到这里"
+	_play_hint.text = "拖到此处或敌人身上"
 	_refresh_sequence()
 
 

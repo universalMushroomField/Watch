@@ -26,6 +26,25 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 36
 text = "选择角色"
 
+[node name="SeedRow" type="HBoxContainer" parent="Layout" unique_id=200951372]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SeedLabel" type="Label" parent="Layout/SeedRow" unique_id=200951373]
+layout_mode = 2
+text = "种子"
+
+[node name="SeedInput" type="LineEdit" parent="Layout/SeedRow" unique_id=200951374]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "留空则随机；支持 16 进制或任意文本"
+
+[node name="RandomSeedButton" type="Button" parent="Layout/SeedRow" unique_id=200951375]
+unique_name_in_owner = true
+layout_mode = 2
+text = "随机"
+
 [node name="Body" type="HBoxContainer" parent="Layout" unique_id=1245019066]
 layout_mode = 2
 size_flags_vertical = 3

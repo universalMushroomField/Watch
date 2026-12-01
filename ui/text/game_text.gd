@@ -14,6 +14,7 @@ const DEFAULT_PATH := "res://ui/text/game_text.tres"
 @export var stage_quotes: PackedStringArray
 @export var stage_caption: String
 @export var continue_action: String
+@export var start_new_action: String
 @export var victory_title: String
 @export var menu_action: String
 
@@ -34,6 +35,85 @@ static var _shared: GameText
 @export var deck_label_format: String
 ## 顶栏崩解度，参数依次为百分比、已探索地点数、当前幕地点总数。
 @export var decay_label_format: String
+
+## 顶栏种子，参数为格式化后的种子文本。
+@export var seed_label_format: String
+## 复制种子按钮文字。
+@export var copy_seed_action: String
+## 复制种子后的提示。
+@export var copy_seed_message: String
+## 存档按钮文字。
+@export var save_action: String
+## 存档菜单标题。
+@export var save_menu_title: String
+## 局外档案分区标题。
+@export var profile_title: String
+## 当前单局分区标题。
+@export var current_run_title: String
+## 没有单局存档时的提示。
+@export var no_save_text: String
+## 删除存档按钮文字。
+@export var delete_action: String
+## 立即保存按钮文字。
+@export var save_now_action: String
+## 关闭菜单按钮文字。
+@export var close_action: String
+## 存档时间，参数为时间字符串。
+@export var saved_at_format: String
+## 保存成功提示。
+@export var save_success_message: String
+## 保存失败提示。
+@export var save_failed_message: String
+## 读档失败提示。
+@export var load_failed_message: String
+## 删除成功提示。
+@export var save_deleted_message: String
+## 删除存档确认文案。
+@export var delete_save_confirm: String
+## 已有存档时开始新游戏的确认文案。
+@export var overwrite_save_confirm: String
+## 自动存档栏名称。
+@export var auto_slot_name: String
+## 自动存档栏说明。
+@export var auto_slot_hint: String
+## 手动存档栏名称，参数为栏位序号（从 1 开始）。
+@export var manual_slot_name_format: String
+## 空栏位提示。
+@export var empty_slot_text: String
+## 保存到指定栏位按钮文字。
+@export var save_to_slot_action: String
+## 读取指定栏位按钮文字。
+@export var load_slot_action: String
+## 删除指定栏位按钮文字。
+@export var delete_slot_action: String
+## 覆盖已有栏位的确认文案。
+@export var overwrite_slot_confirm: String
+## 删除指定栏位的确认文案，参数为栏位名称。
+@export var delete_slot_confirm: String
+## 战斗中禁止存档的提示。
+@export var save_blocked_in_battle: String
+## 暂停菜单标题。
+@export var pause_title: String
+## 继续游戏按钮文字。
+@export var resume_action: String
+## 设置按钮文字。
+@export var settings_action: String
+## 返回主菜单按钮文字。
+@export var return_to_menu_action: String
+## 返回主菜单确认文案。
+@export var return_to_menu_confirm: String
+## 局外档案统计，参数依次为开局、通关、战败、战斗胜利次数。
+@export var profile_stats_format: String
+## 局外档案最远区域，参数为区域序号。
+@export var profile_best_act_format: String
+## 局外档案卡牌解锁数，参数为数量。
+@export var profile_cards_format: String
+## 单局摘要，参数依次为区域、生命、最大生命、晶珀、卡组张数。
+@export var run_summary_format: String
+## 角色选择界面的种子输入提示。
+@export var seed_hint: String
+## 随机种子按钮文字。
+@export var random_seed_action: String
 
 ## 底部状态栏的默认提示。
 @export var travel_hint: String

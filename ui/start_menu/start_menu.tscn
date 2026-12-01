@@ -57,6 +57,12 @@ custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 mouse_filter = 2
 
+[node name="ContinueButton" type="Button" parent="Menu/MenuColumn" unique_id=1253894172]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 56)
+layout_mode = 2
+text = "继续"
+
 [node name="StartButton" type="Button" parent="Menu/MenuColumn" unique_id=1253894171]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 56)

@@ -15,7 +15,17 @@ extends Camera3D
 
 
 func orbit_drag(horizontal_delta: float, vertical_delta: float = 0.0) -> void:
-	#TODO 这里可以在设置中设置两个翻转
+	# 设置里的灵敏度与翻转在这里统一应用，避免每个输入入口各写一份。
+	var sensitivity := 1.0
+	var settings := get_node_or_null("/root/SettingsManager")
+	if settings != null:
+		sensitivity = float(settings.get_value("gameplay/camera_sensitivity"))
+		if bool(settings.get_value("gameplay/invert_orbit_x")):
+			horizontal_delta = -horizontal_delta
+		if bool(settings.get_value("gameplay/invert_orbit_y")):
+			vertical_delta = -vertical_delta
+	horizontal_delta *= sensitivity
+	vertical_delta *= sensitivity
 	var horizontal := _axis_delta(horizontal_delta)
 
 	var vertical := -_axis_delta(vertical_delta)
