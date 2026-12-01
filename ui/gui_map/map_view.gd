@@ -51,13 +51,9 @@ func _ready() -> void:
 
 	run_state.prepare()
 	_status_label.text = GameText.shared().travel_hint
-	var layout: HexLayout
-	if run_state.map != null:
-		run = run_state.map
-		layout = run.layout
-	else:
-		layout = _hex_layer.make_layout(run_state.map_config)
-		run = run_state.create_map(layout)
+	run = run_state.map
+	if run == null:
+		run = run_state.create_map(_hex_layer.make_layout(run_state.map_config))
 
 	run_state.act_started.connect(_on_act_started)
 	run.node_entered.connect(_on_node_entered)

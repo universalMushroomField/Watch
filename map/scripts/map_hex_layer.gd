@@ -48,6 +48,7 @@ var _bob_time := 0.0
 func _ready() -> void:
 	if terrain == null:
 		terrain = get_node_or_null("MeshInstance3D") as MeshInstance3D
+	_surface.build(terrain)
 	if terrain is MapTerrainModel:
 		(terrain as MapTerrainModel).terrain_rebuilt.connect(_on_terrain_rebuilt)
 	if camera == null:
@@ -67,7 +68,6 @@ func _on_terrain_rebuilt() -> void:
 
 ## 根据地形和相机可视范围计算棋盘布局，几何拟合见 [method HexLayout.fit]。
 func make_layout(config: MapConfig) -> HexLayout:
-	_surface.build(terrain)
 	return HexLayout.fit(_available_rect(config), config)
 
 

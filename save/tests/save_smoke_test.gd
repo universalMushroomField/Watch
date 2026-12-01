@@ -148,6 +148,13 @@ func _test_save_manager(run: RunState) -> void:
 	var summary: Dictionary = manager.get_summary()
 	_check(bool(summary["has_run"]), "摘要报告存在单局")
 	_check(int(summary["run"]["run_seed"]) == run.run_seed, "摘要包含单局种子")
+	var imported: RunState = manager.load_run_from_file(manager.SAVE_PATH)
+	_check(imported != null, "Import current multi-slot file")
+	if imported != null:
+		_check(imported.map.encounter_rng.state == run.map.encounter_rng.state, "Encounter RNG survives disk roundtrip")
+		var reachable := imported.map.get_reachable_nodes()
+		_check(not reachable.is_empty() and imported.map.travel_to(reachable[0].id), "Restored map permits travel")
+		imported.free()
 	var loaded: RunState = manager.load_run()
 	_check(loaded != null, "SaveManager 可以读回单局")
 	if loaded != null:
@@ -159,6 +166,9 @@ func _test_save_manager(run: RunState) -> void:
 		var view := loaded.get_node_or_null("UI/MapView")
 		_check(view != null, "读档后的单局包含地图视图")
 		if view != null:
+			var layer: MapHexLayer = view.get_node("%MapLayer0")
+			_check(layer._surface.bounds.has_volume(), "Loaded grid samples terrain before placement")
+			_check(layer.get_location(run.map.current_id) != null, "Loaded current tile exists")
 			_check(view.run == loaded.map, "读档后地图视图复用已加载地图")
 			_check(loaded.map.current_id == run.map.current_id, "读档后地图位置未被重建")
 		loaded.queue_free()

@@ -211,30 +211,28 @@ func to_dict() -> Dictionary:
 		"hub_support_used": _hub_support_used,
 		"visited_ids": _visited_ids.keys(),
 		"enemy_pool": enemy_pool.resource_path if enemy_pool != null else "",
-		"rng_seed": encounter_rng.seed,
-		"rng_state": encounter_rng.state,
+		"rng_seed": str(encounter_rng.seed),
+		"rng_state": str(encounter_rng.state),
 		"graph": graph.to_dict() if graph != null else {},
 	}
 
 
 static func from_dict(data: Dictionary) -> MapRun:
 	var graph_data: Dictionary = data.get("graph", {})
-	var layout_data: Dictionary = graph_data.get("layout", {})
-	var layout := HexLayout.new(
-		int(layout_data.get("columns", MapConfig.DEFAULT_COLUMNS)),
-		int(layout_data.get("rows", MapConfig.DEFAULT_ROWS)),
-		float(layout_data.get("hex_radius", MapConfig.DEFAULT_HEX_RADIUS)))
+	var graph := MapGraph.from_dict(graph_data)
+	if graph.nodes.is_empty():
+		return null
 	var config_path := String(data.get("config", ""))
 	var config: MapConfig = null
 	if not config_path.is_empty():
 		config = load(config_path) as MapConfig
 	if config == null:
 		config = MapConfig.new()
-	var run := MapRun.new(config, layout)
-	run.graph = MapGraph.from_dict(graph_data)
-	if run.graph == null or run.graph.nodes.is_empty():
-		return null
+	var run := MapRun.new(config, graph.layout)
+	run.graph = graph
 	run.current_id = int(data.get("current_id", -1))
+	if graph.get_node_by_id(run.current_id) == null:
+		return null
 	run.extreme_steps = maxi(int(data.get("extreme_steps", 0)), 0)
 	run._hub_support_used = bool(data.get("hub_support_used", false))
 	run._visited_ids.clear()

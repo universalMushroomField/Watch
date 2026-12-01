@@ -151,10 +151,20 @@ func load_run(path: String) -> bool:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not parsed is Dictionary:
 		return false
-	var run_data = parsed.get("run", parsed)
-	if not run_data is Dictionary:
-		return false
-	return from_dict(run_data)
+	return from_dict(extract_run_data(parsed))
+
+
+static func extract_run_data(data: Dictionary) -> Dictionary:
+	var entry: Variant = data
+	if data.has("slots"):
+		var slots: Variant = data["slots"]
+		if not slots is Dictionary:
+			return {}
+		entry = slots.get("auto", {})
+	if not entry is Dictionary:
+		return {}
+	var snapshot: Variant = entry.get("run", entry)
+	return snapshot if snapshot is Dictionary and snapshot.has("map") else {}
 
 
 ## 序列化单局。收集品不写入存档：读档后背包里的收集品为空。
