@@ -148,6 +148,9 @@ func _add_slider(row: VBoxContainer, item: Dictionary) -> void:
 	slider.max_value = float(item["max"])
 	slider.step = float(item["step"])
 	slider.custom_minimum_size = Vector2(0, 24)
+	# 滚轮留给 ScrollContainer，避免滚动列表时误改数值（尤其是界面缩放）。
+	slider.scrollable = false
+	slider.gui_input.connect(_on_slider_gui_input)
 	slider.value = float(SettingsManager.get_value(key))
 	slider.value_changed.connect(_on_slider_changed.bind(key))
 	row.add_child(slider)
@@ -182,6 +185,24 @@ func _add_option(row: VBoxContainer, item: Dictionary,
 	option.item_selected.connect(_on_option_selected.bind(key))
 	row.add_child(option)
 	_controls[key] = option
+
+
+func _on_slider_gui_input(event: InputEvent) -> void:
+	var mb := event as InputEventMouseButton
+	if mb == null or not mb.pressed:
+		return
+	var delta := 0
+	if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+		delta = -48
+	elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		delta = 48
+	else:
+		return
+	var scroll := settings_list.get_parent() as ScrollContainer
+	if scroll == null:
+		return
+	scroll.scroll_vertical += delta
+	accept_event()
 
 
 func _on_slider_changed(value: float, key: String) -> void:

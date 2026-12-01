@@ -242,6 +242,11 @@ func _test_ui_scenes() -> void:
 		_check(is_instance_valid(instance), "%s 可以实例化" % path)
 		if path.ends_with("pause_menu.tscn"):
 			_check(not instance.get_node("Root").visible, "暂停菜单启动时不遮挡界面")
+		if path.ends_with("setting_menu.tscn"):
+			var controls: Dictionary = instance.get("_controls")
+			for control in controls.values():
+				if control is HSlider:
+					_check(not control.scrollable, "设置滑块不响应滚轮")
 		instance.queue_free()
 		await process_frame
 
