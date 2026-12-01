@@ -26,7 +26,7 @@
 
 * [x] 卡牌、序列与基础战斗逻辑（`cards/`，原型可运行） <- XiaoMuSWW
 * [x] 地图系统，包括事件、战斗等节点与崩解度机制 <- chen-craftm,之后XiaoMuSWW全面优化
-* [ ] 战斗接入地图（`RunState.fight_system` 已留入口）
+* [x] 战斗接入地图
 * [ ] 三幕结构与 Boss 顺序随机（见 `docs/地图系统.md`）
 * [ ] 战斗胜负结算与活性晶珀奖励
 * [ ] 商店 UI 与结算
