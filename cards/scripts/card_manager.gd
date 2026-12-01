@@ -51,6 +51,12 @@ func get_deck(deck: CardDeck, player_unit: Character = null) -> void:
 			add_child(instance)
 			draw_pile.append(instance)
 	draw_pile.shuffle()
+	var opening := draw_pile.slice(maxi(0, draw_pile.size() - _turn_draw_count))
+	if not opening.any(func(item: CardInstance) -> bool: return item.card.sequence_cost.is_empty()):
+		for index in range(draw_pile.size()):
+			if draw_pile[index].card.sequence_cost.is_empty():
+				draw_pile.append(draw_pile.pop_at(index))
+				break
 	hand_changed.emit()
 
 
@@ -97,7 +103,7 @@ func draw(count: int = 1) -> Array[CardInstance]:
 func start_turn() -> Array[CardInstance]:
 	if is_instance_valid(player):
 		player.clear_damage_blocks()
-	return draw(_turn_draw_count)
+	return draw(maxi(0, _turn_draw_count - hand.size()))
 
 
 ## 获取指定手牌可用的序列消耗位置。无费用时返回 [0]。
@@ -190,7 +196,5 @@ func exhaust(hand_index: int) -> bool:
 
 ## 将剩余手牌移入弃牌堆，并从序列顶清除超出继承长度的符号。
 func end_turn() -> void:
-	discard_pile.append_array(hand)
-	hand.clear()
 	sequence.keep_tail(_sequence_carryover)
 	hand_changed.emit()
