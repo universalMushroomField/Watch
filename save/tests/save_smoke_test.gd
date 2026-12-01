@@ -240,6 +240,8 @@ func _test_ui_scenes() -> void:
 		root.add_child(instance)
 		await process_frame
 		_check(is_instance_valid(instance), "%s 可以实例化" % path)
+		if path.ends_with("pause_menu.tscn"):
+			_check(not instance.get_node("Root").visible, "暂停菜单启动时不遮挡界面")
 		instance.queue_free()
 		await process_frame
 

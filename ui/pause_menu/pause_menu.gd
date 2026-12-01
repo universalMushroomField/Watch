@@ -9,6 +9,7 @@ const SAVE_MENU_SCENE := preload("res://ui/save_menu/save_menu.tscn")
 const CONFIRM_DIALOG_SCENE := preload("res://ui/confirm_dialog/confirm_dialog.tscn")
 const MAIN_MENU_SCENE := "res://ui/start_menu/start_menu.tscn"
 
+@onready var _root: Control = $Root
 @onready var _panel: Control = %Panel
 @onready var _resume_button: Button = %ResumeButton
 @onready var _settings_button: Button = %SettingsButton
@@ -23,6 +24,7 @@ var _save_menu: Control
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 120
+	_root.hide()
 	_panel.hide()
 	_resume_button.pressed.connect(resume)
 	_settings_button.pressed.connect(_open_settings)
@@ -54,6 +56,7 @@ func open() -> void:
 		return
 	get_tree().paused = true
 	_refresh()
+	_root.show()
 	_panel.show()
 	_resume_button.grab_focus()
 
@@ -61,6 +64,7 @@ func open() -> void:
 func resume() -> void:
 	get_tree().paused = false
 	_close_submenus()
+	_root.hide()
 	_panel.hide()
 
 
@@ -119,6 +123,7 @@ func _on_run_loaded(_run: RunState) -> void:
 	# 存档菜单已经切场景，这里只负责收起暂停层。
 	get_tree().paused = false
 	_close_submenus()
+	_root.hide()
 	_panel.hide()
 
 
@@ -144,5 +149,6 @@ func _confirm_return_to_menu() -> void:
 func _return_to_menu() -> void:
 	get_tree().paused = false
 	_close_submenus()
+	_root.hide()
 	_panel.hide()
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
