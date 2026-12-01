@@ -11,7 +11,7 @@
 | 战斗（序列、牌堆、效果） | 已接入地图：战斗、胜利结算与奖励可运行 | `cards/` `effect/` `fight/` | [docs/战斗系统.md](docs/战斗系统.md) |
 | 卡牌界面 | 128×192 长方形卡面；手牌、牌堆、奖励预览与三选一共用 | `cards/` `ui/rewards/` | [docs/战斗系统.md](docs/战斗系统.md) |
 | 敌人 | 三种小怪已接入；两个 Boss 仅有基础场景与数值，专属行动待设计 | `character/` `fight/` | [docs/敌人与Boss.md](docs/敌人与Boss.md) |
-| 商店 | 数据结构已定义，UI 与结算未接入 | `shop/` | [docs/商店系统.md](docs/商店系统.md) |
+| 商店 | 已实现：卡牌/收藏品、刷新、恢复、销毁与三档涨价 | `shop/` `ui/gui_map/content/shop.tscn` | [docs/商店系统.md](docs/商店系统.md) |
 | 事件 | 六类提案事件已接入，卡牌选择复用三选一弹窗 | `map/content/` `map/res/data/events/` | [docs/事件系统.md](docs/事件系统.md) |
 | 收集品 | 局内已接入战斗与奖励结算，不进入单局存档 | `collections/` | [docs/收集品与局外养成.md](docs/收集品与局外养成.md) |
 | 藏品图标 2D 化 | 模板与回归测试已实现，3 个图标，未接入界面 | `collections/templates/` `collections/tests/` | [docs/模型2D化.md](docs/模型2D化.md) |
@@ -30,7 +30,7 @@
 * [x] 战斗接入地图（`RunState.fight_system` 与地图战斗节点）
 * [x] 两幕结构与 Boss 顺序随机（见 `docs/地图系统.md`）
 * [x] 战斗胜负结算与活性晶珀奖励
-* [ ] 商店 UI 与结算
+* [x] 商店 UI 与结算（卡牌/收藏品、刷新、恢复、销毁）
 * [x] 事件 UI 与卡组类结算（六类提案事件 + 卡牌三选一弹窗）
 * [x] 收集品系统（局内；进入存档待补）
 * [ ] 人物系统设计（游击员 陆已实现，更多角色待定）<- 宇宙霸主（XiaoMuSWW）在此，见开发分支 develop_usomf
@@ -62,7 +62,7 @@
 | `fight/` | 战斗场景、战斗阶段、遭遇与效果结算 |
 | `map/` | 地图生成、节点、内容资源与地图界面 |
 | `run/` | 单局状态（种子、配置、生命、活性晶珀） |
-| `shop/` | 商店条目与库存数据 |
+| `shop/` | 商店配置、旧库存数据与商店界面逻辑 |
 | `collections/` | 收藏品数据、卡面与 2D 化图标模板（`templates/`）、回归测试（`tests/`） |
 | `collectibles/` | 协作者提供的 3D 模型与贴图源文件，供 `collections/templates/` 的 2D 化图标取景 |
 | `save/` `settings/` | 局外档案、单局栏位与设置 |
@@ -99,7 +99,7 @@ godot --headless --path . -s res://public/tests/art_palette_test.gd
 | [docs/战斗系统.md](docs/战斗系统.md) | 术语对照、序列规则、卡牌数据与卡面、牌堆、格挡、效果系统、回合流程 |
 | [docs/敌人与Boss.md](docs/敌人与Boss.md) | 敌人状态机、小怪与 Boss 行动、数值与设计缺口 |
 | [docs/地图系统.md](docs/地图系统.md) | 六边形节点网络、两幕与 Boss、极端度、节点类型、渲染与调试 |
-| [docs/商店系统.md](docs/商店系统.md) | 商店数据、活性晶珀来源、商人台词需求 |
+| [docs/商店系统.md](docs/商店系统.md) | 商店售卖、刷新、恢复/销毁服务、三档涨价与配置资源 |
 | [docs/事件系统.md](docs/事件系统.md) | 六类提案事件、卡牌选择与数值 |
 | [docs/收集品与局外养成.md](docs/收集品与局外养成.md) | 收集品数据与触发点、局外评价与解锁 |
 | [docs/存档与设置.md](docs/存档与设置.md) | 局外档案与自动/手动栏位、种子规则、设置键、暂停与自动存档 |

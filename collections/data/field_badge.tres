@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Collectible" format=3]
+
+[ext_resource type="PackedScene" path="res://collections/templates/note.tscn" id="CardScene"]
+[ext_resource type="Script" path="res://collections/scripts/bonus.gd" id="Bonus"]
+[ext_resource type="Script" path="res://collections/scripts/collectible.gd" id="Item"]
+
+[sub_resource type="Resource" id="Vitality"]
+script = ExtResource("Bonus")
+max_health_delta = 1
+
+[resource]
+script = ExtResource("Item")
+card_scene = ExtResource("CardScene")
+display_name = "旧哨所徽章"
+description = "生命上限 +1。"
+bonuses = Array[ExtResource("Bonus")]([SubResource("Vitality")])

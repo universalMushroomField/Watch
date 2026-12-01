@@ -19,6 +19,10 @@ extends Control
 ## 单局状态。留空时自己创建一份，方便单独运行地图场景调试。
 @export var run_state: RunState
 
+## 普通节点面板尺寸；商店需要更宽的左右布局。
+const DEFAULT_PANEL_SIZE := Vector2(600, 440)
+const SHOP_PANEL_SIZE := Vector2(1280, 820)
+
 const SAVE_MENU_SCENE := preload("res://ui/save_menu/save_menu.tscn")
 
 @onready var _act_label: Label = %ActLabel
@@ -32,6 +36,7 @@ const SAVE_MENU_SCENE := preload("res://ui/save_menu/save_menu.tscn")
 @onready var _board_input: MapBoardInput = %BoardInput
 @onready var _status_label: Label = %StatusLabel
 @onready var _overlay: Control = %Overlay
+@onready var _panel: PanelContainer = $Overlay/Panel
 @onready var _panel_title: Label = %PanelTitle
 @onready var _choices: VBoxContainer = %Choices
 
@@ -139,11 +144,16 @@ func _enter_content(node: MapNode) -> void:
 	if node.enemy_group != null:
 		_start_battle()
 		return
-	_open_panel(node.get_type_label())
+	var is_shop := node.type == MapNode.Type.SHOP
+	_open_panel(node.get_type_label(), SHOP_PANEL_SIZE if is_shop else DEFAULT_PANEL_SIZE)
 	var content: PackedScene = content_scenes.get(node.type)
 	if content != null:
 		var panel := content.instantiate()
 		_choices.add_child(panel)
+		if is_shop and panel.has_method("present"):
+			panel.closed.connect(_close_panel, CONNECT_ONE_SHOT)
+			panel.present(run_state.player, run_state.collection_pool)
+			return
 		if node.type == MapNode.Type.EVENT and panel.has_method("present"):
 			panel.closed.connect(_close_panel, CONNECT_ONE_SHOT)
 			_panel_title.text = panel.present(run_state.player, run_state.encounter_seed())
@@ -241,7 +251,15 @@ func _advance_act() -> void:
 	_close_panel()
 
 
-func _open_panel(title: String) -> void:
+func _set_panel_size(size: Vector2) -> void:
+	_panel.offset_left = -size.x * 0.5
+	_panel.offset_top = -size.y * 0.5
+	_panel.offset_right = size.x * 0.5
+	_panel.offset_bottom = size.y * 0.5
+
+
+func _open_panel(title: String, panel_size: Vector2 = DEFAULT_PANEL_SIZE) -> void:
+	_set_panel_size(panel_size)
 	_panel_title.text = title
 	_clear_choices()
 	_overlay.visible = true
@@ -249,6 +267,7 @@ func _open_panel(title: String) -> void:
 
 
 func _close_panel() -> void:
+	_set_panel_size(DEFAULT_PANEL_SIZE)
 	_overlay.visible = false
 	_panel_open = false
 	_refresh()

@@ -1,6 +1,146 @@
-[gd_scene format=3]
+[gd_scene load_steps=2 format=3]
 
-[node name="ShopContent" type="Label"]
-text = "商店场景占位"
+[ext_resource type="Script" path="res://shop/scripts/shop_ui.gd" id="1_shop"]
+
+[node name="ShopContent" type="Control"]
+custom_minimum_size = Vector2(1200, 730)
+layout_mode = 3
+anchors_preset = 0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_shop")
+
+[node name="Layout" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 24
+
+[node name="Left" type="VBoxContainer" parent="Layout"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="MerchantSquare" type="PanelContainer" parent="Layout/Left"]
+custom_minimum_size = Vector2(360, 360)
+layout_mode = 2
+
+[node name="MerchantArea" type="Control" parent="Layout/Left/MerchantSquare"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MerchantSprite" type="TextureRect" parent="Layout/Left/MerchantSquare/MerchantArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MerchantHint" type="Label" parent="Layout/Left/MerchantSquare/MerchantArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+text = "商人立绘预留
+360 × 360"
 horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.62, 0.58, 0.5, 1)
+
+[node name="RefreshButton" type="Button" parent="Layout/Left"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+text = "刷新货架"
+
+[node name="GoldLabel" type="Label" parent="Layout/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "活性晶珀：0"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 18
+
+[node name="Status" type="Label" parent="Layout/Left"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
 autowrap_mode = 3
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.78, 0.72, 0.63, 1)
+
+[node name="Right" type="VBoxContainer" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+
+[node name="CardsSection" type="VBoxContainer" parent="Layout/Right"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CardsTitle" type="Label" parent="Layout/Right/CardsSection"]
+layout_mode = 2
+text = "卡牌"
+theme_override_font_sizes/font_size = 24
+
+[node name="CardsRow" type="HBoxContainer" parent="Layout/Right/CardsSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="CollectiblesSection" type="VBoxContainer" parent="Layout/Right"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CollectiblesTitle" type="Label" parent="Layout/Right/CollectiblesSection"]
+layout_mode = 2
+text = "收藏品"
+theme_override_font_sizes/font_size = 24
+
+[node name="CollectiblesRow" type="HBoxContainer" parent="Layout/Right/CollectiblesSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ActionsSection" type="VBoxContainer" parent="Layout/Right"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ActionsTitle" type="Label" parent="Layout/Right/ActionsSection"]
+layout_mode = 2
+text = "服务"
+theme_override_font_sizes/font_size = 24
+
+[node name="ActionsRow" type="HBoxContainer" parent="Layout/Right/ActionsSection"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HealButton" type="Button" parent="Layout/Right/ActionsSection/ActionsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "恢复生命"
+
+[node name="DestroyButton" type="Button" parent="Layout/Right/ActionsSection/ActionsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "销毁牌"
+
+[node name="LeaveButton" type="Button" parent="Layout/Right"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "离开商店"
