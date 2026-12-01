@@ -89,6 +89,7 @@ func to_dict() -> Dictionary:
 		"type": int(type),
 		"column": column,
 		"row": row,
+		"vertex": [vertex.x, vertex.y],
 		"neighbor_ids": neighbor_ids.duplicate(),
 		"visited": visited,
 		"enemy_group": _enemy_group_to_dict(),
@@ -101,6 +102,9 @@ static func from_dict(data: Dictionary) -> MapNode:
 	node.type = int(data.get("type", Type.BATTLE))
 	node.column = int(data.get("column", 0))
 	node.row = int(data.get("row", 0))
+	var vertex_data = data.get("vertex", [])
+	if vertex_data is Array and vertex_data.size() >= 2:
+		node.vertex = Vector2i(int(vertex_data[0]), int(vertex_data[1]))
 	node.visited = bool(data.get("visited", false))
 	node.neighbor_ids.clear()
 	for neighbor_id in data.get("neighbor_ids", []):

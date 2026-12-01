@@ -1,5 +1,6 @@
-## 局外档案：跨单局保留的货币、统计与卡牌解锁。
+## 局外档案：跨单局保留的统计与卡牌解锁。
 ##
+## 货币（活性晶珀）是单局资源，只存在于 [RunPlayerState]，这里不记录。
 ## 收集品按当前设计只在本局生效、局外只解锁图鉴，而图鉴尚未实现，因此这里
 ## **不记录收集品**。存档里的局外部分只来自这个类。
 class_name MetaProfile
@@ -8,8 +9,6 @@ extends RefCounted
 const VERSION := 1
 
 var version := VERSION
-## 局外货币，暂定与局内活性晶珀分开记账。
-var currency := 0
 var runs_started := 0
 var runs_completed := 0
 var runs_failed := 0
@@ -18,17 +17,6 @@ var battles_won := 0
 var best_act := 0
 ## 已解锁卡牌的 id 列表。
 var unlocked_cards: Array[String] = []
-
-
-func add_currency(amount: int) -> void:
-	currency = maxi(currency + amount, 0)
-
-
-func spend_currency(amount: int) -> bool:
-	if amount < 0 or currency < amount:
-		return false
-	currency -= amount
-	return true
 
 
 func record_run_started() -> void:
@@ -72,7 +60,6 @@ func is_card_unlocked(card: CardData) -> bool:
 func to_dict() -> Dictionary:
 	return {
 		"version": VERSION,
-		"currency": currency,
 		"runs_started": runs_started,
 		"runs_completed": runs_completed,
 		"runs_failed": runs_failed,
@@ -85,7 +72,6 @@ func to_dict() -> Dictionary:
 static func from_dict(data: Dictionary) -> RefCounted:
 	var profile = (load("res://save/scripts/meta_profile.gd") as GDScript).new()
 	profile.version = int(data.get("version", VERSION))
-	profile.currency = maxi(int(data.get("currency", 0)), 0)
 	profile.runs_started = maxi(int(data.get("runs_started", 0)), 0)
 	profile.runs_completed = maxi(int(data.get("runs_completed", 0)), 0)
 	profile.runs_failed = maxi(int(data.get("runs_failed", 0)), 0)

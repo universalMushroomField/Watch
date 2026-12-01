@@ -19,7 +19,6 @@ extends Control
 ## 单局状态。留空时自己创建一份，方便单独运行地图场景调试。
 @export var run_state: RunState
 
-const SETTINGS_MENU_SCENE := preload("res://ui/setting_menu/setting_menu.tscn")
 const SAVE_MENU_SCENE := preload("res://ui/save_menu/save_menu.tscn")
 
 @onready var _act_label: Label = %ActLabel
@@ -136,6 +135,8 @@ func _show_stage_notice(after_close := Callable()) -> void:
 
 
 func _enter_content(node: MapNode) -> void:
+	# 每次进入节点选择界面先落一次自动存档。
+	SaveManager.autosave_run(run_state)
 	if node.enemy_group != null:
 		_start_battle()
 		return
@@ -146,7 +147,6 @@ func _enter_content(node: MapNode) -> void:
 	_add_action(GameText.shared().close_panel_action, _close_panel)
 
 func _start_battle() -> void:
-	SaveManager.autosave_run(run_state)
 	var battle := content_scenes[MapNode.Type.BATTLE].instantiate() as BaseFight
 	battle.load_group(run.get_current_node().enemy_group)
 	run_state.effect_relay.attach(run_state.backpack, battle)
@@ -225,17 +225,6 @@ func _on_save_button_pressed() -> void:
 	var menu := SAVE_MENU_SCENE.instantiate() as Control
 	menu.set("run_state", run_state)
 	add_child(menu)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("ui_cancel"):
-		return
-	if _battle_layer != null or _panel_open:
-		return
-	if get_node_or_null("SettingMenu") != null or get_node_or_null("SaveMenu") != null:
-		return
-	get_viewport().set_input_as_handled()
-	add_child(SETTINGS_MENU_SCENE.instantiate())
 
 
 func debug_can_advance() -> bool:

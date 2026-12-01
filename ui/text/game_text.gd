@@ -72,8 +72,36 @@ static var _shared: GameText
 @export var delete_save_confirm: String
 ## 已有存档时开始新游戏的确认文案。
 @export var overwrite_save_confirm: String
-## 局外档案货币，参数为数量。
-@export var profile_currency_format: String
+## 自动存档栏名称。
+@export var auto_slot_name: String
+## 自动存档栏说明。
+@export var auto_slot_hint: String
+## 手动存档栏名称，参数为栏位序号（从 1 开始）。
+@export var manual_slot_name_format: String
+## 空栏位提示。
+@export var empty_slot_text: String
+## 保存到指定栏位按钮文字。
+@export var save_to_slot_action: String
+## 读取指定栏位按钮文字。
+@export var load_slot_action: String
+## 删除指定栏位按钮文字。
+@export var delete_slot_action: String
+## 覆盖已有栏位的确认文案。
+@export var overwrite_slot_confirm: String
+## 删除指定栏位的确认文案，参数为栏位名称。
+@export var delete_slot_confirm: String
+## 战斗中禁止存档的提示。
+@export var save_blocked_in_battle: String
+## 暂停菜单标题。
+@export var pause_title: String
+## 继续游戏按钮文字。
+@export var resume_action: String
+## 设置按钮文字。
+@export var settings_action: String
+## 返回主菜单按钮文字。
+@export var return_to_menu_action: String
+## 返回主菜单确认文案。
+@export var return_to_menu_confirm: String
 ## 局外档案统计，参数依次为开局、通关、战败、战斗胜利次数。
 @export var profile_stats_format: String
 ## 局外档案最远区域，参数为区域序号。

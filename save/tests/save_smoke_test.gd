@@ -60,7 +60,6 @@ func _test_seed() -> void:
 func _test_profile() -> void:
 	var script := load("res://save/scripts/meta_profile.gd")
 	var profile = script.new()
-	profile.currency = 30
 	profile.record_run_started()
 	profile.record_run_finished(false, 1)
 	profile.record_battle_won()
@@ -70,7 +69,6 @@ func _test_profile() -> void:
 		_check(profile.unlock_card(deck.cards[0]), "新卡可以解锁")
 		_check(not profile.unlock_card(deck.cards[0]), "重复解锁被忽略")
 	var copy = script.from_dict(profile.to_dict())
-	_check(copy.currency == 30, "局外货币往返")
 	_check(copy.runs_started == 1 and copy.runs_failed == 1, "局外开局/战败统计往返")
 	_check(copy.battles_won == 1, "战斗胜利统计往返")
 	_check(copy.best_act == 2, "最远区域按幕序号记录")
@@ -119,6 +117,13 @@ func _test_run_roundtrip() -> RunState:
 	_check(restored.player.get_deck_size() == deck_size, "卡组张数往返")
 	_check(restored.player_character != null, "角色场景按路径恢复")
 	_check(restored.map.enemy_pool != null, "敌群池按路径恢复")
+	var vertices_match := restored.map.graph.nodes.size() == run.graph.nodes.size()
+	if vertices_match:
+		for i in run.graph.nodes.size():
+			if restored.map.graph.nodes[i].vertex != run.graph.nodes[i].vertex:
+				vertices_match = false
+				break
+	_check(vertices_match, "地图节点坐标往返")
 	var current := restored.map.get_current_node()
 	if run.get_current_node().enemy_group != null:
 		_check(current != null and current.enemy_group != null, "当前节点敌群随存档恢复")
@@ -163,6 +168,23 @@ func _test_save_manager(run: RunState) -> void:
 	_check(not manager.has_run(), "删除单局后没有可继续的单局")
 	_check(manager.profile != null, "删除单局保留局外档案")
 
+	_check(manager.save_run(run, "manual_1"), "可以写入手动存档栏")
+	_check(manager.has_run("manual_1"), "手动栏存在单局")
+	var manual_summary: Dictionary = manager.get_summary("manual_1")
+	_check(int(manual_summary["run"]["run_seed"]) == run.run_seed, "手动栏摘要包含种子")
+	var manual_loaded: RunState = manager.load_run("manual_1")
+	_check(manual_loaded != null, "手动栏可以读回")
+	if manual_loaded != null:
+		manual_loaded.free()
+	_check(manager.delete_run("manual_1"), "可以删除手动栏")
+	_check(not manager.has_run("manual_1"), "手动栏删除后为空")
+
+	_check(manager.save_run(run, "manual_2"), "可以写入第二个手动栏")
+	manager.finish_run(false, 0)
+	_check(not manager.has_run(), "结束单局后自动栏被清空")
+	_check(manager.has_run("manual_2"), "结束单局后手动栏保留")
+	manager.delete_run("manual_2")
+
 	_check(manager.delete_save(), "可以删除存档")
 	_check(not manager.has_run(), "删除后没有单局")
 
@@ -206,6 +228,7 @@ func _test_ui_scenes() -> void:
 	for path in [
 		"res://ui/save_menu/save_menu.tscn",
 		"res://ui/setting_menu/setting_menu.tscn",
+		"res://ui/pause_menu/pause_menu.tscn",
 		"res://ui/start_menu/start_menu.tscn",
 		"res://ui/character_select/character_select.tscn",
 	]:
