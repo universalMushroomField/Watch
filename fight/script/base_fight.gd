@@ -48,6 +48,7 @@ func load_group(group: EnemyGroup) -> void:
 
 func _ready() -> void:
 	add_to_group("active_battles")
+	AudioManager.enter_battle(self)
 	get_viewport().size_changed.connect(prepare)
 	if fight_ui != null:
 		var end_button := fight_ui.get_node_or_null("OverRoundButton") as Button
