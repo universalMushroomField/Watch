@@ -106,12 +106,17 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("ArtFrameStyle")
 
 [node name="ArtTexture" type="TextureRect" parent="Artwork/ArtFrame" unique_id=1800032068]
-layout_mode = 0
-offset_right = 116.0
-offset_bottom = 88.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
 mouse_filter = 2
 expand_mode = 1
-stretch_mode = 6
+stretch_mode = 5
 
 [node name="ArtGlyph" type="Label" parent="Artwork/ArtFrame" unique_id=1537192894]
 layout_mode = 0
