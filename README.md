@@ -86,6 +86,12 @@ godot --headless --path . -s res://public/tests/art_palette_test.gd
 
 检查确认色板包含 45 个互不重复的全不透明颜色。界面面板、文字和交互状态采用同一张基础色板。
 
+浏览器色板工具：
+
+- [色板编辑器](public/palette.html)：编辑色系/色阶，导出 `.tres` 或独立 HTML。
+- [色板映射测试](public/palette_test.html)：载入 `.tres` 与图像，按 OKLab 最近色映射并导出 PNG。
+- 使用说明见 [docs/色板工具.md](docs/色板工具.md)。
+
 ## 文档
 
 开工前请先读一遍**Git协作指南**与**Godot项目命名规则**，两者是本仓库的强制约定。设计主文档见[设计提案](docs/设计提案.md)，其余分册记录实现细节；改机制时同步改对应分册。
@@ -104,6 +110,7 @@ godot --headless --path . -s res://public/tests/art_palette_test.gd
 | [docs/收集品与局外养成.md](docs/收集品与局外养成.md) | 收集品数据与触发点、局外评价与解锁 |
 | [docs/存档与设置.md](docs/存档与设置.md) | 局外档案与自动/手动栏位、种子规则、设置键、暂停与自动存档 |
 | [docs/模型2D化.md](docs/模型2D化.md) | 3D 模型渲染成 sprite 的两场景结构、取景标定、新增步骤与回流测试 |
+| [docs/色板工具.md](docs/色板工具.md) | 色板编辑器、OKLab 映射测试页、导出流程与色板下标注意事项 |
 | [docs/资源需求.md](docs/资源需求.md) | 文案、美术、音效、数值需求与阻塞项 |
 | [docs/数值表.md](docs/数值表.md) | 各项当前值、生效位置、目标值，以及配了但不生效的项 |
 
