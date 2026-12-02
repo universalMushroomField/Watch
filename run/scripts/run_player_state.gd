@@ -22,6 +22,9 @@ var deck: CardDeck
 var collectibles: Array[Collectible]:
 	get:
 		return backpack.items if backpack != null else []
+## 商店恢复/销毁服务的永久价格档位。每使用一次涨一档，最高档由 ShopConfig 决定。
+var shop_heal_tier := 0
+var shop_destroy_tier := 0
 
 
 func _init(initial_max_health: int = 70, starting_gold: int = 50, starting_deck: CardDeck = null) -> void:
@@ -94,6 +97,8 @@ func to_dict() -> Dictionary:
 		"health": health,
 		"gold": gold,
 		"deck": deck.to_dict() if deck != null else {},
+		"shop_heal_tier": shop_heal_tier,
+		"shop_destroy_tier": shop_destroy_tier,
 	}
 
 
@@ -102,6 +107,8 @@ static func from_dict(data: Dictionary) -> RunPlayerState:
 	state.max_health = maxi(int(data.get("max_health", state.max_health)), 1)
 	state.health = clampi(int(data.get("health", state.max_health)), 0, state.max_health)
 	state.gold = maxi(int(data.get("gold", 0)), 0)
+	state.shop_heal_tier = maxi(int(data.get("shop_heal_tier", 0)), 0)
+	state.shop_destroy_tier = maxi(int(data.get("shop_destroy_tier", 0)), 0)
 	var deck_data: Dictionary = data.get("deck", {})
 	if not deck_data.is_empty():
 		state.deck = CardDeck.from_dict(deck_data)

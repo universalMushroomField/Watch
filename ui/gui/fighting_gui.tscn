@@ -1,35 +1,36 @@
 [gd_scene format=3 uid="uid://dsaumr1e41l4p"]
 
+[ext_resource type="PackedScene" path="res://ui/gui/pile_view.tscn" id="PileScene"]
 [ext_resource type="Script" uid="uid://b6wsnffuu8uia" path="res://ui/gui/fighting_gui.gd" id="1_gui"]
 [ext_resource type="Script" uid="uid://rqls3gamiye0" path="res://ui/gui/sequence_selector.gd" id="2_sequence"]
 
 [sub_resource type="StyleBoxFlat" id="EndNormal"]
-bg_color = Color(0.223529, 0.168627, 0.125490, 1)
-border_color = Color(1.000000, 0.701961, 0.258824, 1)
+bg_color = Color(0.2, 0.14901961, 0.16470588, 1)
+border_color = Color(0.83529412, 0.64313725, 0.36470588, 1)
 border_width_left = 3
 border_width_bottom = 1
 border_width_top = 1
 border_width_right = 1
 
 [sub_resource type="StyleBoxFlat" id="EndHover"]
-bg_color = Color(0.431373, 0.274510, 0.117647, 1)
-border_color = Color(1.000000, 0.858824, 0.568627, 1)
+bg_color = Color(0.39215686, 0.25882353, 0.18823529, 1)
+border_color = Color(0.96470588, 0.85098039, 0.59215686, 1)
 border_width_left = 3
 border_width_bottom = 1
 border_width_top = 1
 border_width_right = 1
 
 [sub_resource type="StyleBoxFlat" id="EndPressed"]
-bg_color = Color(0.223529, 0.168627, 0.125490, 1)
-border_color = Color(0.831373, 0.721569, 0.400000, 1)
+bg_color = Color(0.2, 0.14901961, 0.16470588, 1)
+border_color = Color(0.83529412, 0.83921569, 0.60784314, 1)
 border_width_left = 3
 border_width_bottom = 1
 border_width_top = 1
 border_width_right = 1
 
 [sub_resource type="StyleBoxFlat" id="PlayTarget"]
-bg_color = Color(0.203922, 0.270588, 0.349020, 1)
-border_color = Color(0.552941, 0.701961, 0.803922, 1)
+bg_color = Color(0.14117647, 0.21568628, 0.29411765, 1)
+border_color = Color(0.44705882, 0.58431373, 0.64313725, 1)
 border_width_left = 3
 border_width_bottom = 1
 border_width_top = 1
@@ -47,7 +48,7 @@ script = ExtResource("1_gui")
 
 [node name="StatusBand" type="ColorRect" parent="."]
 mouse_filter = 2
-color = Color(0.113725, 0.113725, 0.121569, 1)
+color = Color(0.07843137, 0.09019608, 0.12156863, 1)
 anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 1.0
@@ -59,7 +60,7 @@ offset_bottom = 92.0
 
 [node name="ActionBand" type="ColorRect" parent="."]
 mouse_filter = 2
-color = Color(0.133333, 0.180392, 0.180392, 1)
+color = Color(0.09411765, 0.16862745, 0.18823529, 1)
 anchor_left = 0.0
 anchor_top = 1.0
 anchor_right = 1.0
@@ -71,7 +72,7 @@ offset_bottom = 0.0
 
 [node name="ActionRule" type="ColorRect" parent="."]
 mouse_filter = 2
-color = Color(0.384314, 0.470588, 0.447059, 1)
+color = Color(0.32156863, 0.44705882, 0.45882353, 1)
 anchor_left = 0.0
 anchor_top = 1.0
 anchor_right = 1.0
@@ -83,7 +84,7 @@ offset_bottom = -369.0
 
 [node name="HandRule" type="ColorRect" parent="."]
 mouse_filter = 2
-color = Color(0.227451, 0.294118, 0.286275, 1)
+color = Color(0.17254902, 0.28235294, 0.29803922, 1)
 anchor_left = 0.04
 anchor_top = 1.0
 anchor_right = 0.96
@@ -98,10 +99,10 @@ theme_override_styles/normal = SubResource("EndNormal")
 theme_override_styles/hover = SubResource("EndHover")
 theme_override_styles/pressed = SubResource("EndPressed")
 theme_override_styles/hover_pressed = SubResource("EndPressed")
-theme_override_colors/font_color = Color(1.000000, 0.858824, 0.568627, 1)
-theme_override_colors/font_hover_color = Color(1.000000, 0.858824, 0.568627, 1)
-theme_override_colors/font_pressed_color = Color(1.000000, 0.858824, 0.568627, 1)
-theme_override_colors/font_hover_pressed_color = Color(1.000000, 0.858824, 0.568627, 1)
+theme_override_colors/font_color = Color(0.96470588, 0.85098039, 0.59215686, 1)
+theme_override_colors/font_hover_color = Color(0.96470588, 0.85098039, 0.59215686, 1)
+theme_override_colors/font_pressed_color = Color(0.96470588, 0.85098039, 0.59215686, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.96470588, 0.85098039, 0.59215686, 1)
 layout_mode = 1
 anchor_left = 1.0
 anchor_top = 1.0
@@ -114,7 +115,7 @@ offset_bottom = -256.0
 text = "结束回合"
 
 [node name="RoundCount" type="Label" parent="." unique_id=2102971871]
-theme_override_colors/font_color = Color(0.968627, 0.937255, 0.886275, 1)
+theme_override_colors/font_color = Color(0.94901961, 0.90588235, 0.8, 1)
 layout_mode = 1
 anchor_left = 0.0
 anchor_top = 0.0
@@ -211,7 +212,7 @@ size_flags_horizontal = 4
 mouse_filter = 2
 
 [node name="PlayHint" type="Label" parent="PlayArea/PlayZone" unique_id=2046821503]
-theme_override_colors/font_color = Color(0.768627, 0.862745, 0.909804, 1)
+theme_override_colors/font_color = Color(0.69803922, 0.80392157, 0.81568628, 1)
 unique_name_in_owner = true
 layout_mode = 2
 text = "拖到此处或敌人身上"
@@ -224,7 +225,7 @@ mouse_filter = 2
 alignment = 1
 
 [node name="SequenceTitle" type="Label" parent="PlayArea/SequenceRow" unique_id=714365485]
-theme_override_colors/font_color = Color(0.756863, 0.788235, 0.713725, 1)
+theme_override_colors/font_color = Color(0.76470588, 0.81960784, 0.74901961, 1)
 layout_mode = 2
 text = "序列"
 
@@ -240,60 +241,4 @@ visible = false
 layout_mode = 2
 text = "取消"
 
-[node name="PileView" type="ColorRect" parent="." unique_id=1946164332]
-visible = false
-z_index = 1
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.07
-anchor_top = 0.12
-anchor_right = 0.93
-anchor_bottom = 0.88
-color = Color(0.1254902, 0.12156863, 0.1372549, 0.97)
-
-[node name="Content" type="VBoxContainer" parent="PileView" unique_id=1674753385]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = 20.0
-offset_right = -24.0
-offset_bottom = -20.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 12
-
-[node name="Header" type="HBoxContainer" parent="PileView/Content" unique_id=1932137790]
-layout_mode = 2
-
-[node name="PileTitle" type="Label" parent="PileView/Content/Header" unique_id=11400969]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
-
-[node name="ClosePile" type="Button" parent="PileView/Content/Header" unique_id=12666356]
-unique_name_in_owner = true
-layout_mode = 2
-text = "关闭"
-
-[node name="EmptyMessage" type="Label" parent="PileView/Content" unique_id=820687264]
-unique_name_in_owner = true
-layout_mode = 2
-text = "此牌堆为空"
-horizontal_alignment = 1
-
-[node name="PileScroll" type="ScrollContainer" parent="PileView/Content" unique_id=517435765]
-unique_name_in_owner = true
-clip_contents = false
-layout_mode = 2
-size_flags_vertical = 3
-vertical_scroll_mode = 2
-
-[node name="PileGrid" type="GridContainer" parent="PileView/Content/PileScroll" unique_id=942751872]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 12
-columns = 6
+[node name="PileView" parent="." instance=ExtResource("PileScene")]

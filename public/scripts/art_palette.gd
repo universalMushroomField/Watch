@@ -32,8 +32,8 @@ const PATH_HOVER_ALPHA := 0.95
 const NODE_CURRENT := 17
 ## 已访问节点（不是玩家所在处）：球与标签统一换成这一色，与所有地点类型色都不撞。
 const NODE_VISITED := 13
-## 可前往节点的环形标记。
-const NODE_REACHABLE := 7
+## 可前往节点的浅晶珀色环，在喉舌的绿色地表上仍可辨认。
+const NODE_REACHABLE := 14
 ## 鼠标悬停节点的标签与环形标记。
 const NODE_HOVER := 44
 ## 玩家所在节点标签的色：压在 NODE_CURRENT 的实心圆底上，要靠对比读字。

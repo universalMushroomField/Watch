@@ -4,9 +4,9 @@
 [ext_resource type="AnimationLibrary" uid="uid://mtyw226230il" path="res://public/animations/rewards/take.tres" id="Motion"]
 
 [sub_resource type="StyleBoxFlat" id="Face"]
-bg_color = Color(0.13, 0.14, 0.15, 1)
+bg_color = Color(0.07058824, 0.10980392, 0.15686274, 1)
 border_width_top = 4
-border_color = Color(0.85, 0.67, 0.36, 1)
+border_color = Color(0.83529412, 0.64313725, 0.36470588, 1)
 
 [node name="RewardButton" type="Button" unique_id=1681627431]
 custom_minimum_size = Vector2(260, 330)
@@ -23,7 +23,7 @@ offset_bottom = 250.0
 mouse_filter = 2
 
 [node name="Category" type="Label" parent="." unique_id=1898479304]
-modulate = Color(0.85, 0.67, 0.36, 1)
+modulate = Color(0.83529412, 0.64313725, 0.36470588, 1)
 layout_mode = 0
 offset_left = 18.0
 offset_top = 10.0

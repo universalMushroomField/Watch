@@ -21,7 +21,7 @@ func _run() -> void:
 		_finish()
 		return
 
-	_check(deck.turn_draw_count == 8, "卡组每回合抽 8 张（实际 %d）" % deck.turn_draw_count)
+	_check(deck.turn_draw_count == 5, "卡组每回合抽 5 张（实际 %d）" % deck.turn_draw_count)
 	_check(deck.sequence_limit == 6, "卡组序列上限是 6（实际 %d）" % deck.sequence_limit)
 	_check(deck.sequence_carryover == 2, "卡组回合继承 2 个符号（实际 %d）" % deck.sequence_carryover)
 
@@ -33,11 +33,11 @@ func _run() -> void:
 	var manager := CardManager.new()
 	manager.get_deck(deck)
 	_check(manager.sequence.max_length == 6, "运行时 CardSequence.max_length 是 6（实际 %d）" % manager.sequence.max_length)
-	_check(int(manager.get("_turn_draw_count")) == 8, "运行时每回合抽牌数是 8")
+	_check(int(manager.get("_turn_draw_count")) == 5, "运行时每回合抽牌数是 5")
 	_check(int(manager.get("_sequence_carryover")) == 2, "运行时回合继承长度是 2")
 
 	var drawn := manager.start_turn()
-	_check(drawn.size() == 8, "首回合实际抽到 8 张（实际 %d）" % drawn.size())
+	_check(drawn.size() == 5, "首回合实际抽到 5 张（实际 %d）" % drawn.size())
 
 	# 连续压入超过上限的符号，验证上限真的在裁剪序列。
 	for index in range(10):

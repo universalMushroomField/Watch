@@ -1,0 +1,120 @@
+extends SceneTree
+
+## 商店冒烟测试：货架数量、购买、刷新、恢复/销毁、价格档位与存档字段。
+
+const SHOP := preload("res://ui/gui_map/content/shop.tscn")
+const DECK := preload("res://cards/templates/character_a/deck.tres")
+
+var _failures: Array[String] = []
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var player := RunPlayerState.new(30, 500, DECK)
+	var bag := RunBackpack.new()
+	bag.gold = player.gold
+	player.backpack = bag
+	var pool := CollectionPool.new()
+	pool.backpack = bag
+
+	var shop = SHOP.instantiate()
+	root.add_child(shop)
+	await process_frame
+	shop.present(player, pool)
+	await process_frame
+
+	var cards_row: HBoxContainer = shop.get_node("%CardsRow")
+	var collectibles_row: HBoxContainer = shop.get_node("%CollectiblesRow")
+	_check(cards_row.get_child_count() == 3, "商店展示三张卡牌")
+	_check(collectibles_row.get_child_count() == 2, "商店展示两个收藏品")
+	var refresh: Button = shop.get_node("%RefreshButton")
+	_check(not refresh.disabled, "刷新按钮初始可用")
+
+	var gold_before := player.gold
+	refresh.pressed.emit()
+	await process_frame
+	_check(player.gold == gold_before - 15, "刷新扣除活性晶珀")
+	_check(refresh.disabled, "刷新只能用一次")
+
+	cards_row = shop.get_node("%CardsRow")
+	var deck_size := player.get_deck_size()
+	var card_buy := cards_row.get_child(0).get_child(1) as Button
+	gold_before = player.gold
+	card_buy.pressed.emit()
+	await process_frame
+	_check(player.get_deck_size() == deck_size + 1, "购买卡牌加入卡组")
+	_check(player.gold == gold_before - 45, "购买卡牌扣费")
+	_check(card_buy.disabled, "已售出的卡牌不可重复购买")
+
+	collectibles_row = shop.get_node("%CollectiblesRow")
+	var items_before := bag.items.size()
+	var item_buy := collectibles_row.get_child(0).get_child(1) as Button
+	gold_before = player.gold
+	item_buy.pressed.emit()
+	await process_frame
+	_check(bag.items.size() == items_before + 1, "购买收藏品进入背包")
+	_check(player.gold == gold_before - 55, "购买收藏品扣费")
+
+	player.health = 10
+	gold_before = player.gold
+	var heal: Button = shop.get_node("%HealButton")
+	heal.pressed.emit()
+	await process_frame
+	_check(player.health == 30, "恢复服务回复生命")
+	_check(player.gold == gold_before - 30, "恢复服务扣费")
+	_check(player.shop_heal_tier == 1, "恢复服务涨到下一档")
+	_check(heal.disabled, "恢复服务每店限一次")
+
+	var deck_before := player.get_deck_size()
+	gold_before = player.gold
+	var destroy: Button = shop.get_node("%DestroyButton")
+	destroy.pressed.emit()
+	await process_frame
+	var popup = get_first_node_in_group("shop_destroy_popup")
+	_check(popup != null, "销毁牌打开选牌弹窗")
+	var destroy_choices := get_nodes_in_group("shop_destroy_card")
+	_check(destroy_choices.size() == deck_before, "选牌弹窗展示全部手牌")
+	if not destroy_choices.is_empty():
+		destroy_choices[0].pressed.emit()
+		await process_frame
+	_check(player.get_deck_size() == deck_before - 1, "销毁后卡组少一张")
+	_check(player.gold == gold_before - 25, "销毁扣费")
+	_check(player.shop_destroy_tier == 1, "销毁服务涨到下一档")
+	_check(not is_instance_valid(popup), "销毁后弹窗关闭")
+
+	player.health = 10
+	var next_shop = SHOP.instantiate()
+	root.add_child(next_shop)
+	await process_frame
+	next_shop.present(player, pool)
+	await process_frame
+	_check((next_shop.get_node("%HealButton") as Button).text.contains("45"), "下次恢复使用第二档价格")
+	_check((next_shop.get_node("%DestroyButton") as Button).text.contains("40"), "下次销毁使用第二档价格")
+
+	var restored := RunPlayerState.from_dict(player.to_dict())
+	_check(restored.shop_heal_tier == 1 and restored.shop_destroy_tier == 1, "价格档位写入存档")
+
+	shop.queue_free()
+	next_shop.queue_free()
+	await process_frame
+	pool.free()
+	bag.free()
+	_finish()
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append(message)
+
+
+func _finish() -> void:
+	if _failures.is_empty():
+		print("SHOP TEST PASSED")
+		quit(0)
+		return
+	for failure in _failures:
+		push_error(failure)
+	quit(1)

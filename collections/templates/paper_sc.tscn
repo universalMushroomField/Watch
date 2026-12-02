@@ -6,11 +6,11 @@
 [sub_resource type="Environment" id="Environment_ambient"]
 background_mode = 0
 ambient_light_source = 2
-ambient_light_color = Color(0.86, 0.9, 1, 1)
+ambient_light_color = Color(0.69803922, 0.80392157, 0.81568628, 1)
 ambient_light_energy = 0.45
 
 [sub_resource type="StandardMaterial3D" id="Material_paper"]
-albedo_color = Color(0.596078, 0.529412, 0.462745, 1)
+albedo_color = Color(0.63137255, 0.55294118, 0.54117647, 1)
 albedo_texture = ExtResource("2_texture")
 albedo_texture_force_srgb = true
 texture_filter = 0
@@ -39,6 +39,6 @@ shadow_enabled = false
 
 [node name="FillLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-0.939693, 0, 0.34202, 0.0885213, 0.965926, 0.24321, -0.330366, 0.258819, -0.907673, 0, 0, 0)
-light_color = Color(0.75, 0.82, 1, 1)
+light_color = Color(0.69803922, 0.80392157, 0.81568628, 1)
 light_energy = 0.45
 shadow_enabled = false

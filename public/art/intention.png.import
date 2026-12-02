@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d064s2wveyo7k"
-path="res://.godot/imported/spore-ward.png-74e03f9ae42b5645b8a0d968aaa9ccbe.ctex"
+uid="uid://dsj5mky8kb4p7"
+path="res://.godot/imported/intention.png-a6a2aa11f1ad33bafcecd052c4722efd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://public/art/watch/spore-ward.png"
-dest_files=["res://.godot/imported/spore-ward.png-74e03f9ae42b5645b8a0d968aaa9ccbe.ctex"]
+source_file="res://public/art/intention.png"
+dest_files=["res://.godot/imported/intention.png-a6a2aa11f1ad33bafcecd052c4722efd.ctex"]
 
 [params]
 

@@ -11,7 +11,7 @@ func rebuild(terrain_mesh: Mesh, terrain_seed: int) -> void:
 	var sampler := MapSurfaceSampler.new()
 	sampler.build_mesh(terrain_mesh)
 	var bounds := sampler.bounds
-	var spacing := maxf(0.52, maxf(bounds.size.x, bounds.size.z) / 112.0)
+	var spacing := maxf(0.52, maxf(bounds.size.x, bounds.size.z) / 64.0)
 	var columns := maxi(1, ceili(bounds.size.x / spacing))
 	var rows := maxi(1, ceili(bounds.size.z / spacing))
 	var pitch := Vector2(bounds.size.x / columns, bounds.size.z / rows)
@@ -26,14 +26,11 @@ func rebuild(terrain_mesh: Mesh, terrain_seed: int) -> void:
 			var top := sampler.height_at(Vector2(px, pz))
 			if top == -INF:
 				continue
-			var thickness := top - bounds.position.y
-			var count := clampi(ceili(thickness / spacing), 2, 9)
-			for i in range(count):
-				var depth := pow((i + rng.randf()) / count, 2.8)
-				var height := top + spacing * 0.25 if i == 0 else top - thickness * depth
-				positions.append(Vector3(px, height, pz))
-				var phase := fposmod(px * 0.045 + pz * 0.025 + 0.12 * rng.randf(), 1.0)
-				data.append(Color(depth, rng.randf(), rng.randf(), phase))
+			var lift := rng.randf()
+			var height := top + spacing * lerpf(0.12, 0.85, lift)
+			positions.append(Vector3(px, height, pz))
+			var phase := fposmod(px * 0.045 + pz * 0.025 + 0.12 * rng.randf(), 1.0)
+			data.append(Color(lift, rng.randf(), rng.randf(), phase))
 
 	var cloud := MultiMesh.new()
 	cloud.transform_format = MultiMesh.TRANSFORM_3D

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Collectible" format=3 uid="uid://dg2rar16rruod"]
+
+[ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="3_b6j66"]
+[ext_resource type="Script" uid="uid://c6vjs7qwluf7g" path="res://collections/scripts/bonus.gd" id="Bonus"]
+[ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="CardScene"]
+[ext_resource type="Script" uid="uid://drla6w6ymhq3i" path="res://collections/scripts/collectible.gd" id="Item"]
+
+[sub_resource type="Resource" id="Vitality"]
+script = ExtResource("Bonus")
+max_health_delta = 1
+
+[resource]
+script = ExtResource("Item")
+card_scene = ExtResource("CardScene")
+display_name = "旧哨所徽章"
+description = "生命上限 +1。"
+bonuses = Array[ExtResource("Bonus")]([SubResource("Vitality")])

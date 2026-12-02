@@ -55,10 +55,10 @@ func _kind_glyph(kind: CardData.Kind) -> String:
 func _kind_color(kind: CardData.Kind) -> Color:
 	match kind:
 		CardData.Kind.RED:
-			return Color(0.8509804, 0.47058824, 0.4000000, 1)
+			return Color(0.7254902, 0.50196078, 0.53333333, 1)
 		CardData.Kind.BLUE:
-			return Color(0.5019608, 0.72156864, 0.8509804, 1)
-	return Color(0.8509804, 0.72156864, 0.4000000, 1)
+			return Color(0.44705882, 0.58431373, 0.64313725, 1)
+	return Color(0.83529412, 0.83921569, 0.60784314, 1)
 
 
 func _process(_delta: float) -> void:

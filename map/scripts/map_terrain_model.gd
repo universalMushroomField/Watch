@@ -5,13 +5,21 @@ extends MeshInstance3D
 
 signal terrain_rebuilt
 
-const TERRAIN_RAMPS := [
-	[40, 41, 41, 42, 43], # Neutral ground
-	[25, 26, 27, 28, 29], # Muted outer biological fringe
-	[20, 21, 22, 23, 24], # Inner biological fringe
-	[15, 16, 17, 18, 19], # Unexplored
-	[35, 36, 37, 38, 39], # Cool grey-green human fringe
-	[30, 31, 32, 33, 34], # Explored
+## 从已探索的靛蓝，经过灰岩，逐渐进入本幕的生物覆盖区。每行从背光到受光。
+const SHARED_RAMPS := [
+	[30, 31, 32, 33, 34], # 已探索
+	[35, 36, 37, 38, 39], # 已探索边缘
+	[40, 25, 41, 26, 42], # 中立岩层
+]
+const EXECUTIONER_RAMPS := [
+	[25, 26, 27, 28, 29],
+	[20, 15, 21, 16, 22],
+	[20, 15, 21, 16, 22],
+]
+const MOUTHPIECE_RAMPS := [
+	[40, 10, 5, 11, 27], # 根脉外缘的泥褐
+	[5, 0, 1, 6, 7], # 苔影
+	[5, 1, 6, 7, 8], # 寄生绿带，最亮的浅黄留给标记
 ]
 
 ## 提供地表高度及底面位置的原始高度场网格。
@@ -61,7 +69,7 @@ var _rebuild_queued := false
 
 
 func _ready() -> void:
-	_apply_palette()
+	apply_region_palette()
 	_rebuild()
 
 
@@ -106,11 +114,13 @@ func _rebuild() -> void:
 	terrain_rebuilt.emit()
 
 
-func _apply_palette() -> void:
+func apply_region_palette(marsh := false) -> void:
 	var terrain_material := material_override as ShaderMaterial
-	if terrain_material != null:
-		var ramps := Image.create_empty(5, TERRAIN_RAMPS.size(), false, Image.FORMAT_RGBA8)
-		for row in range(TERRAIN_RAMPS.size()):
-			for band in range(TERRAIN_RAMPS[row].size()):
-				ramps.set_pixel(band, row, ArtPalette.color(TERRAIN_RAMPS[row][band]))
-		terrain_material.set_shader_parameter("region_palette", ImageTexture.create_from_image(ramps))
+	if terrain_material == null:
+		return
+	var regions := SHARED_RAMPS + (MOUTHPIECE_RAMPS if marsh else EXECUTIONER_RAMPS)
+	var ramps := Image.create_empty(5, regions.size(), false, Image.FORMAT_RGBA8)
+	for row in range(regions.size()):
+		for band in range(regions[row].size()):
+			ramps.set_pixel(band, row, ArtPalette.color(regions[row][band]))
+	terrain_material.set_shader_parameter("region_palette", ImageTexture.create_from_image(ramps))

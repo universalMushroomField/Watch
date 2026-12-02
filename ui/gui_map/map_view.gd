@@ -19,7 +19,10 @@ extends Control
 ## 单局状态。留空时自己创建一份，方便单独运行地图场景调试。
 @export var run_state: RunState
 
-const SAVE_MENU_SCENE := preload("res://ui/save_menu/save_menu.tscn")
+## 普通节点面板尺寸；商店需要更宽的左右布局。
+const DEFAULT_PANEL_SIZE := Vector2(600, 440)
+const SHOP_PANEL_SIZE := Vector2(1280, 820)
+
 
 @onready var _act_label: Label = %ActLabel
 @onready var _health_label: Label = %HealthLabel
@@ -32,6 +35,7 @@ const SAVE_MENU_SCENE := preload("res://ui/save_menu/save_menu.tscn")
 @onready var _board_input: MapBoardInput = %BoardInput
 @onready var _status_label: Label = %StatusLabel
 @onready var _overlay: Control = %Overlay
+@onready var _panel: PanelContainer = $Overlay/Panel
 @onready var _panel_title: Label = %PanelTitle
 @onready var _choices: VBoxContainer = %Choices
 
@@ -39,10 +43,12 @@ const SAVE_MENU_SCENE := preload("res://ui/save_menu/save_menu.tscn")
 var run: MapRun
 var _status_tween: Tween
 var _panel_open := false
+var _inspector_button: Button
 var _battle_layer: CanvasLayer
 
 
 func _ready() -> void:
+	$Overlay/DeckView/%ClosePile.pressed.connect(_close_panel)
 	add_to_group("debug_map_views")
 	if run_state == null:
 		run_state = RunState.new()
@@ -59,14 +65,23 @@ func _ready() -> void:
 	run.node_entered.connect(_on_node_entered)
 	run.node_travel_rejected.connect(_on_node_travel_rejected)
 	_board_input.node_pressed.connect(_on_node_pressed)
+	%DeckButton.pressed.connect(_open_inspector.bind(%DeckButton))
+	%StageButton.pressed.connect(_open_inspector.bind(%StageButton))
 	%CopySeedButton.pressed.connect(_on_copy_seed_pressed)
-	%SaveButton.pressed.connect(_on_save_button_pressed)
+	_apply_region_art()
 	_hex_layer.show_run(run)
 	_board_input.set_run(run)
 	_refresh()
 	SaveManager.autosave_run(run_state)
 	if run_state.battle_pending and run.get_current_node().enemy_group != null:
 		_start_battle()
+
+
+func _apply_region_art() -> void:
+	$RegionBackdrop.texture = RunState.REGION_BACKDROPS[run_state.map_type]
+	_hex_layer.get_node("MeshInstance3D2").hide()
+	var terrain := _hex_layer.terrain as MapTerrainModel
+	terrain.apply_region_palette(run_state.map_type == RunState.MapType.喉舌)
 
 
 func _refresh() -> void:
@@ -84,6 +99,7 @@ func _refresh() -> void:
 
 
 func _on_act_started(_act_index: int, _graph: MapGraph) -> void:
+	_apply_region_art()
 	_hex_layer.show_run(run)
 	_board_input.set_run(run)
 	_refresh()
@@ -124,7 +140,7 @@ func _show_stage_notice(after_close := Callable()) -> void:
 		label.text = lines[index]
 		label.add_theme_font_size_override("font_size", [14, 19, 15][index])
 		if index == 2:
-			label.modulate = Color("c7bba6")
+			label.modulate = ArtPalette.color(29)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_choices.add_child(label)
 	_add_action(copy.continue_action, func():
@@ -139,11 +155,16 @@ func _enter_content(node: MapNode) -> void:
 	if node.enemy_group != null:
 		_start_battle()
 		return
-	_open_panel(node.get_type_label())
+	var is_shop := node.type == MapNode.Type.SHOP
+	_open_panel(node.get_type_label(), SHOP_PANEL_SIZE if is_shop else DEFAULT_PANEL_SIZE)
 	var content: PackedScene = content_scenes.get(node.type)
 	if content != null:
 		var panel := content.instantiate()
 		_choices.add_child(panel)
+		if is_shop and panel.has_method("present"):
+			panel.closed.connect(_close_panel, CONNECT_ONE_SHOT)
+			panel.present(run_state.player, run_state.collection_pool)
+			return
 		if node.type == MapNode.Type.EVENT and panel.has_method("present"):
 			panel.closed.connect(_close_panel, CONNECT_ONE_SHOT)
 			_panel_title.text = panel.present(run_state.player, run_state.encounter_seed())
@@ -214,17 +235,57 @@ func _on_node_pressed(node: MapNode) -> void:
 		_refresh()
 
 
+func _open_inspector(button: Button) -> void:
+	if _panel_open or _battle_layer != null:
+		return
+	_inspector_button = button
+	if button == %StageButton:
+		_show_stage_notice()
+		var stage := run.get_extreme_stage()
+		var progress := "累计 %d 步" % run.extreme_steps
+		if stage + 1 < MapRun.STAGE_STEPS.size():
+			progress += " · 距下一阶段 %d 步" % (MapRun.STAGE_STEPS[stage + 1] - run.extreme_steps)
+		else:
+			progress += " · 最终阶段"
+		_panel_title.text += "　" + progress
+		(_choices.get_child(-1) as Button).grab_focus(true)
+		return
+	_open_panel(_deck_label.text)
+	$Overlay/Panel.hide()
+	var viewer := $Overlay/DeckView as Control
+	var grid := viewer.get_node("%PileGrid") as GridContainer
+	for child in grid.get_children():
+		grid.remove_child(child)
+		child.queue_free()
+	viewer.show()
+	grid.columns = maxi(1, int((viewer.size.x - 70.0) / 204.0))
+	for card in run_state.player.deck.cards:
+		if card == null:
+			continue
+		var slot := Control.new()
+		slot.custom_minimum_size = Vector2(192, 288)
+		grid.add_child(slot)
+		var view := FightingGui.CARD_VIEW.instantiate() as CardView
+		slot.add_child(view)
+		view.show_card(card)
+		view.scale = Vector2(1.5, 1.5)
+		view.set_process(false)
+	viewer.get_node("%PileTitle").text = _deck_label.text
+	viewer.get_node("%EmptyMessage").visible = grid.get_child_count() == 0
+	viewer.get_node("%PileScroll").scroll_vertical = 0
+	viewer.get_node("%ClosePile").grab_focus(true)
+
+
+
+func _input(event: InputEvent) -> void:
+	if _inspector_button != null and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_close_panel()
+
+
 func _on_copy_seed_pressed() -> void:
 	DisplayServer.clipboard_set(SeedGenerator.format_seed(run_state.run_seed))
 	_show_status(GameText.shared().copy_seed_message)
-
-
-func _on_save_button_pressed() -> void:
-	if get_node_or_null("SaveMenu") != null:
-		return
-	var menu := SAVE_MENU_SCENE.instantiate() as Control
-	menu.set("run_state", run_state)
-	add_child(menu)
 
 
 func debug_can_advance() -> bool:
@@ -241,7 +302,15 @@ func _advance_act() -> void:
 	_close_panel()
 
 
-func _open_panel(title: String) -> void:
+func _set_panel_size(size: Vector2) -> void:
+	_panel.offset_left = -size.x * 0.5
+	_panel.offset_top = -size.y * 0.5
+	_panel.offset_right = size.x * 0.5
+	_panel.offset_bottom = size.y * 0.5
+
+
+func _open_panel(title: String, panel_size: Vector2 = DEFAULT_PANEL_SIZE) -> void:
+	_set_panel_size(panel_size)
 	_panel_title.text = title
 	_clear_choices()
 	_overlay.visible = true
@@ -249,8 +318,14 @@ func _open_panel(title: String) -> void:
 
 
 func _close_panel() -> void:
+	_set_panel_size(DEFAULT_PANEL_SIZE)
+	$Overlay/DeckView.hide()
+	$Overlay/Panel.show()
 	_overlay.visible = false
 	_panel_open = false
+	if _inspector_button != null:
+		_inspector_button.grab_focus(true)
+		_inspector_button = null
 	_refresh()
 
 

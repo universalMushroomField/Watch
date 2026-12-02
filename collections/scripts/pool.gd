@@ -1,7 +1,10 @@
 class_name CollectionPool
 extends Node
 
-@export var catalog: Array[Collectible] = [preload("res://collections/data/field_notes.tres")]
+@export var catalog: Array[Collectible] = [
+	preload("res://collections/data/field_notes.tres"),
+	preload("res://collections/data/field_badge.tres"),
+]
 var backpack: RunBackpack
 
 func available() -> Array[Collectible]:

@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://3xu3u1ws6jja" path="res://collectibles/有红色晶体的茶杯/无标题.png" id="2_7uf3f"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tc1a4"]
-albedo_color = Color(0.51907367, 0.46638724, 0.3942901, 1)
+albedo_color = Color(0.39607843, 0.39215686, 0.41568627, 1)
 albedo_texture = ExtResource("2_7uf3f")
 disable_receive_shadows = true
 
