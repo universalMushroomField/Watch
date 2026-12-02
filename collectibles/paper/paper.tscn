@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://5r7pgwa2kq4x" path="res://collectibles/纸/无标题.png" id="2_v7een"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ccdgq"]
-albedo_color = Color(0.59607846, 0.5294118, 0.4627451, 1)
+albedo_color = Color(0.63137255, 0.55294118, 0.54117647, 1)
 albedo_texture = ExtResource("2_v7een")
 albedo_texture_force_srgb = true
 texture_filter = 0

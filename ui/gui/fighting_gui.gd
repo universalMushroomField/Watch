@@ -18,17 +18,17 @@ var _selected_count := 0
 @onready var _cancel_button: Button = %CancelPlay
 
 @onready var pile_view: Control = $PileView
-@onready var pile_title: Label = %PileTitle
-@onready var pile_scroll: ScrollContainer = %PileScroll
-@onready var pile_grid: GridContainer = %PileGrid
-@onready var empty_message: Label = %EmptyMessage
+@onready var pile_title: Label = $PileView/%PileTitle
+@onready var pile_scroll: ScrollContainer = $PileView/%PileScroll
+@onready var pile_grid: GridContainer = $PileView/%PileGrid
+@onready var empty_message: Label = $PileView/%EmptyMessage
 
 
 func _ready() -> void:
 	$DrawButton.pressed.connect(_show_draw_pile)
 	$DiscardButton.pressed.connect(_show_discard_pile)
 	$ExhaustButton.pressed.connect(_show_exhaust_pile)
-	%ClosePile.pressed.connect(pile_view.hide)
+	$PileView/%ClosePile.pressed.connect(pile_view.hide)
 	_cancel_button.pressed.connect(cancel_play)
 	_sequence.position_selected.connect(_select_sequence_position)
 

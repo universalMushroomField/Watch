@@ -4,7 +4,7 @@
 
 [resource]
 next_pass = SubResource("ShaderMaterial_6vd2c")
-albedo_color = Color(0.6392157, 0.19607843, 0.18823528, 1)
+albedo_color = Color(0.65882353, 0.25490196, 0.30196078, 1)
 metallic_specular = 0.85
 roughness = 0.055
 clearcoat_enabled = true

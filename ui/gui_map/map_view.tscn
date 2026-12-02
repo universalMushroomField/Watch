@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bklhhsb5ke0q0"]
 
+[ext_resource type="PackedScene" path="res://ui/gui/pile_view.tscn" id="PileScene"]
 [ext_resource type="Theme" uid="uid://dhh77svvkoqgy" path="res://public/ui/main_theme.tres" id="1_tlr4o"]
 [ext_resource type="Script" uid="uid://f1hv8w8jc082" path="res://ui/gui_map/map_view.gd" id="2_ev6oa"]
 [ext_resource type="PackedScene" uid="uid://dqq1voienxij7" path="res://collections/templates/living_amber.tscn" id="4_icon"]
@@ -19,6 +20,15 @@ grow_vertical = 2
 theme = ExtResource("1_tlr4o")
 script = ExtResource("2_ev6oa")
 
+[node name="RegionBackdrop" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+texture_filter = 1
+modulate = Color(0.44313726, 0.38431372, 0.41568627, 1)
+
 [node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=1748054498]
 layout_mode = 1
 anchors_preset = 15
@@ -29,6 +39,7 @@ grow_vertical = 2
 stretch = true
 
 [node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=1877666176]
+transparent_bg = true
 handle_input_locally = false
 size = Vector2i(1920, 1080)
 render_target_update_mode = 4
@@ -45,7 +56,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.1254902, 0.12156863, 0.1372549, 0.3137255)
+color = Color(0.07058824, 0.10980392, 0.15686274, 0.3137255)
 
 [node name="Margin" type="MarginContainer" parent="." unique_id=2058827322]
 layout_mode = 1
@@ -105,20 +116,33 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "卡组 16 张"
 
+[node name="DeckButton" type="Button" parent="Margin/VBox/Header/DeckLabel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_default_cursor_shape = 2
+tooltip_text = "查看本局卡组"
+accessibility_name = "查看本局卡组"
+flat = true
+
 [node name="SeedLabel" type="Label" parent="Margin/VBox/Header" unique_id=1256438594]
 unique_name_in_owner = true
 layout_mode = 2
 text = "种子 0000-0000"
 
-[node name="CopySeedButton" type="Button" parent="Margin/VBox/Header" unique_id=1256438595]
+[node name="CopySeedButton" type="Button" parent="Margin/VBox/Header/SeedLabel" unique_id=1256438595]
 unique_name_in_owner = true
-layout_mode = 2
-text = "复制"
-
-[node name="SaveButton" type="Button" parent="Margin/VBox/Header" unique_id=1256438596]
-unique_name_in_owner = true
-layout_mode = 2
-text = "存档"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_default_cursor_shape = 2
+tooltip_text = "复制种子"
+accessibility_name = "复制种子"
+flat = true
+self_modulate = Color(1, 1, 1, 0)
 
 [node name="Spacer" type="Control" parent="Margin/VBox/Header" unique_id=334398802]
 layout_mode = 2
@@ -128,6 +152,17 @@ size_flags_horizontal = 3
 unique_name_in_owner = true
 layout_mode = 2
 text = "崩解度 0%（0/0）"
+
+[node name="StageButton" type="Button" parent="Margin/VBox/Header/DecayLabel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_default_cursor_shape = 2
+tooltip_text = "查看当前阶段"
+accessibility_name = "查看当前阶段"
+flat = true
 
 [node name="DecayBar" type="ProgressBar" parent="Margin/VBox" unique_id=687105264]
 unique_name_in_owner = true
@@ -170,7 +205,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.1254902, 0.12156863, 0.1372549, 0.62)
+color = Color(0.07058824, 0.10980392, 0.15686274, 0.62)
 
 [node name="Panel" type="PanelContainer" parent="Overlay" unique_id=1806141376]
 layout_mode = 1
@@ -207,3 +242,5 @@ text = "节点"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
+
+[node name="DeckView" parent="Overlay" instance=ExtResource("PileScene")]

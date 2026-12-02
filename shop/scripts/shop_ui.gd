@@ -123,7 +123,7 @@ func _empty_label(text: String) -> Label:
 	label.custom_minimum_size = Vector2(200, 48)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.modulate = Color(0.66, 0.62, 0.55, 1)
+	label.modulate = Color(0.63137255, 0.55294118, 0.54117647, 1)
 	return label
 
 
@@ -265,7 +265,7 @@ func _open_destroy_picker(price: int) -> void:
 
 	var dim := ColorRect.new()
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.035, 0.04, 0.045, 0.82)
+	dim.color = Color(0.07843137, 0.09019608, 0.12156863, 0.82)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	root.add_child(dim)
 
@@ -298,7 +298,7 @@ func _open_destroy_picker(price: int) -> void:
 	var hint := Label.new()
 	hint.text = "选择一张牌销毁；取消不会扣除活性晶珀。"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.modulate = Color(0.78, 0.72, 0.63, 1)
+	hint.modulate = Color(0.68627451, 0.6627451, 0.61960784, 1)
 	box.add_child(hint)
 
 	var scroll := ScrollContainer.new()
