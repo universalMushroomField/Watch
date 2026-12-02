@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>色板映射测试 · OKLab 最近色</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d1315;
+    --panel: #151e21;
+    --panel-2: #1b272b;
+    --line: #2c3d41;
+    --text: #e8e2d5;
+    --muted: #94a29f;
+    --accent: #e0b45e;
+    --teal: #8bc9c0;
+    --danger: #e8877d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(1200px 500px at 15% -10%, #18302f 0%, transparent 65%),
+      radial-gradient(900px 400px at 100% 0%, #251d2a 0%, transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", "Noto Sans SC", sans-serif;
+  }
+  main { width: min(1480px, 100%); margin: 0 auto; padding: clamp(18px, 3.5vw, 44px); }
+  h1 { margin: 0 0 7px; font-size: clamp(27px, 4vw, 43px); letter-spacing: -.04em; line-height: 1.1; }
+  h2 { margin: 0; font-size: 17px; letter-spacing: .02em; }
+  p { margin: 0; }
+  .lede { color: var(--muted); max-width: 880px; }
+  .formula { color: var(--teal); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin: 22px 0 18px;
+  }
+  button, .file-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel-2);
+    color: var(--text);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled), .file-button:hover { border-color: #587176; background: #213136; }
+  button:focus-visible, .file-button:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  button:disabled { opacity: .42; cursor: not-allowed; }
+  button.primary { background: #28463f; border-color: #3d695f; color: #f1e9d8; }
+  button.primary:hover:not(:disabled) { background: #32594f; border-color: #5a8f83; }
+  .file-button input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  #status { margin-left: auto; min-width: 180px; color: var(--muted); font-size: 13px; text-align: right; }
+  #status.error { color: var(--danger); }
+  #status.ok { color: var(--teal); }
+  .workspace {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .panel {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: rgba(21, 30, 33, .86);
+    overflow: hidden;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .panel.drag-over { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(224, 180, 94, .16); }
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--line);
+  }
+  .caption { color: var(--muted); font-size: 12px; }
+  .canvas-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 220px;
+    max-height: 62vh;
+    padding: 14px;
+    overflow: auto;
+    background-color: #0b1012;
+    background-image:
+      linear-gradient(45deg, #172125 25%, transparent 25%),
+      linear-gradient(-45deg, #172125 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #172125 75%),
+      linear-gradient(-45deg, transparent 75%, #172125 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  }
+  canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 58vh;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    background: transparent;
+  }
+  .empty {
+    position: absolute;
+    inset: 14px;
+    display: grid;
+    place-items: center;
+    border: 1px dashed #34484c;
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+    padding: 18px;
+    pointer-events: none;
+  }
+  .empty[hidden] { display: none; }
+  .section {
+    margin-top: 16px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: rgba(21, 30, 33, .86);
+    padding: 15px;
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+  .meta { color: var(--muted); font-size: 13px; }
+  .meta strong { color: var(--text); font-weight: 600; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 11px; }
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 8px;
+    max-height: 270px;
+    overflow: auto;
+    padding-right: 4px;
+  }
+  .swatch {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    min-height: 58px;
+    padding: 6px 7px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 7px;
+    color: #fff;
+    text-align: left;
+    overflow: hidden;
+    cursor: copy;
+    text-shadow: 0 1px 2px #0009;
+  }
+  .swatch:hover { border-color: #fff; }
+  .swatch.used { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .swatch .idx { font-size: 10px; opacity: .82; font-family: ui-monospace, Consolas, monospace; }
+  .swatch .hex { font-size: 11px; font-family: ui-monospace, Consolas, monospace; letter-spacing: -.02em; }
+  .swatch .count {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, .48);
+    font-size: 9px;
+    font-family: ui-monospace, Consolas, monospace;
+    opacity: 0;
+  }
+  .swatch[data-count]:not([data-count=""]) .count { opacity: 1; }
+  .swatch:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .stats { color: var(--muted); font-size: 12px; }
+  .stats strong { color: var(--text); }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 12px;
+  }
+  .legend .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    vertical-align: 0;
+  }
+  @media (max-width: 820px) {
+    .workspace { grid-template-columns: 1fr; }
+    #status { width: 100%; margin-left: 0; text-align: left; }
+    .canvas-wrap { min-height: 180px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>色板映射测试</h1>
+    <p class="lede">读取 Godot <code>ColorPalette</code> 资源，把图像每个像素替换为 OKLab 空间中距离最近的色板颜色。保留原图透明度。</p>
+    <p class="formula">sRGB → 线性 RGB → OKLab　·　d² = ΔL² + Δa² + Δb²</p>
+  </header>
+
+  <div class="toolbar">
+    <label class="file-button" for="palette-file">载入 .tres
+      <input id="palette-file" type="file" accept=".tres,.txt,text/plain">
+    </label>
+    <button type="button" id="project-palette">读取项目色板</button>
+    <label class="file-button" for="image-file">载入图像
+      <input id="image-file" type="file" accept="image/*">
+    </label>
+    <button type="button" id="remap" class="primary" disabled>重新映射</button>
+    <button type="button" id="download" disabled>下载结果 PNG</button>
+    <span id="status" role="status" aria-live="polite">先载入色板和图像</span>
+  </div>
+
+  <section class="workspace" aria-label="原图与映射结果">
+    <figure class="panel" id="original-panel">
+      <div class="panel-head">
+        <h2>原图</h2>
+        <span class="caption" id="image-info">未载入</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="original-canvas" aria-label="原图"></canvas>
+        <div class="empty" id="original-empty">把图像拖到这里，或点击“载入图像”</div>
+      </div>
+    </figure>
+    <figure class="panel" id="result-panel">
+      <div class="panel-head">
+        <h2>映射结果</h2>
+        <span class="caption" id="result-info">等待映射</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="result-canvas" aria-label="色板映射结果"></canvas>
+        <div class="empty" id="result-empty">载入色板和图像后自动生成</div>
+      </div>
+    </figure>
+  </section>
+
+  <section class="section" id="palette-panel">
+    <div class="section-head">
+      <h2>色板</h2>
+      <span class="meta" id="palette-info">未载入 .tres</span>
+      <span class="meta" id="stats"></span>
+    </div>
+    <div class="palette-grid" id="palette-grid" aria-label="色板颜色"></div>
+    <p class="hint">逐像素按 OKLab 欧氏距离取最近色；已对 sRGB 做 gamma 解码。色板来源支持 Godot PackedColorArray 或 Color(...)。</p>
+    <div class="legend">
+      <span><span class="dot"></span>黄框 = 本次结果使用到的颜色</span>
+      <span>右上角数字 = 映射像素数</span>
+      <span>点击色块复制 HEX</span>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (selector) => document.querySelector(selector);
+  const paletteFile = $('#palette-file');
+  const imageFile = $('#image-file');
+  const projectPaletteButton = $('#project-palette');
+  const remapButton = $('#remap');
+  const downloadButton = $('#download');
+  const statusEl = $('#status');
+  const originalCanvas = $('#original-canvas');
+  const resultCanvas = $('#result-canvas');
+  const originalEmpty = $('#original-empty');
+  const resultEmpty = $('#result-empty');
+  const imageInfo = $('#image-info');
+  const resultInfo = $('#result-info');
+  const paletteInfo = $('#palette-info');
+  const statsEl = $('#stats');
+  const paletteGrid = $('#palette-grid');
+  const originalContext = originalCanvas.getContext('2d', { willReadFrequently: true });
+  const resultContext = resultCanvas.getContext('2d', { willReadFrequently: true });
+
+  const state = {
+    palette: [],
+    paletteOklab: [],
+    paletteName: '',
+    sourceData: null,
+    imageWidth: 0,
+    imageHeight: 0,
+    imageName: 'image',
+    resultData: null,
+    busy: false,
+    used: [],
+    counts: []
+  };
+
+  const swatchElements = [];
+
+  function setStatus(text, kind = '') {
+    statusEl.textContent = text;
+    statusEl.className = kind;
+  }
+
+  function clamp01(value) {
+    return Math.min(1, Math.max(0, value));
+  }
+
+  function parseNumbers(text) {
+    const matches = text.match(/[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?/g);
+    return matches ? matches.map(Number) : [];
+  }
+
+  function parseHexColor(value) {
+    const cleaned = value.trim().replace(/^#/, '');
+    if (!/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(cleaned)) return null;
+    return {
+      r: parseInt(cleaned.slice(0, 2), 16) / 255,
+      g: parseInt(cleaned.slice(2, 4), 16) / 255,
+      b: parseInt(cleaned.slice(4, 6), 16) / 255,
+      a: cleaned.length === 8 ? parseInt(cleaned.slice(6, 8), 16) / 255 : 1
+    };
+  }
+
+  function parseGodotPalette(text) {
+    const colors = [];
+
+    const packedMatch = text.match(/PackedColorArray\s*\(([\s\S]*?)\)/i);
+    if (packedMatch) {
+      const values = parseNumbers(packedMatch[1]);
+      for (let i = 0; i + 3 < values.length; i += 4) {
+        colors.push({
+          r: clamp01(values[i]),
+          g: clamp01(values[i + 1]),
+          b: clamp01(values[i + 2]),
+          a: clamp01(values[i + 3])
+        });
+      }
+    }
+
+    if (!colors.length) {
+      const colorPattern = /Color\s*\(\s*([^)]+)\)/gi;
+      let match;
+      while ((match = colorPattern.exec(text)) !== null) {
+        const argument = match[1].trim();
+        if (/^["']#/.test(argument)) {
+          const parsed = parseHexColor(argument.replace(/^["']|["']$/g, ''));
+          if (parsed) colors.push(parsed);
+          continue;
+        }
+        const values = parseNumbers(argument);
+        if (values.length >= 3) {
+          colors.push({
+            r: clamp01(values[0]),
+            g: clamp01(values[1]),
+            b: clamp01(values[2]),
+            a: values.length >= 4 ? clamp01(values[3]) : 1
+          });
+        }
+      }
+    }
+
+    if (!colors.length) {
+      throw new Error('没有在文件里找到 PackedColorArray 或 Color(...) 色值。');
+    }
+    return colors;
+  }
+
+  function srgbByteToLinear(value) {
+    const channel = value / 255;
+    return channel <= 0.04045
+      ? channel / 12.92
+      : Math.pow((channel + 0.055) / 1.055, 2.4);
+  }
+
+  // sRGB 字节 → 线性 sRGB → OKLab（D65 白点）。
+  function rgbToOklab(r, g, b) {
+    const lr = srgbByteToLinear(r);
+    const lg = srgbByteToLinear(g);
+    const lb = srgbByteToLinear(b);
+
+    const l = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb;
+    const m = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb;
+    const s = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb;
+
+    const lRoot = Math.cbrt(l);
+    const mRoot = Math.cbrt(m);
+    const sRoot = Math.cbrt(s);
+
+    return [
+      0.2104542553 * lRoot + 0.7936177850 * mRoot - 0.0040720468 * sRoot,
+      1.9779984951 * lRoot - 2.4285922050 * mRoot + 0.4505937099 * sRoot,
+      0.0259040371 * lRoot + 0.7827717662 * mRoot - 0.8086757660 * sRoot
+    ];
+  }
+
+  function nearestPaletteIndex(r, g, b) {
+    const [lightness, a, bAxis] = rgbToOklab(r, g, b);
+    let bestIndex = 0;
+    let bestDistance = Infinity;
+    for (let i = 0; i < state.paletteOklab.length; i++) {
+      const [paletteL, paletteA, paletteB] = state.paletteOklab[i];
+      const dl = lightness - paletteL;
+      const da = a - paletteA;
+      const db = bAxis - paletteB;
+      const distance = dl * dl + da * da + db * db;
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestIndex = i;
+        if (distance === 0) break;
+      }
+    }
+    return bestIndex;
+  }
+
+  function componentHex(value) {
+    return Math.round(clamp01(value) * 255).toString(16).padStart(2, '0').toUpperCase();
+  }
+
+  function colorHex(color) {
+    return '#' + componentHex(color.r) + componentHex(color.g) + componentHex(color.b);
+  }
+
+  function textColor(color) {
+    const luminance = 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
+    return luminance > 0.54 ? '#111619' : '#f7f2e8';
+  }
+
+  function formatCount(value) {
+    return value >= 1_000_000 ? (value / 1_000_000).toFixed(1) + 'm' : value >= 1000 ? (value / 1000).toFixed(1) + 'k' : String(value);
+  }
+
+  function renderPalette() {
+    paletteGrid.replaceChildren();
+    swatchElements.length = 0;
+    state.palette.forEach((color, index) => {
+      const swatch = document.createElement('button');
+      swatch.type = 'button';
+      swatch.className = 'swatch';
+      swatch.style.backgroundColor = colorHex(color);
+      swatch.style.color = textColor(color);
+      swatch.dataset.count = '';
+      const [okL, okA, okB] = rgbToOklab(color.r * 255, color.g * 255, color.b * 255);
+      swatch.title = `#${index} ${colorHex(color)} · OKLab L ${okL.toFixed(3)} a ${okA.toFixed(3)} b ${okB.toFixed(3)}`;
+
+      const indexLabel = document.createElement('span');
+      indexLabel.className = 'idx';
+      indexLabel.textContent = '#' + index;
+      const hexLabel = document.createElement('span');
+      hexLabel.className = 'hex';
+      hexLabel.textContent = colorHex(color);
+      const countLabel = document.createElement('span');
+      countLabel.className = 'count';
+      swatch.append(indexLabel, hexLabel, countLabel);
+      swatch.addEventListener('click', async () => {
+        const hex = colorHex(color);
+        try {
+          await navigator.clipboard.writeText(hex);
+          setStatus(`已复制 ${hex}`, 'ok');
+        } catch {
+          setStatus(hex, 'ok');
+        }
+      });
+      paletteGrid.append(swatch);
+      swatchElements.push({ element: swatch, count: countLabel });
+    });
+    paletteInfo.innerHTML = `<strong>${state.palette.length}</strong> 色${state.paletteName ? ' · ' + escapeHtml(state.paletteName) : ''}`;
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (character) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[character]));
+  }
+
+  function setPalette(colors, name) {
+    state.palette = colors;
+    state.paletteOklab = colors.map((color) => rgbToOklab(color.r * 255, color.g * 255, color.b * 255));
+    state.paletteName = name || '';
+    state.resultData = null;
+    state.used = [];
+    state.counts = new Array(colors.length).fill(0);
+    renderPalette();
+    statsEl.textContent = '';
+    resultInfo.textContent = '等待映射';
+    downloadButton.disabled = true;
+    remapButton.disabled = !state.sourceData;
+    resultContext.clearRect(0, 0, resultCanvas.width, resultCanvas.height);
+    resultEmpty.hidden = false;
+    setStatus(`已载入色板：${colors.length} 色`, 'ok');
+    if (state.sourceData) remap();
+  }
+
+  async function readPaletteFile(file) {
+    const text = await file.text();
+    const colors = parseGodotPalette(text);
+    setPalette(colors, file.name);
+  }
+
+  function loadImageFromFile(file) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      const url = URL.createObjectURL(file);
+      image.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(image);
+      };
+      image.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('无法解码这张图片。'));
+      };
+      image.src = url;
+    });
+  }
+
+  async function decodeImage(file) {
+    if (typeof createImageBitmap === 'function') {
+      try {
+        return await createImageBitmap(file);
+      } catch {
+        // fall through to <img> for formats createImageBitmap does not accept
+      }
+    }
+    return loadImageFromFile(file);
+  }
+
+  async function loadImage(file) {
+    const bitmap = await decodeImage(file);
+    const width = bitmap.width;
+    const height = bitmap.height;
+    if (!width || !height) throw new Error('图片尺寸为空。');
+
+    originalCanvas.width = width;
+    originalCanvas.height = height;
+    resultCanvas.width = width;
+    resultCanvas.height = height;
+    originalContext.imageSmoothingEnabled = false;
+    resultContext.imageSmoothingEnabled = false;
+    originalContext.clearRect(0, 0, width, height);
+    resultContext.clearRect(0, 0, width, height);
+    originalContext.drawImage(bitmap, 0, 0);
+    state.sourceData = originalContext.getImageData(0, 0, width, height);
+    state.imageWidth = width;
+    state.imageHeight = height;
+    state.imageName = file.name || 'image';
+    state.resultData = null;
+    originalEmpty.hidden = true;
+    resultEmpty.hidden = false;
+    resultInfo.textContent = '等待映射';
+    imageInfo.innerHTML = `<strong>${width} × ${height}</strong> · ${escapeHtml(file.name || '图像')}`;
+    remapButton.disabled = !state.palette.length;
+    downloadButton.disabled = true;
+    setStatus(state.palette.length ? '图像已载入，开始映射…' : '图像已载入，请再载入色板。', state.palette.length ? '' : 'error');
+    if (state.palette.length) await remap();
+    if (bitmap.close) bitmap.close();
+  }
+
+  async function remap() {
+    if (state.busy) return;
+    if (!state.palette.length) {
+      setStatus('请先载入 Godot .tres 色板。', 'error');
+      return;
+    }
+    if (!state.sourceData) {
+      setStatus('请先载入图像。', 'error');
+      return;
+    }
+
+    state.busy = true;
+    remapButton.disabled = true;
+    downloadButton.disabled = true;
+    resultEmpty.hidden = true;
+    setStatus('正在映射…');
+
+    const source = state.sourceData.data;
+    const output = new Uint8ClampedArray(source.length);
+    const cache = new Map();
+    const counts = new Uint32Array(state.palette.length);
+    const started = performance.now();
+    const pixels = state.imageWidth * state.imageHeight;
+    const chunkPixels = 200_000;
+    let processed = 0;
+
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    for (let start = 0; start < pixels; start += chunkPixels) {
+      const end = Math.min(start + chunkPixels, pixels);
+      for (let pixel = start; pixel < end; pixel++) {
+        const offset = pixel * 4;
+        const r = source[offset];
+        const g = source[offset + 1];
+        const b = source[offset + 2];
+        const key = (r << 16) | (g << 8) | b;
+        let paletteIndex = cache.get(key);
+        if (paletteIndex === undefined) {
+          paletteIndex = nearestPaletteIndex(r, g, b);
+          cache.set(key, paletteIndex);
+        }
+        const color = state.palette[paletteIndex];
+        output[offset] = Math.round(color.r * 255);
+        output[offset + 1] = Math.round(color.g * 255);
+        output[offset + 2] = Math.round(color.b * 255);
+        output[offset + 3] = Math.round(source[offset + 3] * color.a);
+        counts[paletteIndex]++;
+      }
+      processed = end;
+      const percent = Math.round((processed / pixels) * 100);
+      setStatus(`正在映射… ${percent}%`, '');
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+
+    const imageData = new ImageData(output, state.imageWidth, state.imageHeight);
+    resultContext.putImageData(imageData, 0, 0);
+    state.resultData = output;
+    state.counts = Array.from(counts);
+    state.used = state.counts.map((count) => count > 0);
+    swatchElements.forEach((entry, index) => {
+      const count = state.counts[index] || 0;
+      entry.count.textContent = count ? formatCount(count) : '';
+      entry.element.dataset.count = count ? String(count) : '';
+      entry.element.classList.toggle('used', count > 0);
+      entry.element.title = `#${index} ${colorHex(state.palette[index])} · 映射 ${count.toLocaleString()} 像素`;
+    });
+
+    const elapsed = Math.round(performance.now() - started);
+    const usedCount = state.counts.filter((count) => count > 0).length;
+    statsEl.innerHTML = `<strong>OKLab</strong> · <strong>${cache.size.toLocaleString()}</strong> 种原图颜色 → <strong>${usedCount}</strong> / ${state.palette.length} 个色板色 · <strong>${elapsed}</strong> ms`;
+    resultInfo.innerHTML = `<strong>${state.imageWidth} × ${state.imageHeight}</strong> · ${usedCount} 色`;
+    resultEmpty.hidden = true;
+    downloadButton.disabled = false;
+    state.busy = false;
+    remapButton.disabled = false;
+    setStatus(`映射完成：${cache.size.toLocaleString()} 种颜色，用时 ${elapsed} ms`, 'ok');
+  }
+
+  function downloadResult() {
+    if (!state.resultData) return;
+    const base = state.imageName.replace(/\.[^.]+$/, '') || 'image';
+    resultCanvas.toBlob((blob) => {
+      if (!blob) {
+        setStatus('导出 PNG 失败。', 'error');
+        return;
+      }
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.download = `${base}-palette.png`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      setStatus('已下载映射结果。', 'ok');
+    }, 'image/png');
+  }
+
+  function handlePaletteDrop(event) {
+    event.preventDefault();
+    event.currentTarget.classList.remove('drag-over');
+    const file = event.dataTransfer.files[0];
+    if (!file) return;
+    if (!/\.(tres|txt)$/i.test(file.name) && !file.type.startsWith('text/')) {
+      setStatus('请拖入 .tres 色板资源。', 'error');
+      return;
+    }
+    readPaletteFile(file).catch((error) => setStatus(error.message, 'error'));
+  }
+
+  function handleImageDrop(event) {
+    event.preventDefault();
+    event.currentTarget.classList.remove('drag-over');
+    const file = event.dataTransfer.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setStatus('请拖入图像文件。', 'error');
+      return;
+    }
+    loadImage(file).catch((error) => setStatus(error.message, 'error'));
+  }
+
+  function setupDrop(panel, handler) {
+    panel.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      panel.classList.add('drag-over');
+    });
+    panel.addEventListener('dragleave', (event) => {
+      if (!panel.contains(event.relatedTarget)) panel.classList.remove('drag-over');
+    });
+    panel.addEventListener('drop', handler);
+  }
+
+  paletteFile.addEventListener('change', () => {
+    const file = paletteFile.files[0];
+    if (file) readPaletteFile(file).catch((error) => setStatus(error.message, 'error'));
+    paletteFile.value = '';
+  });
+
+  imageFile.addEventListener('change', () => {
+    const file = imageFile.files[0];
+    if (file) loadImage(file).catch((error) => setStatus(error.message, 'error'));
+    imageFile.value = '';
+  });
+
+  projectPaletteButton.addEventListener('click', async () => {
+    try {
+      const response = await fetch('./color_base.tres', { cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const text = await response.text();
+      setPalette(parseGodotPalette(text), 'color_base.tres');
+    } catch (error) {
+      setStatus('无法读取项目色板；请用本地 HTTP 服务打开，或上传 .tres。', 'error');
+    }
+  });
+
+  remapButton.addEventListener('click', () => {
+    remap().catch((error) => {
+      state.busy = false;
+      remapButton.disabled = false;
+      setStatus(error.message || String(error), 'error');
+    });
+  });
+
+  downloadButton.addEventListener('click', downloadResult);
+
+  setupDrop($('#palette-panel'), handlePaletteDrop);
+  setupDrop($('#original-panel'), handleImageDrop);
+  setupDrop($('#result-panel'), handleImageDrop);
+
+  // 项目色板在 HTTP 下自动加载；file:// 打开时保留上传入口。
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    fetch('./color_base.tres', { cache: 'no-store' })
+      .then((response) => response.ok ? response.text() : Promise.reject(new Error('HTTP ' + response.status)))
+      .then((text) => {
+        if (!state.palette.length) setPalette(parseGodotPalette(text), 'color_base.tres');
+      })
+      .catch(() => setStatus('请载入 .tres 色板或图像'));
+  }
+})();
+</script>
+</body>
+</html>
