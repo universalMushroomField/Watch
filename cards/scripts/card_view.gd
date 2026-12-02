@@ -2,6 +2,10 @@
 class_name CardView
 extends Control
 
+signal hover_changed(hovered: bool)
+signal drag_started(card: CardInstance)
+signal drag_ended
+
 const UP := &"card_animation/card_up_move"
 const DOWN := &"card_animation/card_down_move"
 
@@ -15,11 +19,33 @@ var hand_card: CardInstance:
 		var face := get_node_or_null("Artwork") as Control
 		if face != null:
 			face.mouse_filter = Control.MOUSE_FILTER_PASS if value != null else Control.MOUSE_FILTER_IGNORE
+		if is_node_ready():
+			_update_hand_hover()
 
 
 func _ready() -> void:
-	if Engine.is_editor_hint():
-		set_process(false)
+	_update_hand_hover()
+
+
+func _update_hand_hover() -> void:
+	# 非手牌的卡面（角色选择、牌堆浏览）也保留悬停动画；是否可拖动仍由
+	# hand_card 决定，因此这里不再把手牌作为唯一条件。
+	var can_hover := not Engine.is_editor_hint()
+	set_process(can_hover)
+	if not can_hover and (_hovered or animation_player.is_playing()):
+		_hovered = false
+		hover_changed.emit(false)
+		animation_player.stop()
+		artwork.position = Vector2.ZERO
+
+
+## 供把卡面放进按钮的界面（奖励预览、三选一弹窗）驱动悬停动画。
+func set_hovered(value: bool) -> void:
+	if Engine.is_editor_hint() or _hovered == value:
+		return
+	_hovered = value
+	hover_changed.emit(_hovered)
+	animation_player.play(UP if _hovered else DOWN)
 
 
 func show_card(card: CardData) -> void:
@@ -63,19 +89,30 @@ func _kind_color(kind: CardData.Kind) -> Color:
 
 func _process(_delta: float) -> void:
 	var cursor := get_global_mouse_position()
-	var inside := is_visible_in_tree() and (
+	var hovered_control := get_viewport().gui_get_hovered_control()
+	var owns_pointer := true
+	if hovered_control != null:
+		owns_pointer = hovered_control == self or is_ancestor_of(hovered_control)
+	var inside := is_visible_in_tree() and owns_pointer and (
 		artwork.get_global_rect().has_point(cursor)
 		or (_hovered and get_global_rect().has_point(cursor))
 	)
 	if inside == _hovered:
 		return
 	_hovered = inside
+	hover_changed.emit(_hovered)
 	animation_player.play(UP if _hovered else DOWN)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END:
+		drag_ended.emit()
 
 
 func _get_drag_data(_at_position: Vector2) -> Variant:
 	if not is_instance_valid(hand_card):
 		return null
+	drag_started.emit(hand_card)
 	var preview := duplicate() as CardView
 	preview.hand_card = null
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE

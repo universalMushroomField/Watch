@@ -47,5 +47,6 @@ position = Vector2(1570, 412)
 [node name="TestEnemy3" parent="." unique_id=1521195439 instance=ExtResource("spearfoot")]
 
 [node name="UILayer" type="CanvasLayer" parent="." unique_id=631134591]
+layer = 2
 
 [node name="Gui" parent="UILayer" unique_id=202914131 instance=ExtResource("2_a6gbt")]

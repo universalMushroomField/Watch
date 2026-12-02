@@ -90,9 +90,9 @@ anchor_top = 1.0
 anchor_right = 0.96
 anchor_bottom = 1.0
 offset_left = 0.0
-offset_top = -239.0
+offset_top = -255.0
 offset_right = 0.0
-offset_bottom = -237.0
+offset_bottom = -252.0
 
 [node name="OverRoundButton" type="Button" parent="." unique_id=1140631776]
 theme_override_styles/normal = SubResource("EndNormal")
@@ -105,13 +105,13 @@ theme_override_colors/font_pressed_color = Color(0.96470588, 0.85098039, 0.59215
 theme_override_colors/font_hover_pressed_color = Color(0.96470588, 0.85098039, 0.59215686, 1)
 layout_mode = 1
 anchor_left = 1.0
-anchor_top = 1.0
+anchor_top = 0.0
 anchor_right = 1.0
-anchor_bottom = 1.0
+anchor_bottom = 0.0
 offset_left = -225.0
-offset_top = -330.0
+offset_top = 16.0
 offset_right = -42.0
-offset_bottom = -256.0
+offset_bottom = 84.0
 text = "结束回合"
 
 [node name="RoundCount" type="Label" parent="." unique_id=2102971871]
@@ -129,116 +129,144 @@ theme_override_font_sizes/font_size = 30
 vertical_alignment = 1
 text = "回合数"
 
-[node name="DrawButton" type="Button" parent="." unique_id=575375533]
-layout_mode = 1
-anchor_left = 1.0
+[node name="SequenceBand" type="ColorRect" parent="."]
+mouse_filter = 2
+color = Color(0.07058824, 0.12156863, 0.14117647, 1)
+anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 0.0
-offset_left = -430.0
-offset_top = 22.0
-offset_right = -310.0
-offset_bottom = 70.0
-text = "抽牌堆"
+offset_left = 0.0
+offset_top = 92.0
+offset_right = 0.0
+offset_bottom = 152.0
 
-[node name="DiscardButton" type="Button" parent="." unique_id=410714284]
+[node name="SequenceBar" type="HBoxContainer" parent="."]
 layout_mode = 1
-anchor_left = 1.0
+anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 0.0
-offset_left = -298.0
-offset_top = 22.0
-offset_right = -178.0
-offset_bottom = 70.0
-text = "弃牌区"
+offset_top = 92.0
+offset_bottom = 152.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
 
-[node name="ExhaustButton" type="Button" parent="." unique_id=2064995589]
-layout_mode = 1
-anchor_left = 1.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 0.0
-offset_left = -166.0
-offset_top = 22.0
-offset_right = -46.0
-offset_bottom = 70.0
-text = "除外区"
+[node name="SequenceTitle" type="Label" parent="SequenceBar"]
+theme_override_colors/font_color = Color(0.76470588, 0.81960784, 0.74901961, 1)
+layout_mode = 2
+text = "序列"
+vertical_alignment = 1
 
-[node name="HandScroll" type="ScrollContainer" parent="." unique_id=1979710367]
+[node name="SequenceSelector" type="HBoxContainer" parent="SequenceBar"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+script = ExtResource("2_sequence")
+
+[node name="CancelPlay" type="Button" parent="SequenceBar"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "取消"
+
+[node name="PlayStatus" type="Label" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchor_left = 0.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 48.0
-offset_top = -235.0
-offset_right = -48.0
-offset_bottom = -8.0
-vertical_scroll_mode = 0
-
-[node name="HandPadding" type="MarginContainer" parent="HandScroll" unique_id=752225479]
-layout_mode = 2
-size_flags_horizontal = 3
+offset_left = 24.0
+offset_top = -302.0
+offset_right = -24.0
+offset_bottom = -266.0
 mouse_filter = 2
-theme_override_constants/margin_top = 20
-
-[node name="HandContainer" type="HBoxContainer" parent="HandScroll/HandPadding" unique_id=940406224]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 12
-alignment = 1
-
-[node name="PlayArea" type="VBoxContainer" parent="." unique_id=1907318285]
-layout_mode = 1
-anchor_left = 0.18
-anchor_top = 1.0
-anchor_right = 0.82
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = -352.0
-offset_right = 0.0
-offset_bottom = -236.0
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="PlayZone" type="PanelContainer" parent="PlayArea" unique_id=1893038253]
-theme_override_styles/panel = SubResource("PlayTarget")
-unique_name_in_owner = true
-custom_minimum_size = Vector2(510, 66)
-layout_mode = 2
-size_flags_horizontal = 4
-mouse_filter = 2
-
-[node name="PlayHint" type="Label" parent="PlayArea/PlayZone" unique_id=2046821503]
-theme_override_colors/font_color = Color(0.69803922, 0.80392157, 0.81568628, 1)
-unique_name_in_owner = true
-layout_mode = 2
-text = "拖到此处或敌人身上"
+theme_override_colors/font_color = Color(0.78, 0.82, 0.76, 1)
+theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SequenceRow" type="HBoxContainer" parent="PlayArea" unique_id=1815564817]
-layout_mode = 2
-mouse_filter = 2
-alignment = 1
-
-[node name="SequenceTitle" type="Label" parent="PlayArea/SequenceRow" unique_id=714365485]
-theme_override_colors/font_color = Color(0.76470588, 0.81960784, 0.74901961, 1)
-layout_mode = 2
-text = "序列"
-
-[node name="SequenceSelector" type="HBoxContainer" parent="PlayArea/SequenceRow" unique_id=500943840]
+[node name="PlayZone" type="Control" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 158.0
+offset_right = 0.0
+offset_bottom = -260.0
 mouse_filter = 2
-script = ExtResource("2_sequence")
 
-[node name="CancelPlay" type="Button" parent="PlayArea/SequenceRow" unique_id=1260258682]
+[node name="DropHint" type="ColorRect" parent="PlayZone"]
 unique_name_in_owner = true
 visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="HandLayer" type="Control" parent="."]
+unique_name_in_owner = true
+clip_contents = false
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 205.0
+offset_top = -252.0
+offset_right = -205.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="DrawButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -252.0
+offset_right = 190.0
+offset_bottom = -40.0
+text = "抽牌堆"
+
+[node name="RightPiles" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -190.0
+offset_top = -252.0
+offset_right = -40.0
+offset_bottom = -40.0
+theme_override_constants/separation = 10
+
+[node name="ExhaustButton" type="Button" parent="RightPiles"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 96)
 layout_mode = 2
-text = "取消"
+size_flags_horizontal = 3
+text = "除外区"
+
+[node name="DiscardButton" type="Button" parent="RightPiles"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 96)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "弃牌区"
 
 [node name="PileView" parent="." instance=ExtResource("PileScene")]

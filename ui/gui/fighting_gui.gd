@@ -2,20 +2,44 @@ class_name FightingGui
 extends Control
 
 const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card.tscn")
+const DESATURATE_SPRITE := preload("res://public/shaders/ui/desaturate_sprite.gdshader")
+const DESATURATE_OVERLAY := preload("res://public/shaders/ui/desaturate_overlay.gdshader")
+
+const CARD_WIDTH := 128.0
+const CARD_HEIGHT := 192.0
+const MAX_FAN_WIDTH := 900.0
+const MAX_CARD_STEP := 96.0
+const MIN_CARD_STEP := 34.0
+const HAND_TWEEN_TIME := 0.22
 
 @export_range(1, 20, 1, "or_greater") var cards_per_row: int = 6
 
 var card_manager: CardManager
-var _fight: BaseFight
+var _fight
 var _pending_card: CardInstance
 var _pending_target: Enemy
 var _selected_start := -1
 var _selected_count := 0
 
+var _hand_views := {}
+var _hand_tweens := {}
+var _max_hand_count := 0
+var _hovered_view: CardView
+var _dragging_card: CardInstance
+var _highlighted_enemy: Enemy
+var _highlighted_material: Material
+var _desat_material: ShaderMaterial
+
 @onready var _play_zone: Control = %PlayZone
 @onready var _sequence: SequenceSelector = %SequenceSelector
-@onready var _play_hint: Label = %PlayHint
 @onready var _cancel_button: Button = %CancelPlay
+@onready var _status_label: Label = %PlayStatus
+@onready var _hand_layer: Control = %HandLayer
+@onready var _drop_hint: ColorRect = %DropHint
+
+@onready var _draw_button: Button = %DrawButton
+@onready var _discard_button: Button = %DiscardButton
+@onready var _exhaust_button: Button = %ExhaustButton
 
 @onready var pile_view: Control = $PileView
 @onready var pile_title: Label = $PileView/%PileTitle
@@ -25,27 +49,35 @@ var _selected_count := 0
 
 
 func _ready() -> void:
-	$DrawButton.pressed.connect(_show_draw_pile)
-	$DiscardButton.pressed.connect(_show_discard_pile)
-	$ExhaustButton.pressed.connect(_show_exhaust_pile)
+	_draw_button.pressed.connect(_show_draw_pile)
+	_discard_button.pressed.connect(_show_discard_pile)
+	_exhaust_button.pressed.connect(_show_exhaust_pile)
 	$PileView/%ClosePile.pressed.connect(pile_view.hide)
 	_cancel_button.pressed.connect(cancel_play)
 	_sequence.position_selected.connect(_select_sequence_position)
+	_hand_layer.resized.connect(_on_hand_layer_resized)
+
+	_desat_material = ShaderMaterial.new()
+	_desat_material.shader = DESATURATE_SPRITE
+	var overlay_material := ShaderMaterial.new()
+	overlay_material.shader = DESATURATE_OVERLAY
+	_drop_hint.material = overlay_material
+	_drop_hint.hide()
 
 
 func _show_draw_pile() -> void:
 	if is_instance_valid(card_manager):
-		_show_pile($DrawButton.text, card_manager.get_draw_pile())
+		_show_pile("抽牌堆", card_manager.get_draw_pile())
 
 
 func _show_discard_pile() -> void:
 	if is_instance_valid(card_manager):
-		_show_pile($DiscardButton.text, card_manager.get_discard_pile())
+		_show_pile("弃牌区", card_manager.get_discard_pile())
 
 
 func _show_exhaust_pile() -> void:
 	if is_instance_valid(card_manager):
-		_show_pile($ExhaustButton.text, card_manager.get_exhaust_pile())
+		_show_pile("除外区", card_manager.get_exhaust_pile())
 
 
 func _show_pile(title: String, cards: Array[CardInstance]) -> void:
@@ -58,7 +90,6 @@ func _show_pile(title: String, cards: Array[CardInstance]) -> void:
 	for instance in cards:
 		var view := CARD_VIEW.instantiate() as CardView
 		view.show_card(instance.card)
-		view.set_process(false)
 		pile_grid.add_child(view)
 	pile_title.text = title
 	empty_message.visible = cards.is_empty()
@@ -66,14 +97,186 @@ func _show_pile(title: String, cards: Array[CardInstance]) -> void:
 	pile_view.show()
 	pile_scroll.scroll_vertical = 0
 	pile_scroll.scroll_horizontal = 0
+	_refresh_pile_counts()
 
 
-func bind_fight(fight: BaseFight) -> void:
+func bind_fight(fight) -> void:
 	_fight = fight
 	card_manager = fight.card_manager
+	_max_hand_count = 0
 	card_manager.sequence.changed.connect(_refresh_sequence)
 	card_manager.hand_changed.connect(_on_hand_changed)
+	update_hand(card_manager.hand)
 	_refresh_sequence()
+	_refresh_pile_counts()
+
+
+## 由 BaseFight 在每次手牌变化时调用。保留已有卡面，只补新牌并动画到新位置。
+func update_hand(instances: Array[CardInstance]) -> void:
+	if not is_instance_valid(_hand_layer):
+		return
+	if instances.is_empty():
+		_max_hand_count = 0
+	else:
+		_max_hand_count = maxi(_max_hand_count, instances.size())
+	var alive := {}
+	if _hovered_view != null and not is_instance_valid(_hovered_view):
+		_hovered_view = null
+	for instance in instances:
+		if instance == null:
+			continue
+		alive[instance] = true
+		var view := _hand_views.get(instance) as CardView
+		if not is_instance_valid(view):
+			view = _make_hand_view(instance)
+			_hand_views[instance] = view
+			view.position = _draw_spawn_position(view)
+			view.rotation = 0.0
+			view.scale = Vector2(0.82, 0.82)
+		view.hand_card = instance
+		view.show_card(instance.card)
+	for instance in _hand_views.keys():
+		if alive.has(instance):
+			continue
+		var old_view := _hand_views[instance] as CardView
+		_hand_views.erase(instance)
+		if old_view == _hovered_view:
+			_hovered_view = null
+		_kill_hand_tween(old_view)
+		if is_instance_valid(old_view):
+			old_view.queue_free()
+	_animate_hand(instances)
+	_refresh_pile_counts()
+
+
+func _make_hand_view(instance: CardInstance) -> CardView:
+	var view := CARD_VIEW.instantiate() as CardView
+	view.show_card(instance.card)
+	view.hand_card = instance
+	view.drag_started.connect(_on_card_drag_started)
+	view.drag_ended.connect(_on_card_drag_ended)
+	view.hover_changed.connect(_on_card_hover_changed.bind(view))
+	_hand_layer.add_child(view)
+	return view
+
+
+func _animate_hand(instances: Array[CardInstance]) -> void:
+	var count := instances.size()
+	if count == 0:
+		return
+	var layer_size := _hand_layer.size
+	if layer_size.x <= 1.0 or layer_size.y <= 1.0:
+		layer_size = Vector2(1200.0, 240.0)
+
+	var spread_width := minf(layer_size.x - CARD_WIDTH, MAX_FAN_WIDTH)
+	# 手牌达到过的最大数量决定扇面开合：抽到更多牌时步长只会变小（内收），
+	# 打出一张后高水位不降低，剩余牌会向中间合拢。
+	var fan_count := maxi(_max_hand_count, count)
+	var step := MAX_CARD_STEP - maxf(float(fan_count - 4), 0.0) * 3.0
+	step = clampf(step, MIN_CARD_STEP, MAX_CARD_STEP)
+	if count > 1:
+		step = maxf(MIN_CARD_STEP, minf(step, spread_width / float(count - 1)))
+	var angle_step := minf(5.0, 26.0 / maxf(count - 1, 1))
+	var base_x := layer_size.x * 0.5 - CARD_WIDTH * 0.5
+	var base_y := layer_size.y - CARD_HEIGHT - 4.0
+
+	for index in count:
+		var instance := instances[index]
+		var view := _hand_views.get(instance) as CardView
+		if not is_instance_valid(view):
+			continue
+		var offset := float(index) - float(count - 1) * 0.5
+		var target_position := Vector2(base_x + offset * step, base_y + absf(offset) * 2.0)
+		var target_rotation := deg_to_rad(offset * angle_step)
+		view.pivot_offset = Vector2(CARD_WIDTH * 0.5, CARD_HEIGHT)
+		view.set_meta("hand_index", index)
+		view.z_index = 100 if view == _hovered_view else index
+		_kill_hand_tween(view)
+		var tween := create_tween().set_parallel(true)
+		tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tween.tween_property(view, "position", target_position, HAND_TWEEN_TIME)
+		tween.tween_property(view, "rotation", target_rotation, HAND_TWEEN_TIME)
+		tween.tween_property(view, "scale", Vector2.ONE, HAND_TWEEN_TIME)
+		_hand_tweens[view] = tween
+
+
+func _kill_hand_tween(view: CardView) -> void:
+	var tween := _hand_tweens.get(view) as Tween
+	if tween != null:
+		tween.kill()
+	_hand_tweens.erase(view)
+
+
+func _draw_spawn_position(view: CardView) -> Vector2:
+	if not is_instance_valid(_draw_button) or not is_instance_valid(_hand_layer):
+		return Vector2(0, _hand_layer.size.y - CARD_HEIGHT)
+	var center := _draw_button.get_global_transform_with_canvas() * (_draw_button.size * 0.5)
+	var local := _hand_layer.get_global_transform_with_canvas().affine_inverse() * center
+	return local - Vector2(view.custom_minimum_size.x, view.custom_minimum_size.y) * 0.5
+
+
+func _on_hand_layer_resized() -> void:
+	if is_instance_valid(card_manager):
+		_animate_hand(card_manager.hand)
+
+
+func _on_card_hover_changed(hovered: bool, view: CardView) -> void:
+	if hovered:
+		_hovered_view = view
+		view.z_index = 100
+	elif _hovered_view == view:
+		_hovered_view = null
+		view.z_index = int(view.get_meta("hand_index", 0))
+
+
+func _on_card_drag_started(card: CardInstance) -> void:
+	_dragging_card = card
+	_status("")
+	_drop_hint.show()
+	_update_target_highlight()
+
+
+func _on_card_drag_ended() -> void:
+	_end_drag_visual()
+
+
+func _end_drag_visual() -> void:
+	_dragging_card = null
+	_drop_hint.hide()
+	_clear_target_highlight()
+
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(_dragging_card) and _dragging_card.card != null and _dragging_card.card.requires_target():
+		_update_target_highlight()
+	else:
+		_clear_target_highlight()
+
+
+func _update_target_highlight() -> void:
+	if not is_instance_valid(_dragging_card) or _dragging_card.card == null or not _dragging_card.card.requires_target():
+		_clear_target_highlight()
+		return
+	var enemy := _enemy_at(get_viewport().get_mouse_position())
+	if enemy == _highlighted_enemy:
+		return
+	_highlight_enemy(enemy)
+
+
+func _highlight_enemy(enemy: Enemy) -> void:
+	_clear_target_highlight()
+	if not is_instance_valid(enemy) or not is_instance_valid(enemy.sprite):
+		return
+	_highlighted_enemy = enemy
+	_highlighted_material = enemy.sprite.material
+	enemy.sprite.material = _desat_material
+
+
+func _clear_target_highlight() -> void:
+	if is_instance_valid(_highlighted_enemy) and is_instance_valid(_highlighted_enemy.sprite):
+		_highlighted_enemy.sprite.material = _highlighted_material
+	_highlighted_enemy = null
+	_highlighted_material = null
 
 
 func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
@@ -85,10 +288,8 @@ func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
 		return false
 	var viewport_position := get_global_transform_with_canvas() * at_position
 	if data.card.requires_target():
-		if _enemy_at(viewport_position) != null:
-			return true
-		# 目标牌也允许拖到出牌区，松手后再点击敌人选择目标。
-		return _has_living_enemy() and _is_in_play_zone(viewport_position)
+		# 需要目标的牌必须落到敌人身上，不再允许先落到空白区再点目标。
+		return _enemy_at(viewport_position) != null
 	return _is_in_play_zone(viewport_position)
 
 
@@ -98,20 +299,27 @@ func _drop_data(at_position: Vector2, data: Variant) -> void:
 	var viewport_position := get_global_transform_with_canvas() * at_position
 	var target := _enemy_at(viewport_position)
 	if data.card.requires_target() and target == null:
-		_pending_card = data
-		_pending_target = null
-		_cancel_button.show()
-		_play_hint.text = "选择目标：点击敌人"
 		return
+	_end_drag_visual()
 	var starts := card_manager.get_play_positions(card_manager.hand.find(data))
 	if starts.is_empty():
-		_play_hint.text = "当前序列无法支付这张牌"
+		_status("当前序列无法支付这张牌")
+		return
+	if data.card.requires_target():
+		_pending_card = data
+		_pending_target = target
+		if data.card.sequence_cost.is_empty():
+			cancel_play()
+			_commit_play(data, target, 0)
+		else:
+			_cancel_button.show()
+			_refresh_sequence()
 		return
 	if data.card.sequence_cost.is_empty():
 		_commit_play(data, target, 0)
 		return
 	_pending_card = data
-	_pending_target = target
+	_pending_target = null
 	_cancel_button.show()
 	_refresh_sequence()
 
@@ -145,6 +353,8 @@ func _is_in_play_zone(viewport_position: Vector2) -> bool:
 
 
 func _has_living_enemy() -> bool:
+	if not is_instance_valid(_fight):
+		return false
 	for enemy in _fight.enemies:
 		if is_instance_valid(enemy) and enemy.health > 0:
 			return true
@@ -152,8 +362,10 @@ func _has_living_enemy() -> bool:
 
 
 func _enemy_at(viewport_position: Vector2) -> Enemy:
+	if not is_instance_valid(_fight):
+		return null
 	for index in range(_fight.enemies.size() - 1, -1, -1):
-		var enemy := _fight.enemies[index]
+		var enemy: Enemy = _fight.enemies[index]
 		if is_instance_valid(enemy) and enemy.health > 0 and enemy.has_sprite_at(viewport_position):
 			return enemy
 	return null
@@ -181,7 +393,10 @@ func _select_sequence_position(index: int) -> void:
 
 
 func _commit_play(card: CardInstance, target: Enemy, start: int) -> void:
-	_play_hint.text = "将卡牌拖到这里" if _fight.play_card(card, target, start) else "无法打出这张牌"
+	if _fight.play_card(card, target, start):
+		_status("")
+	else:
+		_status("无法打出这张牌")
 
 
 func cancel_play() -> void:
@@ -190,7 +405,7 @@ func cancel_play() -> void:
 	_selected_start = -1
 	_selected_count = 0
 	_cancel_button.hide()
-	_play_hint.text = "拖到此处或敌人身上"
+	_status("")
 	_refresh_sequence()
 
 
@@ -210,5 +425,17 @@ func _refresh_sequence() -> void:
 			cancel_play()
 			return
 		cost = _pending_card.card.sequence_cost.size()
-		_play_hint.text = "%s · 选择序列 %d/%d" % [_pending_card.card.display_name, _selected_count, cost]
+		_status("%s · 选择序列 %d/%d" % [_pending_card.card.display_name, _selected_count, cost])
 	_sequence.display(card_manager.sequence.get_symbols(), starts, cost, _selected_start, _selected_count)
+
+
+func _refresh_pile_counts() -> void:
+	if not is_instance_valid(card_manager):
+		return
+	_draw_button.text = "抽牌堆\n%d" % card_manager.get_draw_pile().size()
+	_discard_button.text = "弃牌区\n%d" % card_manager.get_discard_pile().size()
+	_exhaust_button.text = "除外区\n%d" % card_manager.get_exhaust_pile().size()
+
+
+func _status(text: String) -> void:
+	_status_label.text = text

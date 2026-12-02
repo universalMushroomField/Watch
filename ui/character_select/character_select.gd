@@ -46,7 +46,6 @@ func _select(scene: PackedScene, title: String, deck: CardDeck) -> void:
 		for card in deck.cards:
 			var view := CARD_VIEW.instantiate() as CardView
 			view.show_card(card)
-			view.set_process(false)
 			%Cards.add_child(view)
 			count += 1
 	%DeckTitle.text = "%s 的初始卡组（%d 张）" % [title, count]

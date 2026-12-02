@@ -64,12 +64,13 @@ func start_fight(player: CharacterSelectable) -> bool:
 	player_character = player
 	prepare()
 	card_manager.hand_changed.connect(_refresh_hand)
+	if fight_ui is FightingGui:
+		# 先绑定 UI，再发初始手牌，让卡面按扇形布局并播放抽牌动画。
+		fight_ui.bind_fight(self)
 	card_manager.get_deck(player.deck, player)
 	for enemy in enemies:
 		if is_instance_valid(enemy):
 			enemy.reset_action_state()
-	if fight_ui is FightingGui:
-		fight_ui.bind_fight(self)
 	if fight_ui != null:
 		fight_ui.show()
 	_enter_stage(BattlePhase.Stage.START)
@@ -104,6 +105,9 @@ func prepare() -> void:
 
 func _refresh_hand() -> void:
 	if fight_ui == null:
+		return
+	if fight_ui is FightingGui:
+		fight_ui.update_hand(card_manager.hand)
 		return
 	var hand_container := fight_ui.get_node_or_null("%HandContainer") as HBoxContainer
 	if hand_container == null:
