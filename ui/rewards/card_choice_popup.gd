@@ -48,7 +48,13 @@ func present(cards: Array[CardData], title := "选择一张牌") -> void:
 	for card in cards:
 		if card == null:
 			continue
-		_card_row.add_child(_make_card_button(card))
+		var button := _make_card_button(card)
+		_card_row.add_child(button)
+		# CardView 的 _ready() 会重新打开 process；进入场景树后再关闭，
+		# 让悬停动画完全由按钮的 mouse_entered / mouse_exited 驱动。
+		for child in button.get_children():
+			if child is CardView:
+				(child as CardView).set_process(false)
 	visible = true
 	if not _buttons.is_empty():
 		_buttons[0].grab_focus()
@@ -68,6 +74,8 @@ func _make_card_button(card: CardData) -> Button:
 	var view := CARD_SCENE.instantiate() as CardView
 	view.show_card(card)
 	view.set_process(false)
+	button.mouse_entered.connect(view.set_hovered.bind(true))
+	button.mouse_exited.connect(view.set_hovered.bind(false))
 	for child in view.find_children("*", "Control", true, false):
 		(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE

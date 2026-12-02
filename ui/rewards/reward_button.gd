@@ -26,6 +26,9 @@ func configure(category: String, title: String, scene: PackedScene, grant: Calla
 			if visual is CardView:
 				visual.show_card(card)
 				visual.set_process(false)
+				visual.ready.connect(func() -> void: visual.set_process(false), CONNECT_ONE_SHOT)
+				mouse_entered.connect(visual.set_hovered.bind(true))
+				mouse_exited.connect(visual.set_hovered.bind(false))
 				var available := preview.size - Vector2(8, 12)
 				var fit := minf(available.x / visual.size.x, available.y / visual.size.y)
 				visual.scale = Vector2(fit, fit)
