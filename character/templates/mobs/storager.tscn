@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://character/templates/mobs/patrol_mob.gd" id="mob"]
+[ext_resource type="Texture2D" path="res://public/sprites/enemies/storager.png" id="art"]
+
+[sub_resource type="SpriteFrames" id="frames"]
+animations = [{"frames": [{"duration": 1.0, "texture": ExtResource("art")}], "loop": true, "name": &"idle", "speed": 1.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("art")}], "loop": true, "name": &"attack", "speed": 1.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("art")}], "loop": true, "name": &"guard", "speed": 1.0}]
+
+[node name="storager" type="Node" node_paths=PackedStringArray("sprite")]
+script = ExtResource("mob")
+style = 3
+base_attack = 3
+character_id = "storager"
+character_name = "储藏体"
+health = 12
+sprite = NodePath("Sprite")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("frames")
+animation = &"idle"

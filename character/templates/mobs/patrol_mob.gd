@@ -1,6 +1,6 @@
 extends Enemy
 
-enum Style { MOLD, MIMIC, SPEAR }
+enum Style { MOLD, MIMIC, SPEAR, STORAGE }
 @export var style: Style
 @export var base_attack := 5
 @export var base_guard := 4
@@ -26,6 +26,9 @@ func configure_patrol(attack: int, guard: int, opening_state: int) -> void:
 		Style.SPEAR:
 			_add_action("收足", 0, maxi(0, guard - 2), 1)
 			_add_action("突刺", attack + mini(guard, 2), 0, 0)
+		Style.STORAGE:
+			_add_action("储护", 0, guard, 1)
+			_add_action("攻击", attack, 0, 0)
 	initial_state = opening_state
 
 func _add_action(title: String, damage: int, armor_amount: int, successor: int) -> void:
