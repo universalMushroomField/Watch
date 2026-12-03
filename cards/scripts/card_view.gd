@@ -13,6 +13,7 @@ const DOWN := &"card_animation/card_down_move"
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 
 var _hovered := false
+var _visible_before_drag := true
 var hand_card: CardInstance:
 	set(value):
 		hand_card = value
@@ -106,6 +107,7 @@ func _process(_delta: float) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_END:
+		visible = _visible_before_drag
 		drag_ended.emit()
 
 
@@ -123,4 +125,6 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	holder.add_child(preview)
 	preview.position = -size * 0.5
 	set_drag_preview(holder)
+	_visible_before_drag = visible
+	hide()
 	return hand_card
