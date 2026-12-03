@@ -3,6 +3,7 @@ extends Control
 ## 商店界面。玩家进入商店时由地图视图调用 [method present]；货架从本局奖励卡池
 ## 与全局收藏品池抽取，所有价格和数量读取 [ShopConfig]。
 
+signal shop_changed
 signal closed
 
 const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card.tscn")
@@ -22,6 +23,7 @@ const SHOP_CONFIG := preload("res://shop/res/shop_config.tres")
 var player: RunPlayerState
 var collection_pool: CollectionPool
 
+var _shop_state: Dictionary
 var _rng := RandomNumberGenerator.new()
 var _card_stock: Array[CardData] = []
 var _collectible_stock: Array[Collectible] = []
@@ -41,18 +43,33 @@ func _ready() -> void:
 
 
 ## 绑定本局玩家与全局收藏品池，然后刷新货架。
-func present(state: RunPlayerState, pool: CollectionPool) -> void:
+func present(state: RunPlayerState, pool: CollectionPool, shop_state: Dictionary = {}) -> void:
+	_shop_state = shop_state
 	player = state
 	collection_pool = pool
 	if config == null:
 		config = SHOP_CONFIG
 	_rng.randomize()
 	_refreshed = false
-	_healed = false
-	_destroyed = false
+	_healed = _shop_state.get("healed", false)
+	_destroyed = _shop_state.get("destroyed", false)
 	_sold_cards.clear()
 	_sold_collectibles.clear()
-	_roll_stock()
+	if _shop_state.has("cards"):
+		_card_stock.clear()
+		_collectible_stock.clear()
+		for path in _shop_state.cards:
+			var card := load(path) as CardData
+			if card:
+				_card_stock.append(card)
+		for path in _shop_state.collectibles:
+			var item := load(path) as Collectible
+			if item:
+				_collectible_stock.append(item)
+	else:
+		_roll_stock()
+		_shop_state.cards = _card_stock.map(func(card: CardData): return card.resource_path)
+		_shop_state.collectibles = _collectible_stock.map(func(item: Collectible): return item.resource_path)
 	_rebuild_stock_ui()
 	_update_ui()
 	_status("")
@@ -180,6 +197,9 @@ func _make_collectible_slot(item: Collectible) -> VBoxContainer:
 	var buy := Button.new()
 	buy.custom_minimum_size = Vector2(0, 36)
 	buy.text = _buy_text(config.collectible_price)
+	if collection_pool.backpack.items.has(item):
+		buy.disabled = true
+		buy.text = "已拥有"
 	buy.pressed.connect(_buy_collectible.bind(item, buy))
 	box.add_child(buy)
 	return box
@@ -233,6 +253,7 @@ func _on_heal() -> void:
 	if not _spend(price):
 		return
 	var healed := player.heal(config.heal_amount)
+	_shop_state.healed = true
 	_healed = true
 	player.shop_heal_tier = mini(player.shop_heal_tier + 1, config.max_price_tier() - 1)
 	_update_ui()
@@ -345,6 +366,7 @@ func _choose_destroy(index: int, price: int, layer: CanvasLayer) -> void:
 	if not _spend(price):
 		return
 	player.deck.cards.remove_at(index)
+	_shop_state.destroyed = true
 	_destroyed = true
 	player.shop_destroy_tier = mini(player.shop_destroy_tier + 1, config.max_price_tier() - 1)
 	_update_ui()
@@ -395,6 +417,7 @@ func _update_ui() -> void:
 
 
 func _status(text: String) -> void:
+	shop_changed.emit()
 	_status_label.text = text
 	if player != null and config != null:
 		_gold_label.text = "%s：%d" % [_currency(), player.gold]

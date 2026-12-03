@@ -2,6 +2,7 @@
 class_name MapNode
 extends RefCounted
 
+var shop_state := {}
 var enemy_group: EnemyGroup
 
 ## 地点类型。
@@ -14,6 +15,7 @@ enum Type {
 	REST,
 	BOSS,
 	HUB,
+	EXPLORED,
 }
 
 const TYPE_LABELS := {
@@ -25,6 +27,7 @@ const TYPE_LABELS := {
 	Type.REST: "休息点",
 	Type.BOSS: "本幕 Boss",
 	Type.HUB: "枢纽",
+	Type.EXPLORED: "已探索",
 }
 
 const TYPE_SHORT_LABELS := {
@@ -36,6 +39,7 @@ const TYPE_SHORT_LABELS := {
 	Type.REST: "息",
 	Type.BOSS: "Boss",
 	Type.HUB: "枢",
+	Type.EXPLORED: "",
 }
 
 ## 节点编号，在一张图内唯一。
@@ -66,6 +70,16 @@ func _init(
 	row = node_row
 
 
+func has_repeatable_content() -> bool:
+	return type in [Type.SHOP, Type.HUB]
+
+
+func finish_exploration() -> void:
+	if visited and not has_repeatable_content():
+		type = Type.EXPLORED
+		enemy_group = null
+
+
 ## 类型的中文名称。
 func get_type_label() -> String:
 	return TYPE_LABELS.get(type, "未知")
@@ -92,6 +106,7 @@ func to_dict() -> Dictionary:
 		"vertex": [vertex.x, vertex.y],
 		"neighbor_ids": neighbor_ids.duplicate(),
 		"visited": visited,
+		"shop_state": shop_state.duplicate(true),
 		"enemy_group": _enemy_group_to_dict(),
 	}
 
@@ -105,6 +120,7 @@ static func from_dict(data: Dictionary) -> MapNode:
 	var vertex_data = data.get("vertex", [])
 	if vertex_data is Array and vertex_data.size() >= 2:
 		node.vertex = Vector2i(int(vertex_data[0]), int(vertex_data[1]))
+	node.shop_state = data.get("shop_state", {}).duplicate(true)
 	node.visited = bool(data.get("visited", false))
 	node.neighbor_ids.clear()
 	for neighbor_id in data.get("neighbor_ids", []):

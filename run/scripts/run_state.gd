@@ -219,6 +219,9 @@ func from_dict(data: Dictionary) -> bool:
 	if map == null or map.graph == null:
 		map = null
 		return false
+	for node in map.graph.nodes:
+		if not (battle_pending and node.id == map.current_id):
+			node.finish_exploration()
 	map.enemy_pool = POOLS[map_type]
 	if map.config != null:
 		map_config = map.config

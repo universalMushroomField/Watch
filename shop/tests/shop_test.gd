@@ -23,7 +23,10 @@ func _run() -> void:
 	var shop = SHOP.instantiate()
 	root.add_child(shop)
 	await process_frame
-	shop.present(player, pool)
+	var node := MapNode.new()
+	shop.present(player, pool, node.shop_state)
+	var first_cards: Array = shop._card_stock.duplicate()
+	var first_items: Array = shop._collectible_stock.duplicate()
 	await process_frame
 
 	var cards_row: HBoxContainer = shop.get_node("%CardsRow")
@@ -86,6 +89,11 @@ func _run() -> void:
 	_check(not is_instance_valid(popup), "销毁后弹窗关闭")
 
 	player.health = 10
+	var restored_node := MapNode.from_dict(node.to_dict())
+	shop.present(player, pool, restored_node.shop_state)
+	_check(shop._card_stock == first_cards and shop._collectible_stock == first_items, "重访恢复初次货单")
+	_check(not cards_row.get_child(0).get_child(1).disabled, "卡牌已补货")
+	_check(heal.disabled and destroy.disabled, "重访保留已用服务")
 	var next_shop = SHOP.instantiate()
 	root.add_child(next_shop)
 	await process_frame

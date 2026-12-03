@@ -26,6 +26,7 @@ func _init() -> void:
 	var stress := MapConfig.new()
 	_run_generation_suite("压力上限 %d×%d" % [stress.max_columns, stress.max_rows],
 		HexLayout.new(stress.max_columns, stress.max_rows, stress.hex_radius), stress, -1)
+	_check_hub_travel(fitted)
 	_check_settlement()
 
 	if _failures.is_empty():
@@ -36,6 +37,24 @@ func _init() -> void:
 			printerr(failure)
 		printerr("FAILURES: %d" % _failures.size())
 		quit(1)
+
+
+func _check_hub_travel(layout: HexLayout) -> void:
+	var run := MapRun.new(GAME_CONFIG, layout)
+	run.graph = MapGraph.new()
+	var start := run.graph.add_node(MapNode.Type.START, 0, 0)
+	var first := run.graph.add_node(MapNode.Type.HUB, 1, 0)
+	var second := run.graph.add_node(MapNode.Type.HUB, 2, 0)
+	run.graph.link(start.id, first.id)
+	run.graph.link(first.id, second.id)
+	run.current_id = start.id
+	run._mark_visited(start.id)
+	if not run.travel_to(first.id) or not run.travel_to(second.id) or run.extreme_steps != 2.0:
+		_failures.append("首次探索枢纽应各消耗一步")
+	if not run.travel_to(first.id) or run.extreme_steps != 2.0:
+		_failures.append("已激活枢纽之间转移应免费")
+	if not run.travel_to(start.id) or run.extreme_steps != 2.5:
+		_failures.append("离开枢纽重访普通地点应消耗半步")
 
 
 ## 一组布局跑 200 个种子：起点/Boss、连通性、蜂巢边、崩解度、移动与换幕。
@@ -93,11 +112,8 @@ func _run_generation_suite(name: String, layout: HexLayout, config: MapConfig, e
 			_failures.append(label + "无法移动到第二个节点")
 			continue
 
-		# 已探索的节点不能再次进入。
-		if run.can_travel_to(graph.start_id) or run.travel_to(graph.start_id):
-			_failures.append(label + "允许回到已探索节点")
-		if run.current_id != path[1]:
-			_failures.append(label + "拒绝移动后位置被改变")
+		if not run.travel_to(graph.start_id) or run.extreme_steps != 1.5:
+			_failures.append(label + "重访起点应消耗半步")
 		if not _reachable_matches(run):
 			_failures.append(label + "可前往集合与已探索节点的邻居不一致")
 
@@ -113,7 +129,7 @@ func _run_generation_suite(name: String, layout: HexLayout, config: MapConfig, e
 			_failures.append(label + "访问数 %d 与路径长度 %d 不符" % [run.get_visited_count(), path.size()])
 		if run.get_decay_visited_count() != path.size() - 1:
 			_failures.append(label + "崩解度访问数未排除起点")
-		if not is_equal_approx(run.get_decay_ratio(), float(path.size() - 1) / 64.0):
+		if not is_equal_approx(run.get_decay_ratio(), minf(float(path.size() - 0.5) / 32.0, 1.0)):
 			_failures.append(label + "崩解度计算不符")
 		if run.can_travel_to(graph.start_id):
 			_failures.append(label + "本幕结束后仍可移动")
@@ -122,7 +138,7 @@ func _run_generation_suite(name: String, layout: HexLayout, config: MapConfig, e
 		session.advance_act()
 		if session.act_index != 1:
 			_failures.append(label + "进入下一幕失败")
-		if run.graph == old_graph or run.get_visited_count() != 1 or run.extreme_steps != path.size() - 1:
+		if run.graph == old_graph or run.get_visited_count() != 1 or run.extreme_steps != path.size() - 0.5:
 			_failures.append(label + "下一幕未重置")
 
 		var signature := _signature(run.graph)
@@ -216,7 +232,7 @@ func _reachable_matches(run: MapRun) -> bool:
 			continue
 		for neighbor_id in node.neighbor_ids:
 			var neighbor := run.graph.get_node_by_id(neighbor_id)
-			if neighbor != null and not neighbor.visited:
+			if neighbor != null and neighbor.id != run.current_id:
 				expected[neighbor_id] = true
 	var actual := {}
 	for node in run.get_reachable_nodes():
@@ -240,7 +256,7 @@ func _signature(graph: MapGraph) -> String:
 func _check_layout(graph: MapGraph, label: String) -> void:
 	var start := graph.get_node_by_id(graph.start_id)
 	var boss := graph.get_node_by_id(graph.boss_id)
-	if start == null or start.type != MapNode.Type.START or boss == null or boss.type != MapNode.Type.BOSS:
+	if start == null or start.type != MapNode.Type.EXPLORED or not start.get_short_label().is_empty() or boss == null or boss.type != MapNode.Type.BOSS:
 		_failures.append(label + "缺少起点或 Boss")
 		return
 	var vertices := {}

@@ -111,7 +111,7 @@ func _on_node_entered(node: MapNode) -> void:
 	run_state.battle_pending = node.enemy_group != null
 	_refresh()
 	SaveManager.autosave_run(run_state)
-	if run.extreme_steps in MapRun.STAGE_STEPS:
+	if run.stage_changed:
 		_show_stage_notice(_enter_content.bind(node))
 		return
 	_enter_content(node)
@@ -163,13 +163,21 @@ func _enter_content(node: MapNode) -> void:
 		_choices.add_child(panel)
 		if is_shop and panel.has_method("present"):
 			panel.closed.connect(_close_panel, CONNECT_ONE_SHOT)
-			panel.present(run_state.player, run_state.collection_pool)
+			panel.shop_changed.connect(SaveManager.autosave_run.bind(run_state))
+			panel.present(run_state.player, run_state.collection_pool, node.shop_state)
 			return
 		if node.type == MapNode.Type.EVENT and panel.has_method("present"):
-			panel.closed.connect(_close_panel, CONNECT_ONE_SHOT)
+			panel.closed.connect(_finish_location, CONNECT_ONE_SHOT)
 			_panel_title.text = panel.present(run_state.player, run_state.encounter_seed())
 			return
-	_add_action(GameText.shared().close_panel_action, _close_panel)
+	_add_action(GameText.shared().close_panel_action, _finish_location)
+
+
+func _finish_location() -> void:
+	run.get_current_node().finish_exploration()
+	_close_panel()
+	SaveManager.autosave_run(run_state)
+
 
 func _start_battle() -> void:
 	var battle := content_scenes[MapNode.Type.BATTLE].instantiate() as BaseFight
@@ -203,9 +211,10 @@ func _on_battle_finished(victory: bool, battle: BaseFight) -> void:
 
 
 func _leave_settlement() -> void:
+	run.get_current_node().finish_exploration()
 	_return_to_map()
 	var finished := false
-	if run.get_current_node().type == MapNode.Type.BOSS:
+	if run.current_id == run.graph.boss_id:
 		run_state.advance_act()
 		if run_state.completed:
 			finished = true
@@ -231,8 +240,17 @@ func _on_node_travel_rejected(_node_id: int) -> void:
 func _on_node_pressed(node: MapNode) -> void:
 	if _battle_layer != null or _panel_open or node.id == run.current_id:
 		return
-	if run.travel_to(node.id):
+	var revisiting := node.visited
+	if run.travel_to(node.id) and revisiting:
 		_refresh()
+		SaveManager.autosave_run(run_state)
+		var open_content := Callable()
+		if node.has_repeatable_content():
+			open_content = _enter_content.bind(node)
+		if run.stage_changed:
+			_show_stage_notice(open_content)
+		elif open_content.is_valid():
+			open_content.call()
 
 
 func _open_inspector(button: Button) -> void:
@@ -242,9 +260,9 @@ func _open_inspector(button: Button) -> void:
 	if button == %StageButton:
 		_show_stage_notice()
 		var stage := run.get_extreme_stage()
-		var progress := "累计 %d 步" % run.extreme_steps
+		var progress := "累计 %s 步" % run.extreme_steps
 		if stage + 1 < MapRun.STAGE_STEPS.size():
-			progress += " · 距下一阶段 %d 步" % (MapRun.STAGE_STEPS[stage + 1] - run.extreme_steps)
+			progress += " · 距下一阶段 %s 步" % (MapRun.STAGE_STEPS[stage + 1] - run.extreme_steps)
 		else:
 			progress += " · 最终阶段"
 		_panel_title.text += "　" + progress

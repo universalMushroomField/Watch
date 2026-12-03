@@ -3,7 +3,7 @@ extends RefCounted
 
 ## 第一次进入某个节点。
 signal node_entered(node: MapNode)
-## 目标节点不可前往：已被探索、不是已探索节点的邻居，或本幕已经结束。
+## 目标地点不可达、位于当前位置或本幕已经结束。
 signal node_travel_rejected(node_id: int)
 ## 崩解度变化。
 signal decay_changed(ratio: float)
@@ -24,7 +24,8 @@ signal first_hub_activated(node: MapNode)
 var enemy_pool: EnemyPool
 var encounter_rng := RandomNumberGenerator.new()
 var debug_free_move := false
-var extreme_steps := 0
+var extreme_steps := 0.0
+var stage_changed := false
 var _hub_support_used := false
 var _visited_ids := {}
 
@@ -43,6 +44,7 @@ func generate(act_seed: int) -> void:
 	_hub_support_used = false
 	current_id = graph.start_id
 	_mark_visited(current_id)
+	get_current_node().finish_exploration()
 	decay_changed.emit(get_decay_ratio())
 
 
@@ -51,7 +53,7 @@ func get_current_node() -> MapNode:
 	return graph.get_node_by_id(current_id)
 
 
-## 当前可以前往的节点：所有已探索节点的未探索邻居。本幕结束后返回空数组。
+## 当前可以前往的节点：所有已探索节点的邻居（当前位置除外）。本幕结束后返回空数组。
 func get_reachable_nodes() -> Array[MapNode]:
 	var result: Array[MapNode] = []
 	if graph == null or is_act_cleared():
@@ -65,21 +67,21 @@ func get_reachable_nodes() -> Array[MapNode]:
 			if seen.has(neighbor_id):
 				continue
 			var neighbor := graph.get_node_by_id(neighbor_id)
-			if neighbor == null or neighbor.visited:
+			if neighbor == null or neighbor.id == current_id:
 				continue
 			seen[neighbor_id] = true
 			result.append(neighbor)
 	return result
 
 
-## 目标节点是否可以从某个已探索节点前往。已探索的节点不能再次进入。
+## 目标节点是否可以从某个已探索节点前往。允许重访其他已探索节点。
 func can_travel_to(node_id: int) -> bool:
 	if graph == null or is_act_cleared():
 		return false
 	var node := graph.get_node_by_id(node_id)
 	if debug_free_move:
 		return node != null and node.id != current_id
-	if node == null or node.visited:
+	if node == null or node.id == current_id:
 		return false
 	for visited_id in _visited_ids:
 		var visited_node := graph.get_node_by_id(visited_id)
@@ -139,12 +141,19 @@ func travel_to(node_id: int) -> bool:
 	if not can_travel_to(node_id):
 		node_travel_rejected.emit(node_id)
 		return false
+	var origin := get_current_node()
+	var previous_stage := get_extreme_stage()
 	current_id = node_id
 	var node := graph.get_node_by_id(node_id)
 	if node.visited:
+		if origin.type != MapNode.Type.HUB or node.type != MapNode.Type.HUB:
+			extreme_steps += 0.5
+		stage_changed = previous_stage != get_extreme_stage()
+		decay_changed.emit(get_decay_ratio())
 		return true
 	_mark_visited(node_id)
 	extreme_steps += 1
+	stage_changed = previous_stage != get_extreme_stage()
 	if enemy_pool and node.type in [MapNode.Type.BATTLE, MapNode.Type.ELITE, MapNode.Type.BOSS]:
 		node.enemy_group = enemy_pool.choose(get_extreme_stage(), node.type, encounter_rng)
 	if node.type == MapNode.Type.HUB and not _hub_support_used:
@@ -233,7 +242,7 @@ static func from_dict(data: Dictionary) -> MapRun:
 	run.current_id = int(data.get("current_id", -1))
 	if graph.get_node_by_id(run.current_id) == null:
 		return null
-	run.extreme_steps = maxi(int(data.get("extreme_steps", 0)), 0)
+	run.extreme_steps = maxf(float(data.get("extreme_steps", 0)), 0.0)
 	run._hub_support_used = bool(data.get("hub_support_used", false))
 	run._visited_ids.clear()
 	for node_id in data.get("visited_ids", []):
