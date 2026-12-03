@@ -10,7 +10,7 @@
 | 地图与极端度 | 已实现：两幕、Boss 顺序随机、极端度阶段与枢纽 | `map/` | [docs/地图系统.md](docs/地图系统.md) |
 | 战斗（序列、牌堆、效果） | 已接入地图：战斗、胜利结算与奖励可运行 | `cards/` `effect/` `fight/` | [docs/战斗系统.md](docs/战斗系统.md) |
 | 卡牌界面 | 128×192 长方形卡面；手牌、牌堆、奖励预览与三选一共用 | `cards/` `ui/rewards/` | [docs/战斗系统.md](docs/战斗系统.md) |
-| 敌人 | 三种小怪已接入；两个 Boss 仅有基础场景与数值，专属行动待设计 | `character/` `fight/` | [docs/敌人与Boss.md](docs/敌人与Boss.md) |
+| 敌人 | 三种小怪已接入；两个 Boss 仅有基础场景与数值，专属行动待接入 | `character/` `fight/` | [enemys/README.md](enemys/README.md) |
 | 商店 | 已实现：卡牌/收藏品、刷新、恢复、销毁与三档涨价 | `shop/` `ui/gui_map/content/shop.tscn` | [docs/商店系统.md](docs/商店系统.md) |
 | 事件 | 六类提案事件已接入，卡牌选择复用三选一弹窗 | `map/content/` `map/res/data/events/` | [docs/事件系统.md](docs/事件系统.md) |
 | 收集品 | 局内已接入战斗与奖励结算，不进入单局存档 | `collections/` | [docs/收集品与局外养成.md](docs/收集品与局外养成.md) |
@@ -103,7 +103,7 @@ godot --headless --path . -s res://public/tests/art_palette_test.gd
 | [docs/Godot项目命名规则.md](docs/Godot项目命名规则.md) | **文件目录、场景节点、脚本标识符与重命名约定** |
 | [IDEA.md](IDEA.md) | 八个机制方向，每个一到三句，链接到分册 |
 | [docs/战斗系统.md](docs/战斗系统.md) | 术语对照、序列规则、卡牌数据与卡面、牌堆、格挡、效果系统、回合流程 |
-| [docs/敌人与Boss.md](docs/敌人与Boss.md) | 敌人状态机、小怪与 Boss 行动、数值与设计缺口 |
+| [enemys/README.md](enemys/README.md) | 敌人状态机、小怪与 Boss 行动、数值与设计缺口 |
 | [docs/地图系统.md](docs/地图系统.md) | 六边形节点网络、两幕与 Boss、极端度、节点类型、渲染与调试 |
 | [docs/商店系统.md](docs/商店系统.md) | 商店售卖、刷新、恢复/销毁服务、三档涨价与配置资源 |
 | [docs/事件系统.md](docs/事件系统.md) | 六类提案事件、卡牌选择与数值 |
