@@ -12,7 +12,7 @@
 ## [/codeblock]
 ##
 ## 写入采用「临时文件 → 备份 → 替换」，避免中途退出把存档写坏。
-## 收集品不进入存档：`RunState.to_dict()` 和 `RunPlayerState.to_dict()` 都会跳过背包。
+## 收集品由 `RunState.to_dict()` 保存资源路径与已使用状态；玩家永久加成也随单局保存。
 extends Node
 
 signal profile_changed

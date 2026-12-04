@@ -328,6 +328,7 @@ func _finish_location() -> void:
 	run.get_current_node().finish_exploration()
 	_close_panel()
 	_resolve_pending_collectibles()
+	_autosave()
 
 
 func _start_battle() -> void:
@@ -365,6 +366,7 @@ func _on_battle_finished(victory: bool, battle: BaseFight) -> void:
 func _leave_settlement() -> void:
 	run.get_current_node().finish_exploration()
 	_return_to_map()
+	_autosave()
 	var finished := false
 	if run.current_id == run.graph.boss_id:
 		run_state.advance_act()

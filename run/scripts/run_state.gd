@@ -197,7 +197,7 @@ static func extract_run_data(data: Dictionary) -> Dictionary:
 	return snapshot if snapshot is Dictionary and snapshot.has("map") else {}
 
 
-## 序列化单局。收集品不写入存档：读档后背包里的收集品为空。
+## 序列化单局。收集品以资源路径保存，读档后恢复持有与已使用状态；永久加成随玩家状态保存。
 func to_dict() -> Dictionary:
 	var character_path := character_scene_path
 	if player_character != null and not player_character.scene_file_path.is_empty():
@@ -216,6 +216,8 @@ func to_dict() -> Dictionary:
 		"character_scene": character_path,
 		"player": player.to_dict() if player != null else {},
 		"map": map.to_dict() if map != null else {},
+		"collectibles": _collectible_paths(backpack.items if backpack != null else []),
+		"used_collectibles": _collectible_paths(backpack.used.keys() if backpack != null else []),
 	}
 
 
@@ -241,6 +243,7 @@ func from_dict(data: Dictionary) -> bool:
 	_restore_character(String(data.get("character_scene", "")))
 	player = RunPlayerState.from_dict(data.get("player", {}))
 	_install_services(false)
+	_restore_collectibles(data)
 	if collection_pool != null:
 		collection_pool.current_map_type = int(map_type)
 	var map_data: Dictionary = data.get("map", {})
@@ -258,6 +261,31 @@ func from_dict(data: Dictionary) -> bool:
 	if map.config != null:
 		map_config = map.config
 	return true
+
+
+func _collectible_paths(items: Array) -> Array[String]:
+	var paths: Array[String] = []
+	for item in items:
+		if item != null and not item.resource_path.is_empty() and not paths.has(item.resource_path):
+			paths.append(item.resource_path)
+	return paths
+
+
+## 读档后恢复背包中的藏品。直接写入 items/used，不重新触发 acquired，
+## 避免把已经写入玩家属性的收藏品加成再叠加一次。
+func _restore_collectibles(data: Dictionary) -> void:
+	if backpack == null:
+		return
+	backpack.items.clear()
+	backpack.used.clear()
+	for path in data.get("collectibles", []):
+		var item := load(String(path)) as Collectible
+		if item != null and not backpack.items.has(item):
+			backpack.items.append(item)
+	for path in data.get("used_collectibles", []):
+		var item := load(String(path)) as Collectible
+		if item != null:
+			backpack.used[item] = true
 
 
 ## 确保本局种子已经确定：优先用场景里指定的值，否则取全局种子生成器。

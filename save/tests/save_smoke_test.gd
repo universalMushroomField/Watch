@@ -2,7 +2,7 @@ extends SceneTree
 
 ## 存档、种子与设置的冒烟测试。
 ##
-## 覆盖：种子格式化/解析/派生、局外档案往返、单局序列化往返（含收集品排除）、
+## 覆盖：种子格式化/解析/派生、局外档案往返、单局序列化往返（含收集品恢复）、
 ## SaveManager 文件往返与删除、设置默认值/夹取/重置。
 ## 测试会临时覆盖 user:// 下的存档与设置文件，结束后恢复原内容。
 
@@ -92,6 +92,11 @@ func _test_run_roundtrip() -> RunState:
 		_check(run.travel_to(target.id), "可以前往起点邻居")
 	session.player.health -= 5
 	session.player.add_gold(7)
+	var shrapnel := load("res://collections/data/shrapnel_shell.tres") as Collectible
+	var key := load("res://collections/data/useless_key.tres") as Collectible
+	session.collection_pool.claim(shrapnel)
+	session.collection_pool.claim(key)
+	session.backpack.mark_used(key)
 	var deck_size := session.player.get_deck_size()
 	var node_count := run.graph.get_node_count()
 	var visited := run.get_visited_count()
@@ -100,8 +105,8 @@ func _test_run_roundtrip() -> RunState:
 
 	var data := session.to_dict()
 	var json := JSON.stringify(data)
-	_check(not json.contains("collectibles"), "存档不含收集品字段")
-	_check(not json.contains("\"items\""), "存档不含背包物品字段")
+	_check(json.contains("collectibles"), "存档包含收集品字段")
+	_check(json.contains("shrapnel_shell.tres"), "存档记录持有藏品")
 
 	var restored := RunState.new()
 	var ok := restored.from_dict(data)
@@ -116,6 +121,9 @@ func _test_run_roundtrip() -> RunState:
 	_check(restored.player.health == session.player.health, "生命往返")
 	_check(restored.player.gold == session.player.gold, "晶珀往返")
 	_check(restored.player.get_deck_size() == deck_size, "卡组张数往返")
+	_check(restored.player.collectibles.size() == 2, "读档恢复持有藏品（%d）" % restored.player.collectibles.size())
+	_check(restored.player.battle_power == session.player.battle_power, "藏品永久加成往返")
+	_check(restored.backpack.is_used(key), "一次性藏品已使用状态往返")
 	_check(restored.player_character != null, "角色场景按路径恢复")
 	_check(restored.map.enemy_pool != null, "敌群池按路径恢复")
 	var vertices_match := restored.map.graph.nodes.size() == run.graph.nodes.size()
@@ -172,6 +180,11 @@ func _test_save_manager(run: RunState) -> void:
 			_check(layer.get_location(run.map.current_id) != null, "Loaded current tile exists")
 			_check(view.run == loaded.map, "读档后地图视图复用已加载地图")
 			_check(loaded.map.current_id == run.map.current_id, "读档后地图位置未被重建")
+			var bar := view.get_node_or_null("%CollectionBar")
+			_check(bar != null and bar.visible, "读档后显示藏品栏")
+			if bar != null:
+				var grid := bar.get_node_or_null("Grid")
+				_check(grid != null and grid.get_child_count() == 2, "读档后藏品栏显示两件藏品")
 		loaded.queue_free()
 		await process_frame
 

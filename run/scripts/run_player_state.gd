@@ -141,6 +141,16 @@ func to_dict() -> Dictionary:
 		"deck": deck.to_dict() if deck != null else {},
 		"shop_heal_tier": shop_heal_tier,
 		"shop_destroy_tier": shop_destroy_tier,
+		"battle_power": battle_power,
+		"logistics_power": logistics_power,
+		"armored_damage_bonus": armored_damage_bonus,
+		"intent_damage_delta": intent_damage_delta,
+		"intent_armor_delta": intent_armor_delta,
+		"post_battle_heal": post_battle_heal,
+		"calcium_damage_per_non_battle": calcium_damage_per_non_battle,
+		"next_battle_damage_bonus": next_battle_damage_bonus,
+		"battle_power_per_two_battles": battle_power_per_two_battles,
+		"battles_won": battles_won,
 	}
 
 
@@ -151,6 +161,16 @@ static func from_dict(data: Dictionary) -> RunPlayerState:
 	state.gold = maxi(int(data.get("gold", 0)), 0)
 	state.shop_heal_tier = maxi(int(data.get("shop_heal_tier", 0)), 0)
 	state.shop_destroy_tier = maxi(int(data.get("shop_destroy_tier", 0)), 0)
+	state.battle_power = int(data.get("battle_power", 0))
+	state.logistics_power = int(data.get("logistics_power", 0))
+	state.armored_damage_bonus = int(data.get("armored_damage_bonus", 0))
+	state.intent_damage_delta = int(data.get("intent_damage_delta", 0))
+	state.intent_armor_delta = int(data.get("intent_armor_delta", 0))
+	state.post_battle_heal = int(data.get("post_battle_heal", 0))
+	state.calcium_damage_per_non_battle = int(data.get("calcium_damage_per_non_battle", 0))
+	state.next_battle_damage_bonus = int(data.get("next_battle_damage_bonus", 0))
+	state.battle_power_per_two_battles = int(data.get("battle_power_per_two_battles", 0))
+	state.battles_won = int(data.get("battles_won", 0))
 	var deck_data: Dictionary = data.get("deck", {})
 	if not deck_data.is_empty():
 		state.deck = CardDeck.from_dict(deck_data)
