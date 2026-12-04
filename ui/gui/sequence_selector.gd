@@ -4,6 +4,8 @@ extends HBoxContainer
 ## 玩家点了序列里的某个符号。
 signal position_selected(index: int)
 
+const SEQ_SYMBOLS := preload("res://public/ui/kit/seq_symbols.png")
+const SYMBOL_CELL := Vector2(231, 328)
 const AVAILABLE_COLOR_INDEX := 9
 const SELECTED_COLOR_INDEX := 39
 const BUTTON_SIZE := 46.0
@@ -118,13 +120,25 @@ func _apply_states(starts: Array[int], cost: int, start: int, selected: int) -> 
 			outlined[index] = true
 	for index in _buttons.size():
 		var button := _buttons[index]
-		button.text = GameText.shared().symbol_name(_shown[index])
+		button.text = ""
+		button.tooltip_text = GameText.shared().symbol_name(_shown[index])
+		button.accessibility_name = button.tooltip_text
+		button.icon = _symbol_icon(_shown[index])
+		button.expand_icon = true
+		button.add_theme_constant_override("icon_max_width", 36)
 		button.disabled = not (index in starts if start < 0 else index == start + selected)
 		_clear_outline(button)
 		if start >= 0 and index >= start and index < start + selected:
 			_outline(button, ArtPalette.color(SELECTED_COLOR_INDEX))
 		elif (start < 0 and outlined.has(index)) or (start >= 0 and index == start + selected):
 			_outline(button, ArtPalette.color(AVAILABLE_COLOR_INDEX))
+
+
+func _symbol_icon(symbol: CardSequence.Symbol) -> AtlasTexture:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = SEQ_SYMBOLS
+	atlas.region = Rect2(int(symbol) * SYMBOL_CELL.x, 0, SYMBOL_CELL.x, SYMBOL_CELL.y)
+	return atlas
 
 
 func _outline(button: Button, color: Color) -> void:

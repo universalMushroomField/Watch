@@ -2,13 +2,21 @@
 
 [ext_resource type="Script" uid="uid://e821msn6o1ho" path="res://ui/rewards/reward_button.gd" id="1"]
 [ext_resource type="AnimationLibrary" uid="uid://mtyw226230il" path="res://public/animations/rewards/take.tres" id="Motion"]
+[ext_resource type="Texture2D" path="res://public/ui/kit/cardslot.png" id="tex_cardslot"]
 
-[sub_resource type="StyleBoxFlat" id="Face"]
-bg_color = Color(0.07058824, 0.10980392, 0.15686274, 1)
-border_width_top = 4
-border_color = Color(0.83529412, 0.64313725, 0.36470588, 1)
+[sub_resource type="StyleBoxTexture" id="Face"]
+texture = ExtResource("tex_cardslot")
+texture_margin_left = 40.0
+texture_margin_top = 40.0
+texture_margin_right = 40.0
+texture_margin_bottom = 40.0
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
 
 [node name="RewardButton" type="Button" unique_id=1681627431]
+texture_filter = 1
 clip_contents = false
 custom_minimum_size = Vector2(260, 330)
 theme_override_styles/normal = SubResource("Face")

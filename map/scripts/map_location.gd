@@ -5,6 +5,9 @@
 class_name MapLocation
 extends Node3D
 
+const MAP_ICONS := preload("res://public/ui/kit/map_icons.png")
+const ICON_CELL := Vector2(235, 260)
+
 ## 节点在刷新时的呈现状态。
 enum State {
 	## 没有从任何已探索节点连过来，先淡出成背景。
@@ -38,6 +41,7 @@ var _label_height := 0.0
 var _attachment_material := StandardMaterial3D.new()
 var _interaction_material := StandardMaterial3D.new()
 var _special_marker_pillar: MeshInstance3D
+var _icon: Sprite3D
 
 @onready var _attachment_scale: Vector3 = attachment.scale
 @onready var _interaction_scale: Vector3 = interaction.scale
@@ -86,6 +90,53 @@ func _create_special_marker_pillar() -> void:
 	_special_marker_pillar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_special_marker_pillar.visible = false
 	attachment.add_child(_special_marker_pillar)
+
+
+## 用地图类型图标替换单字标签。图集格子顺序由 UI kit 约定：
+## 战斗、首领、精英、事件、枢纽、休息、商店、起点。
+func set_icon(node_type: int) -> void:
+	if _icon == null:
+		_create_icon()
+	var index := _icon_index(node_type)
+	var atlas := AtlasTexture.new()
+	atlas.atlas = MAP_ICONS
+	atlas.region = Rect2(index * ICON_CELL.x, 0, ICON_CELL.x, ICON_CELL.y)
+	_icon.texture = atlas
+	_icon.visible = true
+	label.visible = false
+
+
+func _icon_index(node_type: int) -> int:
+	match node_type:
+		MapNode.Type.BATTLE:
+			return 0
+		MapNode.Type.BOSS:
+			return 1
+		MapNode.Type.ELITE:
+			return 2
+		MapNode.Type.EVENT:
+			return 3
+		MapNode.Type.HUB:
+			return 4
+		MapNode.Type.REST:
+			return 5
+		MapNode.Type.SHOP:
+			return 6
+		_:
+			return 7
+
+
+func _create_icon() -> void:
+	_icon = Sprite3D.new()
+	_icon.name = "TypeIcon"
+	_icon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_icon.no_depth_test = true
+	_icon.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	_icon.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	_icon.pixel_size = 0.0045
+	_icon.render_priority = 2
+	_icon.position = label.position
+	interaction.add_child(_icon)
 
 
 func set_label_text(value: String) -> void:
@@ -157,6 +208,9 @@ func apply_state(next_state: State, hovered: bool = false) -> void:
 	_attachment_material.albedo_color = get_state_color(next_state)
 	_interaction_material.albedo_color = get_state_color(next_state)
 	label.modulate = get_label_color(next_state, hovered)
+	if _icon != null:
+		_icon.modulate = label.modulate
+		_icon.scale = Vector3.ONE * (CURRENT_LABEL_SCALE if next_state == State.CURRENT else 1.0)
 	if _glyph.modulate != label.modulate:
 		_glyph.modulate = label.modulate
 		_glyph_view.render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -186,6 +240,8 @@ func _apply_highlight(next_state: State, hovered: bool) -> void:
 ## 标签相对模板高度的偏移，用来让玩家所在节点的标记与标签一起上下浮动。
 func set_label_offset(offset: float) -> void:
 	label.position.y = _label_height + offset
+	if _icon != null:
+		_icon.position.y = _label_height + offset
 	if highlight != null:
 		highlight.position.y = _label_height + offset
 

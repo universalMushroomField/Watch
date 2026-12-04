@@ -2,6 +2,8 @@ extends Window
 
 const PANEL := preload("res://public/ui/main_theme.tres")
 const CARD := preload("res://cards/templates/sprite_tscn/default_card.tscn")
+const DIALOG_TEXTURE := preload("res://public/ui/kit/dialog.png")
+const ICON_BACK := preload("res://public/ui/kit/ic_back.png")
 
 static func present(host: Node, entry: Resource, confirm: Callable, price := -1, action_text := "") -> void:
 	if host.has_node("AcquisitionDetail"):
@@ -23,6 +25,17 @@ static func present(host: Node, entry: Resource, confirm: Callable, price := -1,
 
 func _build(entry: Resource, confirm: Callable, price: int, action_text: String) -> void:
 	var panel := PanelContainer.new()
+	var dialog_style := StyleBoxTexture.new()
+	dialog_style.texture = DIALOG_TEXTURE
+	dialog_style.texture_margin_left = 56
+	dialog_style.texture_margin_top = 56
+	dialog_style.texture_margin_right = 56
+	dialog_style.texture_margin_bottom = 56
+	dialog_style.content_margin_left = 22
+	dialog_style.content_margin_top = 18
+	dialog_style.content_margin_right = 22
+	dialog_style.content_margin_bottom = 18
+	panel.add_theme_stylebox_override("panel", dialog_style)
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var margin := MarginContainer.new()
@@ -76,7 +89,14 @@ func _build(entry: Resource, confirm: Callable, price: int, action_text: String)
 	box.add_child(actions)
 	var cancel := Button.new()
 	cancel.name = "Cancel"
+	cancel.theme_type_variation = &"SecondaryButton"
 	cancel.text = "返回"
+	var back := AtlasTexture.new()
+	back.atlas = ICON_BACK
+	back.region = Rect2(0, 0, 235, 237)
+	cancel.icon = back
+	cancel.expand_icon = true
+	cancel.add_theme_constant_override("icon_max_width", 22)
 	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cancel.custom_minimum_size.y = 48
 	cancel.pressed.connect(queue_free)

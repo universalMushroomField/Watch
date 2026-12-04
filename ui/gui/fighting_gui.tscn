@@ -4,32 +4,46 @@
 [ext_resource type="Script" uid="uid://rqls3gamiye0" path="res://ui/gui/sequence_selector.gd" id="2_sequence"]
 [ext_resource type="PackedScene" path="res://ui/gui/pile_view.tscn" id="PileScene"]
 [ext_resource type="PackedScene" path="res://ui/gui/collection_bar.tscn" id="CollectionBarScene"]
+[ext_resource type="Texture2D" path="res://public/ui/kit/btn_endturn.png" id="tex_endturn"]
 
-[sub_resource type="StyleBoxFlat" id="EndNormal"]
-bg_color = Color(0.2, 0.14901961, 0.16470589, 1)
-border_width_left = 3
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.8352941, 0.6431373, 0.3647059, 1)
+[sub_resource type="StyleBoxTexture" id="EndNormal"]
+texture = ExtResource("tex_endturn")
+region_rect = Rect2(0, 0, 240, 121)
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="EndPressed"]
-bg_color = Color(0.2, 0.14901961, 0.16470589, 1)
-border_width_left = 3
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.8352941, 0.8392157, 0.60784316, 1)
+[sub_resource type="StyleBoxTexture" id="EndPressed"]
+texture = ExtResource("tex_endturn")
+region_rect = Rect2(480, 0, 240, 121)
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="EndHover"]
-bg_color = Color(0.39215687, 0.25882354, 0.18823528, 1)
-border_width_left = 3
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.9647059, 0.8509804, 0.5921569, 1)
+[sub_resource type="StyleBoxTexture" id="EndHover"]
+texture = ExtResource("tex_endturn")
+region_rect = Rect2(240, 0, 240, 121)
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
 
 [node name="FightingGui" type="Control" unique_id=202914131]
+texture_filter = 1
 z_index = 1
 layout_mode = 3
 anchors_preset = 15
@@ -137,6 +151,7 @@ script = ExtResource("2_sequence")
 [node name="CancelPlay" type="Button" parent="SequenceBar" unique_id=898857713]
 unique_name_in_owner = true
 visible = false
+theme_type_variation = &"SecondaryButton"
 layout_mode = 2
 text = "取消"
 

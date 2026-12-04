@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://ui/character_select/character_select.tscn" id="2_dbk64"]
 
 [node name="StartMenu" type="Control" unique_id=907568525]
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -85,6 +86,7 @@ text = "设置"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 56)
 layout_mode = 2
+theme_type_variation = &"DangerButton"
 text = "退出游戏"
 
 [node name="StatusLabel" type="Label" parent="." unique_id=1124742424]

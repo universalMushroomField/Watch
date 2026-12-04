@@ -5,6 +5,8 @@ extends Control
 signal card_played(instance: CardInstance)
 
 const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card.tscn")
+const ICON_PILES := preload("res://public/ui/kit/ic_piles.png")
+const ICON_CLOSE := preload("res://public/ui/kit/ic_close.png")
 const DESATURATE_SPRITE := preload("res://public/shaders/ui/desaturate_sprite.gdshader")
 const DESATURATE_OVERLAY := preload("res://public/shaders/ui/desaturate_overlay.gdshader")
 
@@ -70,6 +72,27 @@ func _ready() -> void:
 	overlay_material.shader = DESATURATE_OVERLAY
 	_drop_hint.material = overlay_material
 	_drop_hint.hide()
+	_apply_ui_icons()
+
+
+func _apply_ui_icons() -> void:
+	_draw_button.icon = _atlas_icon(ICON_PILES, 0, Vector2(321, 347))
+	_discard_button.icon = _atlas_icon(ICON_PILES, 1, Vector2(321, 347))
+	_exhaust_button.icon = _atlas_icon(ICON_PILES, 2, Vector2(321, 347))
+	for button in [_draw_button, _discard_button, _exhaust_button]:
+		button.expand_icon = true
+		button.add_theme_constant_override("icon_max_width", 28)
+	var close := $PileView/%ClosePile as Button
+	close.icon = _atlas_icon(ICON_CLOSE, 0, Vector2(307, 316))
+	close.expand_icon = true
+	close.add_theme_constant_override("icon_max_width", 22)
+
+
+func _atlas_icon(texture: Texture2D, index: int, cell: Vector2) -> AtlasTexture:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = texture
+	atlas.region = Rect2(index * cell.x, 0, cell.x, cell.y)
+	return atlas
 
 
 func _show_draw_pile() -> void:

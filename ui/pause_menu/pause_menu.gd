@@ -4,6 +4,8 @@
 ## 不再提供手动存档；单局只在进入新节点前自动保存。
 extends CanvasLayer
 
+const ICON_SETTINGS := preload("res://public/ui/kit/ic_settings.png")
+
 const SETTINGS_MENU_SCENE := preload("res://ui/setting_menu/setting_menu.tscn")
 const CONFIRM_DIALOG_SCENE := preload("res://ui/confirm_dialog/confirm_dialog.tscn")
 const MAIN_MENU_SCENE := "res://ui/start_menu/start_menu.tscn"
@@ -25,6 +27,7 @@ func _ready() -> void:
 	_resume_button.pressed.connect(resume)
 	_settings_button.pressed.connect(_open_settings)
 	_menu_button.pressed.connect(_confirm_return_to_menu)
+	_apply_settings_icon()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -108,3 +111,12 @@ func _return_to_menu() -> void:
 	_root.hide()
 	_panel.hide()
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+
+
+func _apply_settings_icon() -> void:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = ICON_SETTINGS
+	atlas.region = Rect2(0, 0, 243, 246)
+	_settings_button.icon = atlas
+	_settings_button.expand_icon = true
+	_settings_button.add_theme_constant_override("icon_max_width", 24)

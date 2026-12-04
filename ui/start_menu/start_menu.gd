@@ -1,4 +1,6 @@
 extends Control
+
+const ICON_SETTINGS := preload("res://public/ui/kit/ic_settings.png")
 ## 开始菜单。
 ##
 ## 只有一个单局存档：有存档时只允许继续，开始新游戏按钮禁用；
@@ -33,6 +35,7 @@ func _ready() -> void:
 		_continue_button.grab_focus()
 	else:
 		_start_button.grab_focus()
+	_apply_settings_icon()
 
 
 func _refresh_continue() -> void:
@@ -122,3 +125,12 @@ func _show_status(message: String) -> void:
 	_status_tween = create_tween()
 	_status_tween.tween_interval(1.5)
 	_status_tween.tween_property(_status_label, "modulate:a", 0.0, 0.5)
+
+
+func _apply_settings_icon() -> void:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = ICON_SETTINGS
+	atlas.region = Rect2(0, 0, 243, 246)
+	_settings_button.icon = atlas
+	_settings_button.expand_icon = true
+	_settings_button.add_theme_constant_override("icon_max_width", 24)
