@@ -8,6 +8,7 @@ const SPRITES := [
 	["res://collections/templates/rusty_knife.tscn", "锈刀"],
 	["res://collections/templates/bloody_scroll.tscn", "染血卷轴"],
 	["res://collections/templates/surge_amber.tscn", "涌动之珀"],
+	["res://collections/templates/watchers_torn_banner.tscn", "守望者碎旗"],
 ]
 
 var _failures := 0

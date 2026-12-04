@@ -1,13 +1,14 @@
-[gd_scene load_steps=4 format=3 uid="uid://k0r7vcs63et2"]
+[gd_scene format=3 uid="uid://k0r7vcs63et2"]
 
 [ext_resource type="PackedScene" uid="uid://b36tcjnha0yvr" path="res://collectibles/flag/flag.fbx" id="1_model"]
-[ext_resource type="Material" path="res://public/meshs/flag_cloth.tres" id="2_cloth"]
-[ext_resource type="Material" path="res://public/meshs/flag_pole.tres" id="3_pole"]
+[ext_resource type="Material" uid="uid://cc7um71db3dhr" path="res://public/meshs/flag_cloth.tres" id="2_cloth"]
+[ext_resource type="Material" uid="uid://ceg3yohpb0wnd" path="res://public/meshs/flag_pole.tres" id="3_pole"]
 
 [node name="flag" unique_id=129681592 instance=ExtResource("1_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.8187479, 0)
 
-[node name="banner" parent="." index="0"]
+[node name="banner" parent="." index="0" unique_id=837618434]
 surface_material_override/0 = ExtResource("2_cloth")
 
-[node name="flagpole" parent="." index="1"]
+[node name="flagpole" parent="." index="1" unique_id=1743215938]
 surface_material_override/0 = ExtResource("3_pole")
