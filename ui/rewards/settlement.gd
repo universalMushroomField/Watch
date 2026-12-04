@@ -38,10 +38,10 @@ func _close_gap() -> void:
 	if slot == 0:
 		%Leave.grab_focus()
 
-func populate(player: RunPlayerState, encounter_seed: int, pool: CollectionPool, config: CollectionRewardConfig) -> void:
+func populate(player: RunPlayerState, encounter_seed: int, pool: CollectionPool, config: CollectionRewardConfig, node_type: int = MapNode.Type.BATTLE) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = encounter_seed
-	var amount := rng.randi_range(POOL.battle_gold_min, POOL.battle_gold_max)
+	var amount := POOL.roll_gold(node_type, rng)
 	_offer("物资", "%s × %d" % [GameText.shared().currency_name, amount], AMBER, player.add_gold.bind(amount))
 	if not player.deck.reward_pool.is_empty():
 		var cards := pick_cards(player.deck.reward_pool, rng, 3)

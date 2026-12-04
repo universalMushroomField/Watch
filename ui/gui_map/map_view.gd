@@ -1,8 +1,8 @@
 ## 地图视图。
 ##
-## 显示当前幕的六边形蜂巢和崩解度，点击已探索节点的未探索邻居前进；节点内容以占位面板
-## 呈现，战斗节点暂时用「视为胜利」跳过，方便先跑通地图流程。既作为 run.tscn 的子场景
-## 使用，也可以单独运行调试（此时会自己创建一份 [RunState]）。
+## 显示当前幕的六边形蜂巢和崩解度，点击已探索节点的未探索邻居前进。战斗节点切到
+## [BaseFight]，胜利后进入奖励结算；休息点、未知事件和商店各自带自己的面板。
+## 既作为 run.tscn 的子场景使用，也可以单独运行调试（此时会自己创建一份 [RunState]）。
 extends Control
 
 @export var content_scenes: Dictionary[MapNode.Type, PackedScene] = {
@@ -172,6 +172,10 @@ func _enter_content(node: MapNode, resume := false) -> void:
 			panel.closed.connect(_finish_location, CONNECT_ONE_SHOT)
 			_panel_title.text = panel.present(run_state.player, run_state.encounter_seed())
 			return
+		if node.type == MapNode.Type.REST and panel.has_method("present"):
+			panel.closed.connect(_finish_location, CONNECT_ONE_SHOT)
+			_panel_title.text = panel.present(run_state.player)
+			return
 	if node.support_available:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = run_state.get_reward_seed(node.id)
@@ -219,7 +223,7 @@ func _on_battle_finished(victory: bool, battle: BaseFight) -> void:
 		SaveManager.autosave_run(run_state)
 		var settlement := preload("res://ui/rewards/settlement.tscn").instantiate()
 		_battle_layer.add_child(settlement)
-		settlement.populate(run_state.player, run_state.get_reward_seed(run.current_id), run_state.collection_pool, battle.collection_reward)
+		settlement.populate(run_state.player, run_state.get_reward_seed(run.current_id), run_state.collection_pool, battle.collection_reward, run.get_current_node().type)
 		settlement.departed.connect(_leave_settlement, CONNECT_ONE_SHOT)
 		return
 	SaveManager.finish_run(false, run_state.act_index)
