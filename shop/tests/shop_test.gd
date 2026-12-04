@@ -59,6 +59,12 @@ func _run() -> void:
 	_check(cards_row.get_child(0).get_child(1).text == "45", "卡牌下方只显示价格")
 	gold_before = player.gold
 	card_buy.pressed.emit()
+	get_first_node_in_group("acquisition_details").find_child("Cancel", true, false).pressed.emit()
+	await process_frame
+	_check(player.gold == gold_before and player.get_deck_size() == deck_size and not card_buy.disabled, "返回不消耗货物和晶珀")
+	card_buy.pressed.emit()
+	_check(player.gold == gold_before, "查看详情不扣费")
+	get_first_node_in_group("acquisition_details").find_child("Confirm", true, false).pressed.emit()
 	await process_frame
 	_check(player.get_deck_size() == deck_size + 1, "购买卡牌加入卡组")
 	_check(player.gold == gold_before - 45, "购买卡牌扣费")
@@ -70,6 +76,8 @@ func _run() -> void:
 	_check(collectibles_row.get_child(0).get_child(1).text == "55", "收藏品下方只显示价格")
 	gold_before = player.gold
 	item_buy.pressed.emit()
+	_check(player.gold == gold_before, "查看详情不扣费")
+	get_first_node_in_group("acquisition_details").find_child("Confirm", true, false).pressed.emit()
 	await process_frame
 	_check(bag.items.size() == items_before + 1, "购买收藏品进入背包")
 	_check(player.gold == gold_before - 55, "购买收藏品扣费")

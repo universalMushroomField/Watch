@@ -12,6 +12,7 @@ var rng := RandomNumberGenerator.new()
 var entry: Dictionary
 var resolved := false
 var _choice_open := false
+var _drop_card: CardData
 
 func present(state: RunPlayerState, encounter_seed: int) -> String:
 	player = state
@@ -97,7 +98,7 @@ func _open_card_choice(kind: int, indices: Array[int]) -> void:
 	host.add_child(popup)
 	_choice_open = true
 	popup.canceled.connect(func() -> void: _choice_open = false)
-	popup.present(cards, _choice_title(kind))
+	popup.present(cards, _choice_title(kind), kind == Kind.SUPPLY)
 	popup.chosen.connect(_on_card_chosen.bind(kind, indices))
 
 
@@ -141,8 +142,14 @@ func _thorns() -> void:
 	_finish("穿过荆棘，失去 %d 生命。" % lost)
 
 func _airdrop() -> void:
-	var good := rng.randf() < 0.75
-	var card := GOOD_DROP if good else BAD_DROP
+	if _drop_card == null:
+		_drop_card = GOOD_DROP if rng.randf() < 0.75 else BAD_DROP
+	preload("res://ui/rewards/acquisition_detail.gd").present(self, _drop_card, _take_drop)
+
+
+func _take_drop() -> void:
+	var card := _drop_card
+	var good := card == GOOD_DROP
 	player.add_card(card)
 	var parts := str(entry.branch).split("坏结果：")
 	var story := parts[0].trim_prefix("好结果：") if good else parts[1]

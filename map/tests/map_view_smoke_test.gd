@@ -185,12 +185,14 @@ func _run() -> void:
 					_check(choices.size() == 3, "三选一弹窗展示三张牌")
 					if not choices.is_empty():
 						choices[0].pressed.emit()
+						get_first_node_in_group("acquisition_details").find_child("Confirm", true, false).pressed.emit()
 						await process_frame
 						_check(view.run_state.player.get_deck_size() == deck_size + 1, "三选一奖励卡加入本局卡组")
 						_check(not is_instance_valid(card_popup), "选牌后卡牌弹窗关闭")
 				if rewards.get_child_count() == 3:
 					var previous_count: int = view.run_state.player.collectibles.size()
 					rewards.get_child(2).pressed.emit()
+					get_first_node_in_group("acquisition_details").find_child("Confirm", true, false).pressed.emit()
 					_check(view.run_state.player.collectibles.size() == previous_count + 1, "手记加入本局收藏")
 				if view.run.get_current_node().type == MapNode.Type.BOSS:
 					boss_leave = settlement.get_node("%Leave")

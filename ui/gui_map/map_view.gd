@@ -264,7 +264,7 @@ func _enter_content(node: MapNode, resume := false) -> void:
 		rng.seed = run_state.get_reward_seed(node.id)
 		var cards := preload("res://ui/rewards/settlement.gd").pick_cards(run_state.player.deck.reward_pool, rng, 3)
 		for card in cards:
-			var button := _add_action("领取「%s」" % card.display_name, _claim_support.bind(node, card))
+			var button := _add_action("领取「%s」" % card.display_name, preload("res://ui/rewards/acquisition_detail.gd").present.bind(self, card, _claim_support.bind(node, card)))
 			button.tooltip_text = card.description
 		_add_action("跳过支援", _finish_location)
 		return
@@ -385,14 +385,10 @@ func _open_inspector(button: Button) -> void:
 	for card in run_state.player.deck.cards:
 		if card == null:
 			continue
-		var slot := Control.new()
-		slot.custom_minimum_size = Vector2(192, 288)
-		grid.add_child(slot)
-		var view := FightingGui.CARD_VIEW.instantiate() as CardView
-		slot.add_child(view)
-		view.show_card(card)
-		view.scale = Vector2(1.5, 1.5)
-		view.set_process(false)
+		var preview := preload("res://shop/scripts/product_button.gd").new()
+		preview.setup_card(card, 1.5)
+		preview.mouse_default_cursor_shape = Control.CURSOR_ARROW
+		grid.add_child(preview)
 	viewer.get_node("%PileTitle").text = _deck_label.text
 	viewer.get_node("%EmptyMessage").visible = grid.get_child_count() == 0
 	viewer.get_node("%PileScroll").scroll_vertical = 0

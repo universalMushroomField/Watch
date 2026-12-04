@@ -8,7 +8,7 @@ extends CanvasLayer
 signal chosen(card: CardData)
 signal canceled
 
-const CARD_SCENE := preload("res://cards/templates/sprite_tscn/default_card.tscn")
+const GLOW_BUTTON := preload("res://shop/scripts/product_button.gd")
 const CARD_SCALE := 1.5
 
 @onready var _title: Label = %Title
@@ -17,6 +17,7 @@ const CARD_SCALE := 1.5
 @onready var _dim: ColorRect = %Dim
 
 var _buttons: Array[Button] = []
+var _preview_acquisition := true
 var _locked := false
 var _previous_focus: Control
 
@@ -37,7 +38,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## 展示 [param cards]；[param title] 为弹窗标题。重复调用会清空上一批卡牌。
-func present(cards: Array[CardData], title := "选择一张牌") -> void:
+func present(cards: Array[CardData], title := "选择一张牌", preview_acquisition := true) -> void:
+	_preview_acquisition = preview_acquisition
 	_previous_focus = get_viewport().gui_get_focus_owner()
 	_locked = false
 	_title.text = title
@@ -50,11 +52,6 @@ func present(cards: Array[CardData], title := "选择一张牌") -> void:
 			continue
 		var button := _make_card_button(card)
 		_card_row.add_child(button)
-		# CardView 的 _ready() 会重新打开 process；进入场景树后再关闭，
-		# 让悬停动画完全由按钮的 mouse_entered / mouse_exited 驱动。
-		for child in button.get_children():
-			if child is CardView:
-				(child as CardView).set_process(false)
 	visible = true
 	if not _buttons.is_empty():
 		_buttons[0].grab_focus()
@@ -63,25 +60,14 @@ func present(cards: Array[CardData], title := "选择一张牌") -> void:
 
 
 func _make_card_button(card: CardData) -> Button:
-	var button := Button.new()
+	var button := GLOW_BUTTON.new()
+	button.setup_card(card, CARD_SCALE)
+	button.face.position.x = (210.0 - button.face.size.x) * 0.5
 	button.custom_minimum_size = Vector2(210, 310)
-	button.flat = true
-	button.focus_mode = Control.FOCUS_ALL
-	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	button.tooltip_text = card.display_name + "\n" + card.description
-	button.pressed.connect(_on_card_pressed.bind(card))
-
-	var view := CARD_SCENE.instantiate() as CardView
-	view.show_card(card)
-	view.set_process(false)
-	button.mouse_entered.connect(view.set_hovered.bind(true))
-	button.mouse_exited.connect(view.set_hovered.bind(false))
-	for child in view.find_children("*", "Control", true, false):
-		(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	view.scale = Vector2(CARD_SCALE, CARD_SCALE)
-	view.position = (button.custom_minimum_size - view.custom_minimum_size * CARD_SCALE) * 0.5
-	button.add_child(view)
+	if _preview_acquisition:
+		button.pressed.connect(preload("res://ui/rewards/acquisition_detail.gd").present.bind(self, card, _on_card_pressed.bind(card)))
+	else:
+		button.pressed.connect(_on_card_pressed.bind(card))
 
 	_buttons.append(button)
 	return button

@@ -9,6 +9,7 @@ var take_progress := 0.0:
 		position.y = -44.0 * value
 		modulate.a = 1.0 - value
 var collect: Callable
+var hover_motion: AnimationPlayer
 
 func configure(category: String, title: String, scene: PackedScene, grant: Callable, card: CardData = null, item: Collectible = null) -> void:
 	$Category.text = category
@@ -26,9 +27,7 @@ func configure(category: String, title: String, scene: PackedScene, grant: Calla
 			if visual is CardView:
 				visual.show_card(card)
 				visual.set_process(false)
-				visual.ready.connect(func() -> void: visual.set_process(false), CONNECT_ONE_SHOT)
-				mouse_entered.connect(visual.set_hovered.bind(true))
-				mouse_exited.connect(visual.set_hovered.bind(false))
+				_enable_choice_hover()
 				var available := preview.size - Vector2(8, 12)
 				var fit := minf(available.x / visual.size.x, available.y / visual.size.y)
 				visual.scale = Vector2(fit, fit)
@@ -48,7 +47,45 @@ func configure(category: String, title: String, scene: PackedScene, grant: Calla
 		else:
 			push_warning("奖励预览需要二维场景：" + visual_scene.resource_path)
 			visual.free()
-	pressed.connect(_claim)
+	if item != null:
+		pressed.connect(preload("res://ui/rewards/acquisition_detail.gd").present.bind(self, item, _claim))
+	else:
+		pressed.connect(_claim)
+
+func _enable_choice_hover() -> void:
+	add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
+	# The button remains a stationary hit target while its complete reward face lifts.
+	var face := Panel.new()
+	face.name = "Face"
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.add_theme_stylebox_override("panel", get_theme_stylebox("normal"))
+	add_child(face)
+	face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	flat = true
+	for child in [preview, $Category, $Title, $Action]:
+		child.reparent(face, false)
+	var glow := Panel.new()
+	glow.name = "Glow"
+	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glow.add_theme_stylebox_override("panel", preload("res://public/ui/shop/hover_outline.tres"))
+	glow.modulate.a = 0.0
+	face.add_child(glow)
+	glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hover_motion = AnimationPlayer.new()
+	hover_motion.add_animation_library(&"", preload("res://public/animations/cards/selection_hover.tres"))
+	add_child(hover_motion)
+	mouse_entered.connect(_update_choice_hover)
+	mouse_exited.connect(_update_choice_hover)
+	focus_entered.connect(_update_choice_hover)
+	focus_exited.connect(_update_choice_hover)
+
+
+func _update_choice_hover() -> void:
+	if not disabled and (is_hovered() or has_focus()):
+		hover_motion.play(&"hover")
+	elif hover_motion.is_playing() or $Face.position.y < 0.0:
+		hover_motion.play_backwards(&"hover")
+
 
 func _claim() -> void:
 	if disabled:

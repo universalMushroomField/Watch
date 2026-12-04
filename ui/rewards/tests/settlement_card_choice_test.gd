@@ -31,6 +31,16 @@ func _run() -> void:
 	var rewards = settlement.get_node("%Rewards")
 	_check(rewards.get_child_count() == 2, "无收藏品时结算为物资 + 卡牌两项")
 
+	var entry := rewards.get_child(1) as Button
+	var move := InputEventMouseMotion.new()
+	move.position = entry.get_global_rect().get_center()
+	root.push_input(move, true)
+	await create_timer(0.4).timeout
+	_check(entry.get_node("Face").position.y < -4.9 and entry.get_node("Face/Glow").modulate.a > 0.95, "三选一入口微升发光")
+	move.position = Vector2.ZERO
+	root.push_input(move, true)
+	await create_timer(0.4).timeout
+	_check(absf(entry.get_node("Face").position.y) < 0.1 and entry.get_node("Face/Glow").modulate.a < 0.05, "移开后三选一入口复位")
 	var deck_size := player.get_deck_size()
 	rewards.get_child(1).pressed.emit()
 	await process_frame
@@ -41,6 +51,7 @@ func _run() -> void:
 		_check(choices.size() == 3, "弹窗展示三张奖励牌")
 		if not choices.is_empty():
 			choices[0].pressed.emit()
+			get_first_node_in_group("acquisition_details").find_child("Confirm", true, false).pressed.emit()
 			await process_frame
 	_check(player.get_deck_size() == deck_size + 1, "选中后只加入一张牌")
 	_check(not is_instance_valid(popup), "选择后弹窗关闭")

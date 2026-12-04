@@ -22,10 +22,22 @@ func _run() -> void:
 	_check((popup.get_node("%Title") as Label).text == "选择一张牌", "弹窗标题正确")
 	var choices = popup.get_node("%Cards").get_children()
 	_check(choices.size() == 3, "弹窗展示三张牌")
+	await create_timer(0.4).timeout
+	_check(choices[0].has_focus() and choices[0].glow.modulate.a > 0.95, "焦点卡牌显示发光边框")
+	var move := InputEventMouseMotion.new()
+	move.position = choices[1].get_global_rect().get_center()
+	root.push_input(move, true)
+	await create_timer(0.4).timeout
+	_check(choices[1].face.position.y < -4.9 and choices[1].glow.modulate.a > 0.95, "悬停奖励牌微升并发光")
+	move.position = Vector2.ZERO
+	root.push_input(move, true)
+	await create_timer(0.4).timeout
+	_check(absf(choices[1].face.position.y) < 0.1 and choices[1].glow.modulate.a < 0.05, "移开奖励牌复位")
 	var picked: Array[CardData] = []
 	popup.chosen.connect(func(card: CardData) -> void: picked.append(card))
 	if not choices.is_empty():
 		choices[0].pressed.emit()
+		get_first_node_in_group("acquisition_details").find_child("Confirm", true, false).pressed.emit()
 		await process_frame
 	_check(picked == [cards[0]], "点击卡牌发出 chosen")
 	_check(not is_instance_valid(popup), "选择后弹窗关闭")

@@ -41,6 +41,7 @@ func _run() -> void:
 		_check(choices.size() == 3, "补给弹窗展示三张牌")
 		if not choices.is_empty():
 			choices[0].pressed.emit()
+			get_first_node_in_group("acquisition_details").find_child("Confirm", true, false).pressed.emit()
 			await process_frame
 	_check(player.get_deck_size() == deck_size + 1, "选中补给牌后加入卡组")
 	_check(not is_instance_valid(popup), "选牌后弹窗关闭")

@@ -1,6 +1,6 @@
 extends Control
 
-const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card.tscn")
+const CARD_PREVIEW := preload("res://shop/scripts/product_button.gd")
 const RUN := preload("res://run/templates/run.tscn")
 @export var characters: Array[PackedScene] = [preload("res://character/templates/character_a.tscn")]
 
@@ -44,8 +44,9 @@ func _select(scene: PackedScene, title: String, deck: CardDeck) -> void:
 	var count := 0
 	if deck != null:
 		for card in deck.cards:
-			var view := CARD_VIEW.instantiate() as CardView
-			view.show_card(card)
+			var view := CARD_PREVIEW.new()
+			view.setup_card(card, 1.0)
+			view.mouse_default_cursor_shape = Control.CURSOR_ARROW
 			%Cards.add_child(view)
 			count += 1
 	%DeckTitle.text = "%s 的初始卡组（%d 张）" % [title, count]

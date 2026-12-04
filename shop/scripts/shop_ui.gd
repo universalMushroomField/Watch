@@ -161,7 +161,7 @@ func _make_card_slot(card: CardData) -> VBoxContainer:
 	buy.setup(view, 1.0, card.display_name)
 	if _sold_cards.has(card):
 		buy.mark_unavailable("已售出")
-	buy.pressed.connect(_buy_card.bind(card, buy))
+	buy.pressed.connect(preload("res://ui/rewards/acquisition_detail.gd").present.bind(self, card, _buy_card.bind(card, buy), config.card_price))
 	return _priced_slot(buy, config.card_price)
 
 
@@ -182,7 +182,7 @@ func _make_collectible_slot(item: Collectible) -> VBoxContainer:
 	buy.setup(visual, 0.75, item.display_name)
 	if collection_pool.backpack.items.has(item):
 		buy.mark_unavailable("已拥有")
-	buy.pressed.connect(_buy_collectible.bind(item, buy))
+	buy.pressed.connect(preload("res://ui/rewards/acquisition_detail.gd").present.bind(self, item, _buy_collectible.bind(item, buy), config.collectible_price))
 	return _priced_slot(buy, config.collectible_price)
 
 

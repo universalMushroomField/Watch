@@ -5,6 +5,16 @@ var glow := Panel.new()
 var motion := AnimationPlayer.new()
 
 
+func setup_card(card: CardData, display_scale: float) -> void:
+	var view := preload("res://cards/templates/sprite_tscn/default_card.tscn").instantiate() as CardView
+	view.show_card(card)
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in view.find_children("*", "Control", true, false):
+		(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	setup(view, display_scale, card.display_name)
+	tooltip_text = card.display_name + "\n" + card.description
+
+
 func setup(visual: Control, display_scale: float, title: String) -> void:
 	flat = true
 	tooltip_text = title
@@ -28,6 +38,7 @@ func setup(visual: Control, display_scale: float, title: String) -> void:
 	motion.add_animation_library(&"", preload("res://public/animations/cards/selection_hover.tres"))
 	add_child(motion)
 	if visual is CardView:
+		add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
 		visual.ready.connect(visual.set_process.bind(false), CONNECT_ONE_SHOT)
 	mouse_entered.connect(_update_hover)
 	mouse_exited.connect(_update_hover)
