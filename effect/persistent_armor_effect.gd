@@ -5,4 +5,7 @@ extends ArmorEffect
 func apply(_sequence: CardSequence, context: Dictionary) -> void:
 	var player := context.get(&"player") as Character
 	if is_instance_valid(player):
-		player.persistent_armor += amount
+		var gained := amount
+		if amount > 0:
+			gained += player.armor_bonus
+		player.persistent_armor += maxi(gained, 0)

@@ -10,6 +10,9 @@ func resolve_collections(rules: Array[CollectionTrigger], stage: BattlePhase.Sta
 	for rule in rules:
 		if rule == null or rule.stage != stage or _spent_rules.has(rule):
 			continue
+		# 按回合间隔触发的规则由 BaseFight 单独调度，避免在阶段入口重复结算。
+		if rule.repeat_every_rounds > 0:
+			continue
 		if rule.health_at_most >= 0 and context.player.health > rule.health_at_most:
 			continue
 		if process_effects(rule.effects, sequence, context) and rule.once_per_battle:

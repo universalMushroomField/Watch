@@ -22,6 +22,7 @@ const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card.tscn"
 
 @export var collection_reward := CollectionRewardConfig.new()
 var collection_rules: Array[CollectionTrigger] = []
+var _collection_trigger_counts := {}
 
 var round_count: int = 0
 var cur_stage: BattlePhase.Stage = BattlePhase.Stage.START
@@ -77,6 +78,7 @@ func start_fight(player: CharacterSelectable) -> bool:
 			enemy.reset_action_state()
 	if fight_ui != null:
 		fight_ui.show()
+	_collection_trigger_counts.clear()
 	_enter_stage(BattlePhase.Stage.START)
 	_begin_player_turn()
 	return true
@@ -176,6 +178,7 @@ func _begin_player_turn() -> void:
 		return
 	round_count += 1
 	card_manager.start_turn()
+	_resolve_round_collections()
 	if fight_ui != null:
 		var round_label := fight_ui.get_node_or_null("RoundCount") as Label
 		if round_label != null:
@@ -212,6 +215,60 @@ func _enter_stage(next_stage: BattlePhase.Stage) -> void:
 			break
 	card_manager.effect_processor.resolve_collections(collection_rules, next_stage, card_manager.sequence,
 		{&"player": player_character, &"target": target, &"enemies": enemies, &"card_manager": card_manager, &"round": round_count})
+
+
+## 处理按回合间隔触发的收藏品规则。
+func _resolve_round_collections() -> void:
+	if card_manager == null:
+		return
+	for rule in collection_rules:
+		if rule == null or rule.repeat_every_rounds <= 0:
+			continue
+		if round_count % rule.repeat_every_rounds != 0:
+			continue
+		var count := int(_collection_trigger_counts.get(rule, 0))
+		if rule.max_triggers >= 0 and count >= rule.max_triggers:
+			continue
+		var target: Enemy
+		if rule.target_mode == CollectionTrigger.TargetMode.HIGHEST_INTENT:
+			target = _highest_intent_enemy()
+			if target == null:
+				continue
+		var effects := _trigger_effects_for(rule, count)
+		var context := {
+			&"player": player_character,
+			&"target": target,
+			&"enemies": enemies,
+			&"card_manager": card_manager,
+			&"round": round_count,
+		}
+		if card_manager.effect_processor.process_effects(effects, card_manager.sequence, context):
+			_collection_trigger_counts[rule] = count + 1
+
+
+func _trigger_effects_for(rule: CollectionTrigger, trigger_count: int) -> Array[Effect]:
+	if rule.decay_per_trigger <= 0:
+		return rule.effects
+	var effects: Array[Effect] = []
+	for effect in rule.effects:
+		var copy := effect.duplicate() as Effect
+		if copy is ArmorEffect:
+			copy.amount = maxi(0, (copy as ArmorEffect).amount - rule.decay_per_trigger * trigger_count)
+		effects.append(copy)
+	return effects
+
+
+func _highest_intent_enemy() -> Enemy:
+	var best: Enemy
+	var best_damage := -1
+	for enemy in enemies:
+		if not is_instance_valid(enemy) or enemy.health <= 0:
+			continue
+		var damage := enemy.get_intent_damage()
+		if damage > best_damage:
+			best_damage = damage
+			best = enemy
+	return best
 
 
 func _has_living_enemy() -> bool:

@@ -12,6 +12,8 @@ var player: Character
 var _default_player: Character
 var _turn_draw_count: int
 var _sequence_carryover: int
+## 「援助」每场战斗只能触发一次。
+var _assist_used := false
 
 ## 抽牌堆，从数组末尾抽牌。
 var draw_pile: Array[CardInstance] = []
@@ -31,6 +33,7 @@ func get_deck(deck: CardDeck, player_unit: Character = null) -> void:
 		pile.clear()
 	effect_processor.reset()
 	sequence.clear()
+	_assist_used = false
 	if player_unit == null:
 		if _default_player == null:
 			_default_player = Character.new()
@@ -161,8 +164,16 @@ func play(hand_index: int, context: Dictionary = {}, sequence_start: int = -1) -
 			sequence.push(CardSequence.Symbol.RED)
 		CardData.Kind.BLUE:
 			sequence.push(CardSequence.Symbol.BLUE)
+	if card.has_meta(&"attack_mark"):
+		sequence.push(CardSequence.Symbol.RED)
 
 	effect_processor.submit(card.effects, sequence, effect_context)
+
+	# 「援助」：每场战斗第一次打出时，生命上限和当前生命 +1。
+	if card.has_meta(&"assist") and not _assist_used:
+		_assist_used = true
+		if is_instance_valid(player):
+			player.gain_max_health(1)
 
 	# 先结算抽牌，避免本次打出的牌立即被弃牌堆洗回。
 	if card.extra_draw > 0:

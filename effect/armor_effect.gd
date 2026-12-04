@@ -12,4 +12,7 @@ func can_apply(context: Dictionary) -> bool:
 func apply(_sequence: CardSequence, context: Dictionary) -> void:
 	var player: Character = context[&"player"]
 	if is_instance_valid(player):
-		player.armor += amount
+		var gained := amount
+		if amount > 0:
+			gained += player.armor_bonus
+		player.armor += maxi(gained, 0)

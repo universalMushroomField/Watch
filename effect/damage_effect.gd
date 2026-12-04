@@ -23,7 +23,12 @@ func prepare(_sequence: CardSequence, context: Dictionary) -> Callable:
 	var hits: Array[Callable] = []
 	for target in targets:
 		if target is Character:
-			var damage: int = target.prepare_damage(amount, source)
+			var total := amount
+			if source != null:
+				total += source.damage_bonus
+				if target.armor > 0 or target.persistent_armor > 0:
+					total += source.armored_damage_bonus
+			var damage: int = target.prepare_damage(maxi(total, 0), source)
 			if damage > 0:
 				hits.append(target.apply_resolved_damage.bind(damage))
 	return func() -> void:

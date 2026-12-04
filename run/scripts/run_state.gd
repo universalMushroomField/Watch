@@ -114,17 +114,30 @@ func prepare_battle(battle: BaseFight) -> void:
 	effect_relay.attach(backpack, battle)
 	battle.player_character.health = player.health
 	battle.player_character.deck = player.deck
+	# 把收藏品的永久数值与「钙化菌体」的下一战加成复制到战斗角色。
+	battle.player_character.damage_bonus = player.battle_power + player.next_battle_damage_bonus
+	battle.player_character.armor_bonus = player.logistics_power
+	battle.player_character.armored_damage_bonus = player.armored_damage_bonus
+	battle.player_character.intent_damage_delta = player.intent_damage_delta
+	battle.player_character.intent_armor_delta = player.intent_armor_delta
+	player.next_battle_damage_bonus = 0
 	fight_system = battle
 
 
 func finish_battle(battle: BaseFight) -> void:
+	var victory := battle.player_character.health > 0
 	player.health = maxi(0, battle.player_character.health)
+	if victory:
+		player.record_battle_won()
+		player.heal(player.post_battle_heal)
 	fight_system = null
 
 
 func _generate_act() -> void:
 	map_type = region_order[act_index]
 	map.enemy_pool = POOLS[map_type]
+	if collection_pool != null:
+		collection_pool.current_map_type = int(map_type)
 	map.generate(get_act_seed())
 	act_started.emit(act_index, map.graph)
 
@@ -211,6 +224,8 @@ func from_dict(data: Dictionary) -> bool:
 	_restore_character(String(data.get("character_scene", "")))
 	player = RunPlayerState.from_dict(data.get("player", {}))
 	_install_services(false)
+	if collection_pool != null:
+		collection_pool.current_map_type = int(map_type)
 	var map_data: Dictionary = data.get("map", {})
 	if map_data.is_empty():
 		map = null

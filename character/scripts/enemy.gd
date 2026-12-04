@@ -21,6 +21,11 @@ func configure_patrol(attack: int, guard: int, opening_state: int) -> void:
 const INTENT_VIEW := preload("res://ui/character/enemy_intent.tscn")
 
 var _intent_view: Label
+## 「混乱」：下一次行动的攻击效果改为双倍打向自己，防御效果改给玩家。
+var confused := false:
+	set(value):
+		confused = value
+		_refresh_intent()
 var current_state: int = 0:
 	set(value):
 		current_state = value
@@ -38,7 +43,35 @@ func _ready() -> void:
 
 
 func reset_action_state() -> void:
+	confused = false
 	current_state = initial_state
+
+
+## 当前意图的理论伤害，用于「无知之眼」选择目标。
+func get_intent_damage() -> int:
+	if current_state < 0 or current_state >= action_states.size():
+		return 0
+	var action := action_states[current_state]
+	if action == null:
+		return 0
+	var total := 0
+	for effect in action.effects:
+		if effect is DamageEffect:
+			total += (effect as DamageEffect).amount
+	return total
+
+
+func get_intent_armor() -> int:
+	if current_state < 0 or current_state >= action_states.size():
+		return 0
+	var action := action_states[current_state]
+	if action == null:
+		return 0
+	var total := 0
+	for effect in action.effects:
+		if effect is ArmorEffect:
+			total += (effect as ArmorEffect).amount
+	return total
 
 
 func _refresh_intent() -> void:
@@ -49,6 +82,8 @@ func _refresh_intent() -> void:
 		var action := action_states[current_state]
 		if action != null:
 			text = action.intent_text
+	if confused and not text.is_empty():
+		text = "混乱 · " + text
 	_intent_view.text = text
 	_intent_view.visible = not text.is_empty()
 	_intent_view.reset_size()
@@ -72,10 +107,41 @@ func take_turn(target: Character, sequence: CardSequence, processor: EffectProce
 	var action := action_states[current_state]
 	if action == null or action.next_state < 0 or action.next_state >= action_states.size():
 		return false
-	var context := {&"player": self, &"target": target, &"enemies": [target]}
 	if processor == null:
 		processor = EffectProcessor.new()
-	if not processor.process_effects(action.effects, sequence, context):
+
+	# 「图解」类收藏品在结算时修正敌方意图，不改写场景里的原始意图文字。
+	var effects: Array[Effect] = []
+	for effect in action.effects:
+		if effect is DamageEffect:
+			var strike := effect.duplicate() as DamageEffect
+			strike.amount = maxi(0, strike.amount + target.intent_damage_delta)
+			effects.append(strike)
+		elif effect is ArmorEffect:
+			var guard := effect.duplicate() as ArmorEffect
+			guard.amount = maxi(0, guard.amount + target.intent_armor_delta)
+			effects.append(guard)
+		else:
+			effects.append(effect)
+
+	if confused:
+		confused = false
+		for effect in effects:
+			if effect is DamageEffect:
+				var strike := effect.duplicate() as DamageEffect
+				strike.amount *= 2
+				strike.all_enemies = false
+				processor.process_effects([strike], sequence, {
+					&"player": self, &"target": self, &"enemies": [self]})
+			elif effect is ArmorEffect:
+				var guard := effect.duplicate() as ArmorEffect
+				processor.process_effects([guard], sequence, {
+					&"player": target, &"target": target, &"enemies": [target]})
+		current_state = action.next_state
+		return true
+
+	if not processor.process_effects(effects, sequence,
+			{&"player": self, &"target": target, &"enemies": [target]}):
 		return false
 	current_state = action.next_state
 	return true

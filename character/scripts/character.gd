@@ -25,6 +25,13 @@ var persistent_armor := 0:
 		_refresh_health_bar()
 var _blocked_sources: Array[Character] = []
 
+## 由收藏品在战斗开始时写入的临时战斗数值。
+var damage_bonus := 0
+var armor_bonus := 0
+var armored_damage_bonus := 0
+var intent_damage_delta := 0
+var intent_armor_delta := 0
+
 
 func _ready() -> void:
 	_initial_health = maxi(1, health)
@@ -36,6 +43,17 @@ func _ready() -> void:
 	else:
 		sprite.add_child(_health_bar)
 	sprite.frame_changed.connect(_refresh_health_bar)
+	_refresh_health_bar()
+
+
+## 提高生命上限；「援助」等局内效果会同时补上等量当前生命。
+func gain_max_health(amount: int) -> void:
+	if amount <= 0:
+		return
+	if _initial_health <= 0:
+		_initial_health = maxi(health, 1)
+	_initial_health += amount
+	health += amount
 	_refresh_health_bar()
 
 
