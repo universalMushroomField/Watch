@@ -28,9 +28,9 @@ func _init(
 	hex_radius = maxf(radius, 0.1)
 
 
-## 按可用矩形拟合一盘布局。
+## 按 [member MapConfig.board_size] 拟合一盘布局。
 ##
-## [param rect] 是地形与相机共同决定、棋盘可以占用的世界 XZ 矩形，
+## [param rect] 是棋盘可以占用的世界 XZ 矩形，由配置决定、**与窗口大小无关**；
 ## [param config] 只提供上限（[member MapConfig.max_columns]、
 ## [member MapConfig.max_rows]）和目标半径（[member MapConfig.hex_radius]）。
 ## 返回布局保证 [method get_world_width] 不超过 [code]rect.size.x[/code]、

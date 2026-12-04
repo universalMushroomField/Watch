@@ -72,7 +72,28 @@ func _on_terrain_rebuilt() -> void:
 
 ## 根据地形和相机可视范围计算棋盘布局，几何拟合见 [method HexLayout.fit]。
 func make_layout(config: MapConfig) -> HexLayout:
-	return HexLayout.fit(_available_rect(config), config)
+	return HexLayout.fit(_board_rect(config), config)
+
+
+## 棋盘可以占用的矩形（世界 XZ）。
+##
+## 只由配置（或退而求其次的地形外框）决定，**不看相机和视口**：列数、行数、半径
+## 都从这里算，所以同一 seed 在任何窗口尺寸下都是同一张图。相机只影响
+## [method _compute_board_offset] 把棋盘摆到屏幕哪一边。
+func _board_rect(config: MapConfig) -> Rect2:
+	var size := config.board_size
+	if size.x > 0.0 and size.y > 0.0:
+		return Rect2(-size * 0.5, size)
+	return _terrain_rect()
+
+
+## 地形网格的外框（世界 XZ），作为没配 [member MapConfig.board_size] 时的兵底。
+func _terrain_rect() -> Rect2:
+	var rect := Rect2(-12.0, -12.0, 24.0, 24.0)
+	if terrain != null and terrain.mesh != null:
+		var box: AABB = terrain.global_transform * terrain.mesh.get_aabb()
+		rect = Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+	return rect
 
 
 ## 显示当前幕的顶点网络。
@@ -329,13 +350,10 @@ func node_at_screen(screen_position: Vector2) -> MapNode:
 			best = node
 	return best
 
-## 地形和相机共同决定、棋盘可以占用的矩形（世界 XZ）。
+
+## 地形和相机共同决定、棋盘可以摆放到哪里（世界 XZ）。只用于居中，不参与布局计算。
 func _available_rect(config: MapConfig) -> Rect2:
-	var rect := Rect2(-12.0, -12.0, 24.0, 24.0)
-	if terrain != null and terrain.mesh != null:
-		var box: AABB = terrain.global_transform * terrain.mesh.get_aabb()
-		rect = Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
-	rect = rect.grow(-maxf(config.board_margin, 0.0))
+	var rect := _terrain_rect().grow(-maxf(config.board_margin, 0.0))
 
 	if camera != null and camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
 		var viewport := get_viewport()

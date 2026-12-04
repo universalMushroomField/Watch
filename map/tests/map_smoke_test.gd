@@ -3,14 +3,12 @@ extends SceneTree
 ## 冒烟测试：验证六边形地图生成、移动、崩解度与事件结算。
 ##
 ## 生成相关的检查参数化跑两组布局：
-## - 实机尺寸：用 map_view 实测的可用矩形和真实的 map_config.tres 走 [method HexLayout.fit]，
-##   就是玩家真正看到的那套（当前 2×2 / 23 个顶点）；
+## - 实机尺寸：用 [member MapConfig.board_size] 走 [method HexLayout.fit]，就是玩家真正
+##   看到的那套（与窗口大小无关，改屏幕不会换图）；
 ## - 压力尺寸：[MapConfig] 默认上限 4×4 / 54 个顶点，只用于验证生成器在更大图上的
 ##   不变量，这一组不当作实机布局（实测矩形装不下它）。
 
-## 实机可用矩形（Godot 4.7.2 headless 下 map_view 的 _available_rect() 实测值）。
-const DEVICE_RECT := Rect2(Vector2(-39.40317, -20.34126), Vector2(36.14, 50.2))
-## 实机顶点数，应与运行入口打印的数值对照；改地形或 map_config.tres 后同步这里。
+## 实机顶点数，应与运行入口打印的数值对照；改 map_config.tres 后同步这里。
 const DEVICE_NODE_COUNT := 32
 const GAME_CONFIG: MapConfig = preload("res://map/res/data/map_config.tres")
 const CONTENT_POOL: MapContentPool = preload("res://map/res/data/map_content_pool.tres")
@@ -19,8 +17,9 @@ var _failures: Array[String] = []
 
 
 func _init() -> void:
-	var fitted := HexLayout.fit(DEVICE_RECT, GAME_CONFIG)
-	_check_fit(fitted, DEVICE_RECT, GAME_CONFIG, "实机拟合布局")
+	var device_rect := Rect2(-GAME_CONFIG.board_size * 0.5, GAME_CONFIG.board_size)
+	var fitted := HexLayout.fit(device_rect, GAME_CONFIG)
+	_check_fit(fitted, device_rect, GAME_CONFIG, "实机拟合布局")
 	_check_fit_variants(GAME_CONFIG)
 	_check_ceiling(GAME_CONFIG)
 	_run_generation_suite("实机拟合 %d×%d" % [fitted.columns, fitted.rows], fitted, GAME_CONFIG, DEVICE_NODE_COUNT)
