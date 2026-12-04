@@ -1,8 +1,15 @@
-[gd_scene format=3 uid="uid://bbab67ltxqx36"]
+[gd_scene load_steps=4 format=3 uid="uid://bbab67ltxqx36"]
 
-[ext_resource type="PackedScene" uid="uid://w162fq1mrjlm" path="res://collectibles/xie_bei/xie_bei.fbx" id="1_t86sj"]
+[ext_resource type="PackedScene" path="res://collectibles/xie_bei/xie_bei.fbx" id="1_model"]
+[ext_resource type="Texture2D" path="res://collectibles/xie_bei/xie_bei.png" id="2_albedo"]
 
-[node name="xie_bei" unique_id=1351696158 instance=ExtResource("1_t86sj")]
+[sub_resource type="StandardMaterial3D" id="Material_model"]
+albedo_texture = ExtResource("2_albedo")
+texture_filter = 0
+roughness = 1.0
 
-[node name="xie_bei" parent="." index="0" unique_id=247033052]
+[node name="xie_bei" instance=ExtResource("1_model")]
+
+[node name="xie_bei" parent="." index="0"]
 transform = Transform3D(100, 0, 0, 0, -1.1920929e-05, 99.99999, 0, -99.99999, -1.1920929e-05, 0, 0, 0)
+surface_material_override/0 = SubResource("Material_model")

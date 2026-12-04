@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://collectibles/mo_gu/mo_gu.fbx" id="1_model"]
+
+[node name="mo_gu" instance=ExtResource("1_model")]
+
+[node name="mo_gu" parent="." index="0"]

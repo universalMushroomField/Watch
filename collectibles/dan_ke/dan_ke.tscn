@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://collectibles/dan_ke/dan_ke.fbx" id="1_model"]
+
+[node name="dan_ke" instance=ExtResource("1_model")]
+
+[node name="dan_ke" parent="." index="0"]
