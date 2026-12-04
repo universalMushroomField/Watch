@@ -41,7 +41,7 @@ func _test_catalog() -> void:
 			_check(item.card_scene != null, "%s 配置卡面" % name)
 			_check(not item.display_name.is_empty(), "%s 有名称" % name)
 	var pool := CollectionPool.new()
-	_check(pool.catalog.size() >= 14, "收藏品池包含 12 件提案藏品与原有藏品")
+	_check(pool.catalog.size() >= 13, "收藏品池包含 12 件提案藏品与旧哨所徽章")
 	var eye := load("res://collections/data/eye_of_ignorance.tres") as Collectible
 	_check(eye.required_map == 1, "无知之眼限制在喉舌地图")
 	_check(eye.effects.size() == 1 and eye.effects[0].repeat_every_rounds == 2, "无知之眼每 2 回合触发")

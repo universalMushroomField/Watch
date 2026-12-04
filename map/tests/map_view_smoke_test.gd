@@ -166,7 +166,7 @@ func _run() -> void:
 				# Keep this smoke deterministic: the collectible reward must not be a
 				# one-shot that teleports the map while the test is checking settlement.
 				battle.collection_reward.mode = CollectionRewardConfig.Mode.SPECIFIED
-				battle.collection_reward.specified = preload("res://collections/data/field_notes.tres")
+				battle.collection_reward.specified = preload("res://collections/data/shrapnel_shell.tres")
 				for enemy in battle.enemies:
 					enemy.health = 0
 				battle._finish_if_decided()

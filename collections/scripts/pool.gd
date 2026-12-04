@@ -2,7 +2,6 @@ class_name CollectionPool
 extends Node
 
 @export var catalog: Array[Collectible] = [
-	preload("res://collections/data/field_notes.tres"),
 	preload("res://collections/data/field_badge.tres"),
 	preload("res://collections/data/shrapnel_shell.tres"),
 	preload("res://collections/data/guerrilla_helmet.tres"),

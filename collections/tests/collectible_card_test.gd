@@ -3,7 +3,7 @@ extends SceneTree
 ## 收藏品卡面测试：`Collectible.card_scene` 是收藏品可视化的唯一来源，
 ## 奖励卡必须通过该字段取得卡面，而不是自己写死某个模板场景。
 
-const COLLECTIBLE_PATH := "res://collections/data/field_notes.tres"
+const COLLECTIBLE_PATH := "res://collections/data/shrapnel_shell.tres"
 const REWARD_BUTTON_PATH := "res://ui/rewards/reward_button.tscn"
 
 var _failures: Array[String] = []
