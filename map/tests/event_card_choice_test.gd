@@ -119,6 +119,36 @@ func _run() -> void:
 	air_drop_event.queue_free()
 	await process_frame
 
+
+	var bad_event = EVENT_SCENE.instantiate()
+	root.add_child(bad_event)
+	bad_event.player = player
+	var bad_seed := 0
+	while bad_seed < 1000:
+		var probe := RandomNumberGenerator.new()
+		probe.seed = bad_seed
+		if probe.randf() < 0.25:
+			break
+		bad_seed += 1
+	bad_event.rng.seed = bad_seed
+	var before_bad := player.get_deck_size()
+	bad_event._airdrop()
+	await process_frame
+	var bad_popup = get_first_node_in_group("card_choice_popups")
+	_check(bad_popup != null, "空投箱坏结果可展示污染结晶")
+	if bad_popup != null:
+		_check(not (bad_popup.get_node("%Cancel") as Button).visible, "坏牌同样不能返回")
+		var bad_cards = bad_popup.get_node("%Cards").get_children()
+		_check(bad_cards.size() == 1, "坏结果只给污染结晶")
+		if not bad_cards.is_empty():
+			bad_cards[0].pressed.emit()
+			await process_frame
+	_check(player.get_deck_size() == before_bad + 1, "污染结晶加入牌组")
+	if player.get_deck_size() > 0:
+		_check(player.deck.cards[-1].resource_path == "res://map/res/data/events/crystal_residue.tres", "坏结果为污染结晶")
+	bad_event.queue_free()
+	await process_frame
+
 	_finish()
 
 

@@ -3,6 +3,7 @@ extends VBoxContainer
 signal closed
 enum Kind { REMOVE, UPGRADE, THORNS, AIRDROP, SUPPLY, BLOOD }
 const EVENTS := preload("res://map/res/data/events/proposal_events.json")
+const BAD_DROP := preload("res://map/res/data/events/crystal_residue.tres")
 const CARD_CHOICE := preload("res://ui/rewards/card_choice_popup.tscn")
 
 var player: RunPlayerState
@@ -26,7 +27,7 @@ func present(state: RunPlayerState, encounter_seed: int) -> String:
 		Kind.THORNS:
 			_action("穿过荆棘（失去 1 生命，最低保留 1）", _thorns)
 		Kind.AIRDROP:
-			_action("打开空投箱（随机 2 级牌）", _airdrop)
+			_action("打开空投箱（75% 2 级牌，25% 污染）", _airdrop)
 			_action("直接绕过", _finish.bind("你们没有碰空投箱，继续前进。"))
 		Kind.BLOOD:
 			var accept := _action("接受交易（获得 12 晶珀，50% 失去 2 生命）", _blood)
@@ -142,6 +143,10 @@ func _thorns() -> void:
 func _airdrop() -> void:
 	if _choice_open:
 		return
+	# 保留 25% 的坏结果：箱子里直接是污染结晶。
+	if rng.randf() < 0.25:
+		_open_airdrop_choice([BAD_DROP], "空投箱：污染结晶")
+		return
 	var pool: Array[CardData] = []
 	for card in player.deck.reward_pool:
 		if card != null and card.level == 2 and not pool.has(card):
@@ -154,6 +159,11 @@ func _airdrop() -> void:
 		var index := rng.randi_range(0, pool.size() - 1)
 		cards.append(pool[index])
 		pool.remove_at(index)
+	_open_airdrop_choice(cards, "空投箱：选择一张 2 级牌")
+
+
+## 空投箱不提供返回：点击卡牌直接领取。坏牌也走同一个不可取消的选择框。
+func _open_airdrop_choice(cards: Array[CardData], title: String) -> void:
 	var popup := CARD_CHOICE.instantiate()
 	var tree := get_tree()
 	var host: Node = tree.current_scene if tree.current_scene != null else tree.root
@@ -164,8 +174,7 @@ func _airdrop() -> void:
 		_choice_open = false
 		player.add_card(card)
 		_finish("你们从空投箱里找到了「%s」，加入牌组。" % card.display_name))
-	# 打开箱子就是领取决定：不提供返回按钮，点击卡牌直接领取。
-	popup.present(cards, "空投箱：选择一张 2 级牌", false, false)
+	popup.present(cards, title, false, false)
 
 
 func _blood() -> void:
