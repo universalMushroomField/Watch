@@ -44,7 +44,7 @@ func populate(player: RunPlayerState, encounter_seed: int, pool: CollectionPool,
 	var amount := rng.randi_range(POOL.battle_gold_min, POOL.battle_gold_max)
 	_offer("物资", "%s × %d" % [GameText.shared().currency_name, amount], AMBER, player.add_gold.bind(amount))
 	if not player.deck.reward_pool.is_empty():
-		var cards := _pick_cards(player.deck.reward_pool, rng, 3)
+		var cards := pick_cards(player.deck.reward_pool, rng, 3)
 		if not cards.is_empty():
 			var placeholder := CardData.new()
 			placeholder.display_name = "三选一"
@@ -58,7 +58,7 @@ func populate(player: RunPlayerState, encounter_seed: int, pool: CollectionPool,
 
 
 ## 从奖励池中抽取 [param count] 张互不相同的牌。
-func _pick_cards(source: Array[CardData], rng: RandomNumberGenerator, count: int) -> Array[CardData]:
+static func pick_cards(source: Array[CardData], rng: RandomNumberGenerator, count: int) -> Array[CardData]:
 	var candidates: Array[CardData] = []
 	for card in source:
 		if card != null and not candidates.has(card):

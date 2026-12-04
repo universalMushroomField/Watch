@@ -26,6 +26,7 @@ var encounter_rng := RandomNumberGenerator.new()
 var debug_free_move := false
 var extreme_steps := 0.0
 var stage_changed := false
+var location_pending := false
 var _hub_support_used := false
 var _visited_ids := {}
 
@@ -41,6 +42,7 @@ func generate(act_seed: int) -> void:
 	encounter_rng.seed = act_seed
 	graph = MapGenerator.new(config, layout).generate(act_seed)
 	_visited_ids.clear()
+	location_pending = false
 	_hub_support_used = false
 	current_id = graph.start_id
 	_mark_visited(current_id)
@@ -145,6 +147,9 @@ func travel_to(node_id: int) -> bool:
 	var previous_stage := get_extreme_stage()
 	current_id = node_id
 	var node := graph.get_node_by_id(node_id)
+	if node.type == MapNode.Type.SHOP:
+		node.shop_state.erase("visit")
+	location_pending = node.type in [MapNode.Type.SHOP, MapNode.Type.HUB, MapNode.Type.SUPPORT]
 	if node.visited:
 		if origin.type != MapNode.Type.HUB or node.type != MapNode.Type.HUB:
 			extreme_steps += 0.5
@@ -156,7 +161,9 @@ func travel_to(node_id: int) -> bool:
 	stage_changed = previous_stage != get_extreme_stage()
 	if enemy_pool and node.type in [MapNode.Type.BATTLE, MapNode.Type.ELITE, MapNode.Type.BOSS]:
 		node.enemy_group = enemy_pool.choose(get_extreme_stage(), node.type, encounter_rng)
+	node.support_available = node.type == MapNode.Type.SUPPORT
 	if node.type == MapNode.Type.HUB and not _hub_support_used:
+		node.support_available = true
 		_hub_support_used = true
 		first_hub_activated.emit(node)
 	decay_changed.emit(get_decay_ratio())
@@ -217,6 +224,7 @@ func to_dict() -> Dictionary:
 		"config": config.resource_path if config != null else "",
 		"current_id": current_id,
 		"extreme_steps": extreme_steps,
+		"location_pending": location_pending,
 		"hub_support_used": _hub_support_used,
 		"visited_ids": _visited_ids.keys(),
 		"enemy_pool": enemy_pool.resource_path if enemy_pool != null else "",
@@ -242,11 +250,21 @@ static func from_dict(data: Dictionary) -> MapRun:
 	run.current_id = int(data.get("current_id", -1))
 	if graph.get_node_by_id(run.current_id) == null:
 		return null
+	var start := graph.get_node_by_id(graph.start_id)
+	if start != null:
+		start.type = MapNode.Type.START
+	run.location_pending = data.get("location_pending", run.get_current_node().type in [MapNode.Type.SHOP, MapNode.Type.HUB, MapNode.Type.SUPPORT])
 	run.extreme_steps = maxf(float(data.get("extreme_steps", 0)), 0.0)
 	run._hub_support_used = bool(data.get("hub_support_used", false))
 	run._visited_ids.clear()
 	for node_id in data.get("visited_ids", []):
 		run._visited_ids[int(node_id)] = true
+	if not data.has("location_pending") and run._hub_support_used:
+		for id in run._visited_ids:
+			var old_node := graph.get_node_by_id(id)
+			if old_node != null and old_node.type == MapNode.Type.HUB:
+				old_node.support_available = true
+				break
 	var pool_path := String(data.get("enemy_pool", ""))
 	if not pool_path.is_empty():
 		run.enemy_pool = load(pool_path) as EnemyPool

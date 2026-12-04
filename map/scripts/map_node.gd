@@ -2,6 +2,7 @@
 class_name MapNode
 extends RefCounted
 
+var support_available := false
 var shop_state := {}
 var enemy_group: EnemyGroup
 
@@ -16,10 +17,12 @@ enum Type {
 	BOSS,
 	HUB,
 	EXPLORED,
+	SUPPORT,
 }
 
 const TYPE_LABELS := {
 	Type.START: "起点",
+	Type.SUPPORT: "支援",
 	Type.BATTLE: "战斗",
 	Type.ELITE: "精英战斗",
 	Type.EVENT: "未知事件",
@@ -32,6 +35,7 @@ const TYPE_LABELS := {
 
 const TYPE_SHORT_LABELS := {
 	Type.START: "起",
+	Type.SUPPORT: "援",
 	Type.BATTLE: "战",
 	Type.ELITE: "精",
 	Type.EVENT: "事",
@@ -75,7 +79,7 @@ func has_repeatable_content() -> bool:
 
 
 func finish_exploration() -> void:
-	if visited and not has_repeatable_content():
+	if visited and type != Type.START and not support_available and not has_repeatable_content():
 		type = Type.EXPLORED
 		enemy_group = null
 
@@ -106,6 +110,7 @@ func to_dict() -> Dictionary:
 		"vertex": [vertex.x, vertex.y],
 		"neighbor_ids": neighbor_ids.duplicate(),
 		"visited": visited,
+		"support_available": support_available,
 		"shop_state": shop_state.duplicate(true),
 		"enemy_group": _enemy_group_to_dict(),
 	}
@@ -120,6 +125,7 @@ static func from_dict(data: Dictionary) -> MapNode:
 	var vertex_data = data.get("vertex", [])
 	if vertex_data is Array and vertex_data.size() >= 2:
 		node.vertex = Vector2i(int(vertex_data[0]), int(vertex_data[1]))
+	node.support_available = bool(data.get("support_available", false))
 	node.shop_state = data.get("shop_state", {}).duplicate(true)
 	node.visited = bool(data.get("visited", false))
 	node.neighbor_ids.clear()

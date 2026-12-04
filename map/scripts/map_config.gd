@@ -28,6 +28,7 @@ const DEFAULT_HEX_RADIUS := 4.2
 @export_group("Node Types")
 ## 枢纽占位数量。
 @export var hub_count: int = 2
+@export var support_count: int = 1
 ## 精英战数量。
 @export var elite_count: int = 2
 ## 商店数量。

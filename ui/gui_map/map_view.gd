@@ -75,6 +75,8 @@ func _ready() -> void:
 	SaveManager.autosave_run(run_state)
 	if run_state.battle_pending and run.get_current_node().enemy_group != null:
 		_start_battle()
+	elif run.location_pending:
+		_enter_content(run.get_current_node(), true)
 
 
 func _apply_region_art() -> void:
@@ -149,7 +151,7 @@ func _show_stage_notice(after_close := Callable()) -> void:
 			after_close.call())
 
 
-func _enter_content(node: MapNode) -> void:
+func _enter_content(node: MapNode, resume := false) -> void:
 	# 每次进入节点选择界面先落一次自动存档。
 	SaveManager.autosave_run(run_state)
 	if node.enemy_group != null:
@@ -162,18 +164,34 @@ func _enter_content(node: MapNode) -> void:
 		var panel := content.instantiate()
 		_choices.add_child(panel)
 		if is_shop and panel.has_method("present"):
-			panel.closed.connect(_close_panel, CONNECT_ONE_SHOT)
+			panel.closed.connect(_finish_location, CONNECT_ONE_SHOT)
 			panel.shop_changed.connect(SaveManager.autosave_run.bind(run_state))
-			panel.present(run_state.player, run_state.collection_pool, node.shop_state)
+			panel.present(run_state.player, run_state.collection_pool, node.shop_state, resume)
 			return
 		if node.type == MapNode.Type.EVENT and panel.has_method("present"):
 			panel.closed.connect(_finish_location, CONNECT_ONE_SHOT)
 			_panel_title.text = panel.present(run_state.player, run_state.encounter_seed())
 			return
+	if node.support_available:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = run_state.get_reward_seed(node.id)
+		var cards := preload("res://ui/rewards/settlement.gd").pick_cards(run_state.player.deck.reward_pool, rng, 3)
+		for card in cards:
+			var button := _add_action("领取「%s」" % card.display_name, _claim_support.bind(node, card))
+			button.tooltip_text = card.description
+		_add_action("跳过支援", _finish_location)
+		return
 	_add_action(GameText.shared().close_panel_action, _finish_location)
 
 
+func _claim_support(node: MapNode, card: CardData) -> void:
+	if run.location_pending and node.support_available and run_state.player.add_card(card):
+		_finish_location()
+
+
 func _finish_location() -> void:
+	run.location_pending = false
+	run.get_current_node().support_available = false
 	run.get_current_node().finish_exploration()
 	_close_panel()
 	SaveManager.autosave_run(run_state)

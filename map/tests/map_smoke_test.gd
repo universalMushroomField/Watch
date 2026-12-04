@@ -256,7 +256,7 @@ func _signature(graph: MapGraph) -> String:
 func _check_layout(graph: MapGraph, label: String) -> void:
 	var start := graph.get_node_by_id(graph.start_id)
 	var boss := graph.get_node_by_id(graph.boss_id)
-	if start == null or start.type != MapNode.Type.EXPLORED or not start.get_short_label().is_empty() or boss == null or boss.type != MapNode.Type.BOSS:
+	if start == null or start.type != MapNode.Type.START or start.get_short_label() != "起" or boss == null or boss.type != MapNode.Type.BOSS:
 		_failures.append(label + "缺少起点或 Boss")
 		return
 	var vertices := {}

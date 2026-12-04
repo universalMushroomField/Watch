@@ -160,6 +160,7 @@ func _assign_types(graph: MapGraph) -> void:
 	pool = _assign_type(pool, MapNode.Type.SHOP, config.shop_count)
 	pool = _assign_type(pool, MapNode.Type.REST, config.rest_count)
 	pool = _assign_elites(pool, config.elite_count)
+	pool = _assign_type(pool, MapNode.Type.SUPPORT, config.support_count)
 
 	for node in pool:
 		if _rng.randf() < config.event_ratio:
