@@ -1,14 +1,21 @@
-[gd_resource type="StandardMaterial3D" format=3 uid="uid://b7eyhufeq08n8"]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b7eyhufeq08n8"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_6vd2c"]
+[ext_resource type="Shader" path="res://public/shaders/collections/living_amber.gdshader" id="1_shader"]
 
 [resource]
-next_pass = SubResource("ShaderMaterial_6vd2c")
-albedo_color = Color(0.65882353, 0.25490196, 0.30196078, 1)
-metallic_specular = 0.85
-roughness = 0.055
-clearcoat_enabled = true
-clearcoat = 0.85
-clearcoat_roughness = 0.05
-refraction_enabled = true
-refraction_scale = 0.035
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/amber_color = Color(0.56078434, 0.15294118, 0.03137255, 1)
+shader_parameter/amber_light = Color(1, 0.5882353, 0.15294118, 1)
+shader_parameter/amber_deep = Color(0.14117648, 0.019607844, 0.003921569, 1)
+shader_parameter/opacity = 0.66
+shader_parameter/metallic = 0.0
+shader_parameter/smoothness = 0.95
+shader_parameter/vein_color = Color(1, 0.69803923, 0.23137255, 1)
+shader_parameter/vein_scale = 3.2
+shader_parameter/vein_strength = 0.42
+shader_parameter/inner_glow = 0.62
+shader_parameter/shimmer_speed = 0.08
+shader_parameter/fresnel_color = Color(1, 0.7372549, 0.3019608, 1)
+shader_parameter/fresnel_border = 3.0
+shader_parameter/fresnel_power = 0.55
