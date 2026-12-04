@@ -351,6 +351,24 @@ func node_at_screen(screen_position: Vector2) -> MapNode:
 	return best
 
 
+## 地点在屏幕上的矩形，引导关高亮用；地点不存在或在相机背后时为空矩形。
+func get_node_screen_rect(node_id: int) -> Rect2:
+	if run == null or run.graph == null or camera == null:
+		return Rect2()
+	var node := run.graph.get_node_by_id(node_id)
+	var location := get_location(node_id)
+	if node == null or location == null:
+		return Rect2()
+	var holder: Node3D = location.interaction
+	var position := holder.global_position
+	if camera.is_position_behind(position):
+		return Rect2()
+	var screen := camera.unproject_position(position)
+	var radius_point := position + camera.global_basis.x.normalized() * layout.hex_radius
+	var radius := clampf(screen.distance_to(camera.unproject_position(radius_point)) * 0.35, 18.0, 40.0)
+	return Rect2(screen - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
+
+
 ## 地形和相机共同决定、棋盘可以摆放到哪里（世界 XZ）。只用于居中，不参与布局计算。
 func _available_rect(config: MapConfig) -> Rect2:
 	var rect := _terrain_rect().grow(-maxf(config.board_margin, 0.0))

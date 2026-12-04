@@ -98,6 +98,13 @@ func _hide_intent(_character: Character) -> void:
 	_intent_view.hide()
 
 
+## 意图标签在屏幕上的矩形，引导关高亮用；没有意图时为空矩形。
+func get_intent_rect() -> Rect2:
+	if _intent_view == null or not _intent_view.is_visible_in_tree():
+		return Rect2()
+	return _intent_view.get_global_transform_with_canvas() * _intent_view.get_rect()
+
+
 ## 每个敌方回合只结算一次行动，成功后切换到后继状态。
 func take_turn(target: Character, sequence: CardSequence, processor: EffectProcessor = null) -> bool:
 	if health <= 0 or not is_instance_valid(target) or target.health <= 0:

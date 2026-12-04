@@ -1,0 +1,392 @@
+## 引导关的步骤驱动。
+##
+## 挂在一局引导关的 [RunState] 下：读地图与战斗的当前状态推进步骤，把文案和高亮
+## 交给 [TutorialOverlay]，并在讲解类步骤上暂时挡住不该做的操作。所有文案来自
+## [GameText]；高亮矩形由各界面自己算（[method FightingGui.get_focus_rects]、
+## [method MapHexLayer.get_node_screen_rect]、[method Enemy.get_intent_rect]），
+## 找不到目标时只显示文案，不中断流程。
+class_name TutorialDirector
+extends Node
+
+## 引导流程结束（完成或跳过），随后由玩家进入正式局。
+signal finished
+
+const OVERLAY := preload("res://tutorial/templates/tutorial_overlay.tscn")
+## 步骤条件都读当前状态，不需要每帧判断。
+const POLL_INTERVAL := 0.12
+
+## 步骤顺序即推进顺序，[method _next_step] 按这个顺序往下走。
+enum Step {
+	MAP_FORWARD,
+	BATTLE_INTENT,
+	FREE_PLAY,
+	COST_PLAY,
+	END_TURN,
+	SETTLEMENT,
+	MAP_SECOND,
+	SECOND_BATTLE,
+	FINISH,
+}
+
+const TOTAL_STEPS := 9
+## 「先看清敌人再动手」这类步骤需要玩家点「继续」。
+const ACK_STEPS := [Step.BATTLE_INTENT]
+
+var run_state: RunState
+
+var _overlay: TutorialOverlay
+var _map_view: Control
+var _fight: BaseFight
+var _gui: FightingGui
+var _step: Step = Step.MAP_FORWARD
+var _poll := 0.0
+var _free_plays := 0
+var _costed_plays := 0
+var _targeted_plays := 0
+var _round_at_entry := 0
+var _settlement_seen := false
+var _completed := false
+
+
+func _ready() -> void:
+	if run_state == null:
+		push_warning("引导导演没有绑定单局状态，引导关不会推进。")
+		set_process(false)
+		return
+	_map_view = run_state.get_node_or_null("UI/MapView") as Control
+	_overlay = OVERLAY.instantiate() as TutorialOverlay
+	add_child(_overlay)
+	_overlay.continued.connect(_on_continued)
+	_overlay.skipped.connect(_finish)
+	_enter(Step.MAP_FORWARD)
+
+
+func _process(delta: float) -> void:
+	if _completed:
+		return
+	_poll += delta
+	if _poll < POLL_INTERVAL:
+		return
+	_poll = 0.0
+	if run_state.player != null and run_state.player.health <= 0:
+		_abort()
+		return
+	_sync_fight()
+	# 手牌一直在变，「能不能结束回合」要跟着重算。
+	_apply_gate()
+	_overlay.set_highlights(_highlights())
+	if _is_step_done():
+		if _step == Step.FINISH:
+			_complete()
+		else:
+			_enter(_next_step())
+
+
+## 当前步骤是否已经做完。讲解类步骤永远返回 false，靠「继续」推进。
+func _is_step_done() -> bool:
+	if _step in ACK_STEPS:
+		return false
+	match _step:
+		Step.MAP_FORWARD, Step.MAP_SECOND:
+			return is_instance_valid(_fight)
+		Step.FREE_PLAY:
+			return _free_plays > 0 or not is_instance_valid(_fight)
+		Step.COST_PLAY:
+			return _costed_plays > 0 or not is_instance_valid(_fight)
+		Step.END_TURN:
+			return not is_instance_valid(_fight) or _fight.round_count > _round_at_entry
+		Step.SETTLEMENT, Step.FINISH:
+			return _settlement_gone()
+		Step.SECOND_BATTLE:
+			return _targeted_plays > 0 or not is_instance_valid(_fight)
+	return false
+
+
+func _next_step() -> Step:
+	match _step:
+		Step.MAP_FORWARD:
+			return Step.BATTLE_INTENT
+		Step.BATTLE_INTENT:
+			return Step.FREE_PLAY
+		Step.FREE_PLAY:
+			return Step.COST_PLAY
+		Step.COST_PLAY:
+			return Step.END_TURN
+		Step.END_TURN:
+			return Step.SETTLEMENT
+		Step.SETTLEMENT:
+			return Step.MAP_SECOND
+		Step.MAP_SECOND:
+			return Step.SECOND_BATTLE
+		Step.SECOND_BATTLE:
+			return Step.FINISH
+	return Step.FINISH
+
+
+func _enter(step: Step) -> void:
+	_step = step
+	_free_plays = 0
+	_costed_plays = 0
+	_targeted_plays = 0
+	_round_at_entry = _fight.round_count if is_instance_valid(_fight) else 0
+	_settlement_seen = _settlement_node() != null
+	_apply_gate()
+	_overlay.show_step(_step + 1, TOTAL_STEPS, _step_text(), _highlights(), _step in ACK_STEPS)
+
+
+func _on_continued() -> void:
+	if _completed:
+		_start_real_run()
+		return
+	_enter(_next_step())
+
+
+## 讲解文案。文字全部来自 [GameText]，这里只决定「哪一步用哪一条」。
+func _step_text() -> String:
+	var copy := GameText.shared()
+	match _step:
+		Step.MAP_FORWARD:
+			return copy.tutorial_map_forward
+		Step.BATTLE_INTENT:
+			return copy.tutorial_battle_intent
+		Step.FREE_PLAY:
+			return copy.tutorial_free_play
+		Step.COST_PLAY:
+			return copy.tutorial_cost_play
+		Step.END_TURN:
+			return copy.tutorial_end_turn
+		Step.SETTLEMENT:
+			return copy.tutorial_settlement
+		Step.MAP_SECOND:
+			return copy.tutorial_map_second
+		Step.SECOND_BATTLE:
+			return copy.tutorial_second_battle
+		Step.FINISH:
+			return copy.tutorial_finish
+	return ""
+
+
+## 当前步骤要留亮的区域。
+func _highlights() -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	match _step:
+		Step.MAP_FORWARD, Step.MAP_SECOND:
+			return _map_highlights()
+		Step.BATTLE_INTENT, Step.SECOND_BATTLE:
+			return _intent_highlights()
+		Step.FREE_PLAY:
+			_push_rect(result, _gui_rect(&"hand"))
+			_push_rect(result, _gui_rect(&"play_zone"))
+		Step.COST_PLAY:
+			_push_rect(result, _gui_rect(&"sequence_bar"))
+			_push_rect(result, _gui_rect(&"hand"))
+		Step.END_TURN:
+			_push_rect(result, _gui_rect(&"end_turn"))
+		Step.SETTLEMENT, Step.FINISH:
+			var settlement := _settlement_node()
+			if settlement != null:
+				_push_rect(result, _rect_of(settlement))
+	return result
+
+
+func _push_rect(target: Array[Rect2], rect: Rect2) -> void:
+	if rect.size.x > 1.0 and rect.size.y > 1.0:
+		target.append(rect)
+
+
+## 地图上可前往的下一个地点。
+func _map_highlights() -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	if not is_instance_valid(_map_view) or run_state.map == null:
+		return result
+	if not _map_view.has_method("get_hex_layer"):
+		return result
+	var layer: Variant = _map_view.call("get_hex_layer")
+	if layer == null or not layer.has_method("get_node_screen_rect"):
+		return result
+	for node in run_state.map.get_reachable_nodes():
+		var rect: Rect2 = layer.call("get_node_screen_rect", node.id)
+		if rect.size.x > 1.0:
+			_push_rect(result, rect)
+			break
+	return result
+
+
+## 敌人头顶的意图标签。
+func _intent_highlights() -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	if not is_instance_valid(_fight):
+		return result
+	for enemy in _fight.enemies:
+		if is_instance_valid(enemy) and enemy.health > 0:
+			_push_rect(result, enemy.get_intent_rect())
+	return result
+
+
+func _gui_rect(key: StringName) -> Rect2:
+	if not is_instance_valid(_gui):
+		return Rect2()
+	var rects: Dictionary = _gui.get_focus_rects()
+	return rects.get(key, Rect2())
+
+
+func _rect_of(control: Control) -> Rect2:
+	if control == null or not control.is_visible_in_tree():
+		return Rect2()
+	return control.get_global_transform_with_canvas() * control.get_rect()
+
+
+## 战斗实例换了就重新绑定：拖放限制和出牌信号都挂在战斗界面上。
+func _sync_fight() -> void:
+	var fight := run_state.fight_system
+	if fight == _fight and (_fight == null or _gui != null):
+		return
+	if is_instance_valid(_gui) and _gui.card_played.is_connected(_on_card_played):
+		_gui.card_played.disconnect(_on_card_played)
+	_fight = fight
+	_gui = null
+	if is_instance_valid(_fight) and _fight.fight_ui is FightingGui:
+		_gui = _fight.fight_ui as FightingGui
+		_gui.card_played.connect(_on_card_played)
+	_apply_gate()
+
+
+## 按当前步骤限制可打出的牌，并决定「结束回合」能不能点。
+func _apply_gate() -> void:
+	if not is_instance_valid(_gui):
+		return
+	match _step:
+		Step.BATTLE_INTENT:
+			_gui.play_gate = _deny_card
+		Step.FREE_PLAY:
+			_gui.play_gate = _gate_free_card
+		Step.COST_PLAY:
+			_gui.play_gate = _gate_costed_card
+		_:
+			_gui.play_gate = Callable()
+	_gui.set_end_turn_enabled(_end_turn_allowed())
+
+
+func _deny_card(_instance: CardInstance) -> bool:
+	return false
+
+
+func _gate_free_card(instance: CardInstance) -> bool:
+	return instance != null and instance.card != null and instance.card.sequence_cost.is_empty()
+
+
+func _gate_costed_card(instance: CardInstance) -> bool:
+	return instance != null and instance.card != null and not instance.card.sequence_cost.is_empty()
+
+
+## 手里还有能打的牌时不允许结束回合；否则（凑不出费用）放行，避免卡死。
+func _end_turn_allowed() -> bool:
+	match _step:
+		Step.END_TURN, Step.SECOND_BATTLE, Step.FINISH:
+			return true
+		Step.FREE_PLAY:
+			return not _has_playable(func(card: CardData) -> bool: return card.sequence_cost.is_empty())
+		Step.COST_PLAY:
+			return not _has_playable(func(card: CardData) -> bool: return not card.sequence_cost.is_empty())
+	return false
+
+
+func _has_playable(match_card: Callable) -> bool:
+	if not is_instance_valid(_gui) or _gui.card_manager == null:
+		return false
+	var hand := _gui.card_manager.hand
+	for index in hand.size():
+		var instance: CardInstance = hand[index]
+		if instance == null or instance.card == null:
+			continue
+		if not match_card.call(instance.card):
+			continue
+		if not _gui.card_manager.get_play_positions(index).is_empty():
+			return true
+	return false
+
+
+func _on_card_played(instance: CardInstance) -> void:
+	if instance == null or instance.card == null:
+		return
+	if instance.card.sequence_cost.is_empty():
+		_free_plays += 1
+	else:
+		_costed_plays += 1
+	if instance.card.requires_target():
+		_targeted_plays += 1
+
+
+## 结算界面出现过又离开，说明玩家已经选完奖励回到地图。
+func _settlement_gone() -> bool:
+	if _settlement_node() != null:
+		_settlement_seen = true
+		return false
+	return _settlement_seen
+
+
+func _settlement_node() -> Control:
+	if not is_inside_tree():
+		return null
+	return get_tree().get_first_node_in_group("settlement") as Control
+
+
+func _complete() -> void:
+	if _completed:
+		return
+	_completed = true
+	_mark_seen()
+	var copy := GameText.shared()
+	_overlay.show_message(copy.tutorial_complete_title, copy.tutorial_complete_body, copy.tutorial_complete_action)
+	finished.emit()
+
+
+## 「跳过引导」：直接进正式局，同样记为已看过。
+func _finish() -> void:
+	if _completed:
+		return
+	_completed = true
+	_mark_seen()
+	finished.emit()
+	_start_real_run()
+
+
+## 记下「已看过引导」。这里用 /root 取单例而不是直接写名字，免得这个脚本在
+## 解析阶段就依赖自动加载（headless 测试在单例注册之前就会编译它）。
+func _mark_seen() -> void:
+	var settings := get_node_or_null("/root/SettingsManager")
+	if settings == null:
+		push_warning("找不到 SettingsManager，引导标记没写入。")
+		return
+	settings.set_value("gameplay/tutorial_done", true)
+
+
+## 教学局战败：收起引导，交给地图视图显示原本的失败面板。
+func _abort() -> void:
+	if _completed:
+		return
+	_completed = true
+	_overlay.hide_all()
+
+
+## 用同一个角色开正式局。教学局不写档，正式局才记录开局。
+func _start_real_run() -> void:
+	# 单存档下重玩引导不能踩掉正在进行的这一局，直接回主菜单让人继续。
+	var save_manager := get_node_or_null("/root/SaveManager")
+	if save_manager != null and bool(save_manager.has_run()):
+		get_tree().change_scene_to_file("res://ui/start_menu/start_menu.tscn")
+		return
+	var path := run_state.character_scene_path
+	if path.is_empty() and run_state.player_character != null:
+		path = run_state.player_character.scene_file_path
+	var character := load(path) as PackedScene if not path.is_empty() else null
+	if character == null:
+		push_warning("引导关结束时找不到角色场景：%s" % path)
+		get_tree().change_scene_to_file("res://ui/character_select/character_select.tscn")
+		return
+	# 同样用运行时 load，避免解析期依赖角色选择脚本（它用 SaveManager/SeedGenerator）。
+	var select_script := load("res://ui/character_select/character_select.gd") as GDScript
+	if select_script == null:
+		push_warning("引导关结束时找不到角色选择脚本。")
+		return
+	select_script.begin_run(get_tree(), character, false)

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyGroup" format=3]
+
+[ext_resource type="Script" path="res://fight/encounters/group.gd" id="1_group"]
+[ext_resource type="PackedScene" path="res://character/templates/mobs/slime_mold.tscn" id="2_mold"]
+
+[resource]
+script = ExtResource("1_group")
+attack_budget = 2
+armor_budget = 2
+enemies = Array[PackedScene]([ExtResource("2_mold")])

@@ -17,6 +17,10 @@ var slide_progress := 0.0:
 			var fraction := smoothstep(0.12 * i, 0.76 + 0.12 * i, value)
 			moving_cards[i].position.x = lerpf(starts[i], ends[i], fraction)
 
+func _ready() -> void:
+	# 引导关靠这个分组找到结算界面并把它高亮。
+	add_to_group("settlement")
+
 func _close_gap() -> void:
 	# 保留正在播放的实际位置，避免停止动画时重新采样旧起点。
 	$Motion.stop(true)

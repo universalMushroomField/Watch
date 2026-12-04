@@ -160,3 +160,28 @@ static func shared() -> GameText:
 		push_warning("找不到文案资源 %s，界面文字会缺。" % DEFAULT_PATH)
 		_shared = GameText.new()
 	return _shared
+
+
+## ---- 引导关 ----
+## 步骤进度，例如「引导 1/9」。
+@export var tutorial_step_format: String
+@export var tutorial_continue: String
+@export var tutorial_skip: String
+@export var tutorial_map_forward: String
+@export var tutorial_battle_intent: String
+@export var tutorial_free_play: String
+@export var tutorial_cost_play: String
+@export var tutorial_end_turn: String
+@export var tutorial_settlement: String
+@export var tutorial_map_second: String
+@export var tutorial_second_battle: String
+@export var tutorial_finish: String
+@export var tutorial_complete_title: String
+@export var tutorial_complete_body: String
+@export var tutorial_complete_action: String
+## 开始菜单上的「重玩引导」。
+@export var tutorial_replay: String
+## 设置里的「重置游戏进度」。
+@export var reset_progress_action: String
+@export var reset_progress_confirm: String
+@export var reset_progress_done: String

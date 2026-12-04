@@ -1,4 +1,8 @@
+class_name CharacterSelect
 extends Control
+
+## 从「重玩引导」进来时为 true，忽略「已看过引导」的标记。
+static var force_tutorial := false
 
 const CARD_PREVIEW := preload("res://shop/scripts/product_button.gd")
 const RUN := preload("res://run/templates/run.tscn")
@@ -23,7 +27,10 @@ func _ready() -> void:
 		%Roster.add_child(button)
 		character.free()
 	%Confirm.pressed.connect(_confirm)
-	%Back.pressed.connect(func(): get_tree().change_scene_to_file("res://ui/start_menu/start_menu.tscn"))
+	%Back.pressed.connect(func() -> void:
+		# 取消选择时也取消「重玩引导」的意图，否则下次「开始游戏」还会进引导。
+		force_tutorial = false
+		get_tree().change_scene_to_file("res://ui/start_menu/start_menu.tscn"))
 	%RandomSeedButton.pressed.connect(_on_random_seed_pressed)
 	%SeedInput.text = SeedGenerator.format_seed(SeedGenerator.run_seed)
 	if %Roster.get_child_count() > 0:
@@ -61,13 +68,23 @@ func _confirm() -> void:
 		SeedGenerator.randomize_run_seed()
 	else:
 		SeedGenerator.set_run_seed(seed_value)
+	begin_run(get_tree(), selected, force_tutorial or not bool(SettingsManager.get_value("gameplay/tutorial_done")))
+	force_tutorial = false
+
+
+## 开一局。引导关和正式局的差别只有三处：标记位、不写档、固定教学地图。
+## [param tree] 由调用方给，这样引导导演也能在流程中间直接开正式局。
+static func begin_run(tree: SceneTree, character: PackedScene, tutorial: bool) -> void:
 	var run := RUN.instantiate() as RunState
 	run.run_seed = SeedGenerator.run_seed
-	run.player_character = selected.instantiate() as CharacterSelectable
+	run.tutorial = tutorial
+	run.character_scene_path = character.resource_path
+	run.player_character = character.instantiate() as CharacterSelectable
 	if run.player_character.sprite != null:
 		run.player_character.sprite.hide()
 	run.add_child(run.player_character)
 	# 等单局节点进入场景树、地图视图完成初始化后再记录开局并写档，
-	# 否则会先写入一份没有地图和玩家的半成品存档。
-	run.ready.connect(func() -> void: SaveManager.begin_run(run), CONNECT_ONE_SHOT)
-	get_tree().change_scene_to_node(run)
+	# 否则会先写入一份没有地图和玩家的半成品存档。引导关不写档。
+	if not tutorial:
+		run.ready.connect(func() -> void: SaveManager.begin_run(run), CONNECT_ONE_SHOT)
+	tree.change_scene_to_node(run)

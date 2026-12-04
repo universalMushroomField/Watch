@@ -16,6 +16,7 @@
 | 收集品 | 局内已接入战斗与奖励结算，不进入单局存档 | `collections/` | [docs/收集品与局外养成.md](docs/收集品与局外养成.md) |
 | 藏品图标 2D 化 | 模板与回归测试已实现，3 个图标，未接入界面 | `collections/templates/` `collections/tests/` | [docs/模型2D化.md](docs/模型2D化.md) |
 | 局外养成与存档 | 已实现：局外档案 + 唯一自动单局（收集品除外） | `save/` `settings/` | [docs/存档与设置.md](docs/存档与设置.md) |
+| 引导关 | 已实现：手写教学地图 + 9 步引导，首次开局自动进入，可重玩可跳过 | `tutorial/` | [docs/引导关.md](docs/引导关.md) |
 
 美术、音效、文案与数值的缺口汇总在 [docs/资源需求.md](docs/资源需求.md)；现在每个数是多少、在哪改、有没有生效，查 [docs/数值表.md](docs/数值表.md)。
 
@@ -109,6 +110,7 @@ godot --headless --path . -s res://public/tests/art_palette_test.gd
 | [docs/事件系统.md](docs/事件系统.md) | 六类提案事件、卡牌选择与数值 |
 | [docs/收集品与局外养成.md](docs/收集品与局外养成.md) | 收集品数据与触发点、局外评价与解锁 |
 | [docs/存档与设置.md](docs/存档与设置.md) | 局外档案与唯一单局、种子规则、设置键、暂停与进入节点前自动存档 |
+| [docs/引导关.md](docs/引导关.md) | 教学地图、9 步流程与锁定规则、不写档、高亮与文案 |
 | [docs/模型2D化.md](docs/模型2D化.md) | 3D 模型渲染成 sprite 的两场景结构、取景标定、新增步骤与回流测试 |
 | [docs/色板工具.md](docs/色板工具.md) | 色板编辑器、OKLab 映射测试页、导出流程与色板下标注意事项 |
 | [docs/资源需求.md](docs/资源需求.md) | 文案、美术、音效、数值需求与阻塞项 |

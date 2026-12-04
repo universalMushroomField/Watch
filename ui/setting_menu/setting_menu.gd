@@ -7,6 +7,8 @@ extends Control
 
 signal closed
 
+const CONFIRM_DIALOG_SCENE := preload("res://ui/confirm_dialog/confirm_dialog.tscn")
+
 const SCHEMA := [
 	{
 		"title": "音频",
@@ -53,6 +55,8 @@ var _controls := {}
 var _value_labels := {}
 var _option_values := {}
 var _syncing := false
+## 「重置游戏进度」下面的提示，重置成功后显示。
+var _reset_hint: Label
 
 
 func _ready() -> void:
@@ -65,6 +69,7 @@ func _ready() -> void:
 	if reset_button == null:
 		reset_button = get_node_or_null("Overlay/Panel/Margin/VBox/Buttons/Reset")
 	_build()
+	_build_progress_reset()
 	if close_button != null:
 		close_button.pressed.connect(close)
 	if reset_button != null:
@@ -260,6 +265,43 @@ func _update_slider_label(key: String, value: float, item: Dictionary) -> void:
 
 func _on_reset_pressed() -> void:
 	SettingsManager.reset_to_defaults()
+
+
+## 「重置游戏进度」：清掉存档和「已看过引导」，设置项本身不动。
+func _build_progress_reset() -> void:
+	if custom_settings_container == null:
+		return
+	var button := Button.new()
+	button.text = GameText.shared().reset_progress_action
+	button.pressed.connect(_on_reset_progress_pressed)
+	custom_settings_container.add_child(button)
+	_reset_hint = Label.new()
+	_reset_hint.name = "ResetHint"
+	_reset_hint.visible = false
+	_reset_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	custom_settings_container.add_child(_reset_hint)
+
+
+func _on_reset_progress_pressed() -> void:
+	if get_node_or_null("ProgressResetDialog") != null:
+		return
+	var dialog := CONFIRM_DIALOG_SCENE.instantiate() as ConfirmDialog
+	dialog.name = "ProgressResetDialog"
+	dialog.message = GameText.shared().reset_progress_confirm
+	dialog.confirm_text = GameText.shared().reset_progress_action
+	dialog.confirmed.connect(_reset_progress)
+	add_child(dialog)
+
+
+func _reset_progress() -> void:
+	SaveManager.clear_progress()
+	SettingsManager.set_value("gameplay/tutorial_done", false)
+	if _reset_hint != null:
+		_reset_hint.text = GameText.shared().reset_progress_done
+		_reset_hint.visible = true
+	# 局内重置：这一局还在内存里跑着，继续玩就会把存档又写回去，所以回主菜单。
+	if get_tree().get_first_node_in_group("debug_map_views") != null:
+		get_tree().change_scene_to_file("res://ui/start_menu/start_menu.tscn")
 
 
 func _items() -> Array:

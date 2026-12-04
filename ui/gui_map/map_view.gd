@@ -161,7 +161,7 @@ func _use_random_battle(item: Collectible) -> void:
 		_show_status("没有可移动到的战斗节点。")
 		return
 	var target: MapNode = candidates[run.encounter_rng.randi_range(0, candidates.size() - 1)]
-	SaveManager.autosave_run(run_state)
+	_autosave()
 	run_state.backpack.mark_used(item)
 	run.debug_free_move = true
 	var moved := run.travel_to(target.id)
@@ -302,13 +302,15 @@ func _on_battle_finished(victory: bool, battle: BaseFight) -> void:
 	battle.hide()
 	battle.queue_free()
 	if victory:
-		SaveManager.record_battle_won()
+		if not run_state.tutorial:
+			SaveManager.record_battle_won()
 		var settlement := preload("res://ui/rewards/settlement.tscn").instantiate()
 		_battle_layer.add_child(settlement)
 		settlement.populate(run_state.player, run_state.get_reward_seed(run.current_id), run_state.collection_pool, battle.collection_reward, run.get_current_node().type)
 		settlement.departed.connect(_leave_settlement, CONNECT_ONE_SHOT)
 		return
-	SaveManager.finish_run(false, run_state.act_index)
+	if not run_state.tutorial:
+		SaveManager.finish_run(false, run_state.act_index)
 	_return_to_map()
 	_open_panel("战斗失败")
 	_add_action("返回主菜单", func(): get_tree().change_scene_to_file("res://ui/start_menu/start_menu.tscn"))
@@ -345,7 +347,7 @@ func _on_node_pressed(node: MapNode) -> void:
 	if _battle_layer != null or _panel_open or node.id == run.current_id:
 		return
 	if not node.visited and run.can_travel_to(node.id):
-		SaveManager.autosave_run(run_state)
+		_autosave()
 	var revisiting := node.visited
 	if run.travel_to(node.id) and revisiting:
 		_refresh()
@@ -461,6 +463,18 @@ func _add_action(text: String, callback: Callable) -> Button:
 	button.pressed.connect(callback)
 	_choices.add_child(button)
 	return button
+
+
+## 棋盘层，引导关用来把地点位置换算成屏幕矩形。
+func get_hex_layer() -> MapHexLayer:
+	return _hex_layer
+
+
+## 引导关不写档：这一局的进度和统计都不应该留下来。
+func _autosave() -> void:
+	if run_state.tutorial:
+		return
+	SaveManager.autosave_run(run_state)
 
 
 ## 在底部状态栏显示提示，1.5 秒后淡出。

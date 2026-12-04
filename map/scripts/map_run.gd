@@ -39,8 +39,19 @@ func _init(map_config: MapConfig, hex_layout: HexLayout) -> void:
 ## 根据本幕种子重新生成地图，清空幕内探索记录。
 func generate(act_seed: int) -> void:
 	assert(layout != null, "创建地图前必须提供拟合后的棋盘布局。")
+	load_graph(MapGenerator.new(config, layout).generate(act_seed), act_seed)
+
+
+## 载入一张现成的地图（引导关的手写地图），清空幕内探索记录。
+##
+## 与 [method generate] 的区别只有地图来源：生成器的布局取决于视口宽高比，
+## 同一个种子在不同窗口尺寸下会得到不同的图，因此需要教学固定内容时走这里。
+func load_graph(prebuilt: MapGraph, act_seed: int) -> void:
+	assert(prebuilt != null, "载入地图前必须提供地图图结构。")
 	encounter_rng.seed = act_seed
-	graph = MapGenerator.new(config, layout).generate(act_seed)
+	graph = prebuilt
+	if layout != null:
+		graph.layout = layout
 	_visited_ids.clear()
 	location_pending = false
 	_hub_support_used = false
@@ -159,7 +170,8 @@ func travel_to(node_id: int) -> bool:
 	_mark_visited(node_id)
 	extreme_steps += 1
 	stage_changed = previous_stage != get_extreme_stage()
-	if enemy_pool and node.type in [MapNode.Type.BATTLE, MapNode.Type.ELITE, MapNode.Type.BOSS]:
+	# 已经有敌群的节点（引导关手写地图、读档恢复）不再从池子里重新抽。
+	if enemy_pool and node.enemy_group == null and node.type in [MapNode.Type.BATTLE, MapNode.Type.ELITE, MapNode.Type.BOSS]:
 		node.enemy_group = enemy_pool.choose(get_extreme_stage(), node.type, encounter_rng)
 	node.support_available = node.type == MapNode.Type.SUPPORT
 	if node.type == MapNode.Type.HUB and not _hub_support_used:
