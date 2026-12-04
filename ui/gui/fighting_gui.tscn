@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://b6wsnffuu8uia" path="res://ui/gui/fighting_gui.gd" id="1_gui"]
 [ext_resource type="Script" uid="uid://rqls3gamiye0" path="res://ui/gui/sequence_selector.gd" id="2_sequence"]
 [ext_resource type="PackedScene" path="res://ui/gui/pile_view.tscn" id="PileScene"]
+[ext_resource type="PackedScene" path="res://ui/gui/collection_bar.tscn" id="CollectionBarScene"]
 
 [sub_resource type="StyleBoxFlat" id="EndNormal"]
 bg_color = Color(0.2, 0.14901961, 0.16470589, 1)
@@ -84,11 +85,29 @@ theme_override_font_sizes/font_size = 30
 text = "回合数"
 vertical_alignment = 1
 
-[node name="SequenceBand" type="ColorRect" parent="." unique_id=733665003]
+[node name="CollectionBand" type="ColorRect" parent="." unique_id=614545912]
 layout_mode = 0
 anchor_right = 1.0
 offset_top = 92.0
 offset_bottom = 152.0
+mouse_filter = 2
+color = Color(0.05882353, 0.101960786, 0.11764706, 1)
+
+[node name="CollectionBar" parent="." instance=ExtResource("CollectionBarScene")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 24.0
+offset_top = 94.0
+offset_right = -24.0
+offset_bottom = 150.0
+
+[node name="SequenceBand" type="ColorRect" parent="." unique_id=733665003]
+layout_mode = 0
+anchor_right = 1.0
+offset_top = 152.0
+offset_bottom = 212.0
 mouse_filter = 2
 color = Color(0.07058824, 0.12156863, 0.14117648, 1)
 
@@ -96,8 +115,8 @@ color = Color(0.07058824, 0.12156863, 0.14117648, 1)
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 92.0
-offset_bottom = 152.0
+offset_top = 152.0
+offset_bottom = 212.0
 mouse_filter = 2
 theme_override_constants/separation = 12
 alignment = 1
@@ -145,7 +164,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 158.0
+offset_top = 218.0
 offset_bottom = -260.0
 mouse_filter = 2
 

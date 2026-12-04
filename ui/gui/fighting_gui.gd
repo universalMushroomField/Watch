@@ -39,6 +39,7 @@ var _desat_material: ShaderMaterial
 @onready var _sequence: SequenceSelector = %SequenceSelector
 @onready var _cancel_button: Button = %CancelPlay
 @onready var _status_label: Label = %PlayStatus
+@onready var _collection_bar = %CollectionBar
 @onready var _hand_layer: Control = %HandLayer
 @onready var _drop_hint: ColorRect = %DropHint
 
@@ -109,6 +110,7 @@ func _show_pile(title: String, cards: Array[CardInstance]) -> void:
 func bind_fight(fight) -> void:
 	_fight = fight
 	card_manager = fight.card_manager
+	_collection_bar.bind(fight.collection_backpack)
 	_max_hand_count = 0
 	card_manager.sequence.changed.connect(_refresh_sequence)
 	card_manager.hand_changed.connect(_on_hand_changed)

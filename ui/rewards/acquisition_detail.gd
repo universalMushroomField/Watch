@@ -3,7 +3,7 @@ extends Window
 const PANEL := preload("res://public/ui/main_theme.tres")
 const CARD := preload("res://cards/templates/sprite_tscn/default_card.tscn")
 
-static func present(host: Node, entry: Resource, confirm: Callable, price := -1) -> void:
+static func present(host: Node, entry: Resource, confirm: Callable, price := -1, action_text := "") -> void:
 	if host.has_node("AcquisitionDetail"):
 		return
 	var dialog := new()
@@ -16,12 +16,12 @@ static func present(host: Node, entry: Resource, confirm: Callable, price := -1)
 	dialog.visible = false
 	host.add_child(dialog)
 	dialog.add_to_group("acquisition_details")
-	dialog._build(entry, confirm, price)
+	dialog._build(entry, confirm, price, action_text)
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.popup_centered_clamped(Vector2i(960, 474), 0.94)
 
 
-func _build(entry: Resource, confirm: Callable, price: int) -> void:
+func _build(entry: Resource, confirm: Callable, price: int, action_text: String) -> void:
 	var panel := PanelContainer.new()
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -89,7 +89,7 @@ func _build(entry: Resource, confirm: Callable, price: int) -> void:
 	var highlight := accent.duplicate() as StyleBoxFlat
 	highlight.bg_color = Color("#217f75")
 	accept.add_theme_stylebox_override("hover", highlight)
-	accept.text = "确认购买" if price >= 0 else "确认领取"
+	accept.text = action_text if not action_text.is_empty() else ("确认购买" if price >= 0 else "确认领取")
 	accept.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	accept.pressed.connect(func():
 		if not is_queued_for_deletion():

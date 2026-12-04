@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://4bln64glqcwl" path="res://map/templates/map_layer_0.tscn" id="6_8nppi"]
 [ext_resource type="Script" uid="uid://4y47wixti8gt" path="res://ui/gui_map/map_board_input.gd" id="7_board"]
 [ext_resource type="PackedScene" path="res://ui/gui/pile_view.tscn" id="PileScene"]
+[ext_resource type="PackedScene" path="res://ui/gui/collection_bar.tscn" id="CollectionBarScene"]
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_c31l2"]
 viewport_path = NodePath("SubViewport")
@@ -178,6 +179,10 @@ layout_mode = 2
 max_value = 1.0
 step = 0.001
 show_percentage = false
+
+[node name="CollectionBar" parent="Margin/VBox" instance=ExtResource("CollectionBarScene")]
+unique_name_in_owner = true
+visible = false
 
 [node name="BoardInput" type="Control" parent="Margin/VBox" unique_id=1525601972 node_paths=PackedStringArray("hex_layer", "viewport_container", "sub_viewport")]
 unique_name_in_owner = true

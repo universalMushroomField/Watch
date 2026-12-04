@@ -21,6 +21,8 @@ const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card.tscn"
 @export_range(0.0, 1024.0, 1.0, "or_greater") var enemy_spacing: float = 264.0
 
 @export var collection_reward := CollectionRewardConfig.new()
+## 战斗界面藏品栏读取的本局背包；由 RunState.prepare_battle 注入。
+var collection_backpack: RunBackpack
 var collection_rules: Array[CollectionTrigger] = []
 var _collection_trigger_counts := {}
 
@@ -60,6 +62,7 @@ func _ready() -> void:
 		if end_button != null:
 			end_button.pressed.connect(end_player_turn)
 	if player_character != null:
+		player_character.coupling_pending = 0
 		start_fight(player_character)
 
 
