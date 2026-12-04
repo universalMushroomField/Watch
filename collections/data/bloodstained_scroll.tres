@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Collectible" format=3]
+
+[ext_resource type="Script" path="res://collections/scripts/bonus.gd" id="1_ck4lp"]
+[ext_resource type="PackedScene" path="res://collections/templates/note.tscn" id="2_0jdib"]
+[ext_resource type="Script" path="res://collections/scripts/trigger.gd" id="3_br2ub"]
+[ext_resource type="Script" path="res://collections/scripts/collectible.gd" id="4_r3yid"]
+
+[resource]
+script = ExtResource("4_r3yid")
+card_scene = ExtResource("2_0jdib")
+display_name = "染血卷轴"
+description = "一次性：随机移动到一个尚未探索的战斗或精英节点。"
+one_shot = true
+use_action = &"random_battle"

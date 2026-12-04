@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Collectible" format=3]
+
+[ext_resource type="Script" path="res://collections/scripts/bonus.gd" id="1_qwtjh"]
+[ext_resource type="PackedScene" path="res://collections/templates/note.tscn" id="2_11mnt"]
+[ext_resource type="Script" path="res://collections/scripts/trigger.gd" id="3_0s7ob"]
+[ext_resource type="Script" path="res://effect/effect.gd" id="4_bqydv"]
+[ext_resource type="Script" path="res://effect/battle_power_effect.gd" id="5_3phu7"]
+[ext_resource type="Script" path="res://collections/scripts/collectible.gd" id="6_k6o8l"]
+
+[sub_resource type="Resource" id="Resource_rwtde"]
+script = ExtResource("1_qwtjh")
+battle_power_per_two_battles = 1
+
+[sub_resource type="Resource" id="Resource_jvs3j"]
+script = ExtResource("5_3phu7")
+
+[sub_resource type="Resource" id="Resource_jdi8r"]
+script = ExtResource("3_0s7ob")
+once_per_battle = false
+repeat_every_rounds = 2
+effects = Array[ExtResource("4_bqydv")]([SubResource("Resource_jvs3j")])
+
+[resource]
+script = ExtResource("6_k6o8l")
+card_scene = ExtResource("2_11mnt")
+display_name = "涌动之珀"
+description = "仅在百人斩地图出现。每 2 个回合获得 1 点临时战斗能力；每 2 场胜利永久获得 1 点战斗能力。"
+level = 3
+required_map = 0
+bonuses = Array[ExtResource("1_qwtjh")]([SubResource("Resource_rwtde")])
+effects = Array[ExtResource("3_0s7ob")]([SubResource("Resource_jdi8r")])

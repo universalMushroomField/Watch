@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Collectible" format=3]
+
+[ext_resource type="Script" path="res://collections/scripts/bonus.gd" id="1_3lsc1"]
+[ext_resource type="PackedScene" path="res://collections/templates/note.tscn" id="2_kmesb"]
+[ext_resource type="Script" path="res://collections/scripts/trigger.gd" id="3_lolhl"]
+[ext_resource type="Script" path="res://collections/scripts/collectible.gd" id="4_o0mve"]
+
+[sub_resource type="Resource" id="Resource_ybnb6"]
+script = ExtResource("1_3lsc1")
+battle_power_delta = 1
+
+[resource]
+script = ExtResource("4_o0mve")
+card_scene = ExtResource("2_kmesb")
+display_name = "碎弹壳"
+description = "永久获得 1 点战斗能力：每次造成伤害时伤害 +1。"
+bonuses = Array[ExtResource("1_3lsc1")]([SubResource("Resource_ybnb6")])

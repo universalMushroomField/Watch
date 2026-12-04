@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Collectible" format=3]
+
+[ext_resource type="Script" path="res://collections/scripts/bonus.gd" id="1_0sm6o"]
+[ext_resource type="PackedScene" path="res://collections/templates/note.tscn" id="2_1ynqq"]
+[ext_resource type="Script" path="res://collections/scripts/trigger.gd" id="3_225s8"]
+[ext_resource type="Script" path="res://collections/scripts/collectible.gd" id="4_xrqgr"]
+
+[sub_resource type="Resource" id="Resource_6nmbr"]
+script = ExtResource("1_0sm6o")
+mark_attack_cards = 2
+
+[resource]
+script = ExtResource("4_xrqgr")
+card_scene = ExtResource("2_1ynqq")
+display_name = "锈刀具"
+description = "获得时为 2 张未标记的牌附加「攻」标记：打出后向序列加入 1 个攻。"
+level = 2
+bonuses = Array[ExtResource("1_0sm6o")]([SubResource("Resource_6nmbr")])

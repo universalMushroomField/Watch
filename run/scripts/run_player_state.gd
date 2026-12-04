@@ -26,6 +26,20 @@ var collectibles: Array[Collectible]:
 var shop_heal_tier := 0
 var shop_destroy_tier := 0
 
+## 收藏品提供的永久战斗数值。战斗开始时复制到角色身上。
+var battle_power := 0
+var logistics_power := 0
+var armored_damage_bonus := 0
+var intent_damage_delta := 0
+var intent_armor_delta := 0
+var post_battle_heal := 0
+## 钙化菌体：每个非战斗节点累积，进入下一场战斗后清空。
+var calcium_damage_per_non_battle := 0
+var next_battle_damage_bonus := 0
+## 涌动之珀：每两场胜利永久增加战斗能力。
+var battle_power_per_two_battles := 0
+var battles_won := 0
+
 
 func _init(initial_max_health: int = 70, starting_gold: int = 50, starting_deck: CardDeck = null) -> void:
 	max_health = maxi(initial_max_health, 1)
@@ -83,6 +97,34 @@ func add_card(card: CardData) -> bool:
 		return false
 	deck.cards.append(card)
 	return true
+
+
+## 为牌组中最多 [param count] 张未标记的牌附加「攻」标记。
+## 复制卡牌资源，避免修改全局奖励池里的同一份 CardData。
+func mark_attack_cards(count: int) -> void:
+	if count <= 0 or deck == null:
+		return
+	var marked := 0
+	for index in deck.cards.size():
+		var card := deck.cards[index]
+		if card == null or card.has_meta(&"attack_mark"):
+			continue
+		var copy := card.duplicate() as CardData
+		copy.set_meta(&"attack_mark", true)
+		copy.description += "\n打出后向序列加入 1 个攻。"
+		deck.cards[index] = copy
+		marked += 1
+		if marked >= count:
+			break
+
+
+## 记录一场胜利，并结算每两场胜利的永久战斗能力增长。返回本次增长值。
+func record_battle_won() -> int:
+	battles_won += 1
+	if battles_won % 2 != 0:
+		return 0
+	battle_power += battle_power_per_two_battles
+	return battle_power_per_two_battles
 
 
 ## 当前卡组张数。

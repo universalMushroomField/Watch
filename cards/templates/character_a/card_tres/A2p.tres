@@ -10,6 +10,7 @@ script = ExtResource("2_7ekpp")
 [resource]
 script = ExtResource("1")
 id = &"A2p"
+level = 2
 display_name = "卸力"
 description = "消耗任意位置的守守，令指定敌人本回合对你的下一次伤害无效。"
 sequence_cost = Array[int]([1, 1])

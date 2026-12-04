@@ -9,6 +9,8 @@ enum Kind { RED, BLUE, SPECIAL }
 
 ## 卡牌标识。
 @export var id: StringName
+## 卡牌等级；「补给清单」等收藏品只从 2 级卡池抽取。
+@export_range(1, 3, 1) var level: int = 1
 ## 界面上显示的卡牌名称。
 @export var display_name: String:
 	set(value):

@@ -11,6 +11,7 @@ amount = 5
 [resource]
 script = ExtResource("1")
 id = &"A2"
+level = 2
 display_name = "固守"
 description = "消耗任意位置的守攻，获得5点护甲。"
 sequence_cost = Array[int]([1, 0])

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Collectible" format=3]
+
+[ext_resource type="Script" path="res://collections/scripts/bonus.gd" id="1_uu4k1"]
+[ext_resource type="PackedScene" path="res://collections/templates/note.tscn" id="2_siib3"]
+[ext_resource type="Script" path="res://collections/scripts/trigger.gd" id="3_ivamb"]
+[ext_resource type="Script" path="res://collections/scripts/collectible.gd" id="4_a01pf"]
+
+[sub_resource type="Resource" id="Resource_os7bg"]
+script = ExtResource("1_uu4k1")
+logistics_power_delta = 1
+
+[resource]
+script = ExtResource("4_a01pf")
+card_scene = ExtResource("2_siib3")
+display_name = "游击员头盔"
+description = "永久获得 1 点后勤能力：每次获得护甲时护甲 +1。"
+bonuses = Array[ExtResource("1_uu4k1")]([SubResource("Resource_os7bg")])

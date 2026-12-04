@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="Collectible" format=3]
+
+[ext_resource type="Script" path="res://collections/scripts/bonus.gd" id="1_8gmpi"]
+[ext_resource type="PackedScene" path="res://collections/templates/note.tscn" id="2_wywbv"]
+[ext_resource type="Script" path="res://collections/scripts/trigger.gd" id="3_5qpiu"]
+[ext_resource type="Script" path="res://effect/effect.gd" id="4_fpe0g"]
+[ext_resource type="Script" path="res://effect/confuse_effect.gd" id="5_7fn0o"]
+[ext_resource type="Script" path="res://collections/scripts/collectible.gd" id="6_bbsur"]
+
+[sub_resource type="Resource" id="Resource_88sww"]
+script = ExtResource("5_7fn0o")
+
+[sub_resource type="Resource" id="Resource_by28t"]
+script = ExtResource("3_5qpiu")
+once_per_battle = false
+repeat_every_rounds = 2
+target_mode = 1
+effects = Array[ExtResource("4_fpe0g")]([SubResource("Resource_88sww")])
+
+[resource]
+script = ExtResource("6_bbsur")
+card_scene = ExtResource("2_wywbv")
+display_name = "无知之眼"
+description = "仅在喉舌地图出现。每 2 个回合，对当前意图伤害最高的敌人施加「混乱」。"
+level = 3
+required_map = 1
+effects = Array[ExtResource("3_5qpiu")]([SubResource("Resource_by28t")])

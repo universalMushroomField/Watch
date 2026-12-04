@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1")
 id = &"A5"
+level = 2
 display_name = "灵活"
 description = "消耗序列顶的攻或守，在该位置生成一个 YI。"
 sequence_cost = Array[int]([2])

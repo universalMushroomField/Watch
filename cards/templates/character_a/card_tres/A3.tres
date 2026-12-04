@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1")
 id = &"A3"
+level = 2
 display_name = "转守"
 description = "消耗任意位置的攻，在原位置生成两个守。"
 sequence_cost = Array[int]([0])

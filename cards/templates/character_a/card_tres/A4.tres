@@ -11,6 +11,7 @@ count = 2
 [resource]
 script = ExtResource("1")
 id = &"A4"
+level = 2
 display_name = "整备"
 description = "消耗序列顶的守，抽两张牌。"
 sequence_cost = Array[int]([1])

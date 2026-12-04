@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Collectible" format=3]
+
+[ext_resource type="Script" path="res://collections/scripts/bonus.gd" id="1_tuw0g"]
+[ext_resource type="PackedScene" path="res://collections/templates/note.tscn" id="2_mywk1"]
+[ext_resource type="Script" path="res://collections/scripts/trigger.gd" id="3_5av43"]
+[ext_resource type="Script" path="res://collections/scripts/collectible.gd" id="4_ubd4f"]
+
+[sub_resource type="Resource" id="Resource_kcj0g"]
+script = ExtResource("1_tuw0g")
+intent_damage_delta = -1
+intent_armor_delta = -1
+
+[resource]
+script = ExtResource("4_ubd4f")
+card_scene = ExtResource("2_mywk1")
+display_name = "《寄群生物调查》"
+description = "敌方攻击意图造成的伤害 -1，防御意图产生的护甲 -1。"
+level = 2
+bonuses = Array[ExtResource("1_tuw0g")]([SubResource("Resource_kcj0g")])

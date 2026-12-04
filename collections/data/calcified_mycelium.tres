@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Collectible" format=3]
+
+[ext_resource type="Script" path="res://collections/scripts/bonus.gd" id="1_uiloi"]
+[ext_resource type="PackedScene" path="res://collections/templates/note.tscn" id="2_ya3q3"]
+[ext_resource type="Script" path="res://collections/scripts/trigger.gd" id="3_xs0dq"]
+[ext_resource type="Script" path="res://collections/scripts/collectible.gd" id="4_qjuda"]
+
+[sub_resource type="Resource" id="Resource_mpqkk"]
+script = ExtResource("1_uiloi")
+calcium_damage_per_non_battle = 1
+
+[resource]
+script = ExtResource("4_qjuda")
+card_scene = ExtResource("2_ya3q3")
+display_name = "钙化菌体"
+description = "每移动到一个非战斗节点，下一场战斗中卡牌伤害 +1（最多累积 5 点，战斗后清空）。"
+level = 2
+bonuses = Array[ExtResource("1_uiloi")]([SubResource("Resource_mpqkk")])
