@@ -119,9 +119,10 @@ func _run() -> void:
 	await _settle(3)
 	_check(director._step == 4, "打出带符号牌后进到「结束回合」（实际 %d）" % director._step)
 
-	# 「结束回合」这一步必须高亮到按钮本身，而不是抽象的出牌区。
+	# 「结束回合」这一步要玩家真打赢，可能打好几回合：不压暗屏幕，只把按钮画个框。
 	var end_turn_rect: Rect2 = gui.get_focus_rects().get("end_turn", Rect2())
-	_check(_has_hole_at(overlay, end_turn_rect.get_center()), "高亮圈住结束回合按钮（按钮 %s）" % end_turn_rect)
+	_check(not _has_hole_at(overlay, end_turn_rect.get_center()), "这一步不再压暗屏幕")
+	_check(_has_outline_at(overlay, end_turn_rect.get_center()), "结束回合按钮画框标出来（按钮 %s）" % end_turn_rect)
 
 	var end_turn = gui.get_node("OverRoundButton")
 	end_turn.pressed.emit()

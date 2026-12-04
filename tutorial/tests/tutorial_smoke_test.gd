@@ -165,13 +165,14 @@ func _test_spotlight() -> void:
 	spotlight.set_holes(none)
 	_check(spotlight.get_dim_rects().size() == 1, "没有高亮时压暗整屏")
 
-	# 只画框的目标不影响压暗：它的用处是标「牌往这里拖」。
+	# 只有画框、没有高亮时整屏不压暗：这类步骤玩家要在战场上自由操作。
 	var outlines: Array[Rect2] = [Rect2(0, 20, 200, 60)]
 	spotlight.set_outlines(outlines)
 	_check(spotlight.get_outlines() == outlines, "画框目标按传入的矩形记录")
-	_check(spotlight.get_dim_rects().size() == 1, "画框目标不参与压暗计算")
+	_check(spotlight.get_dim_rects().is_empty(), "只有画框时不再压暗屏幕")
 	spotlight.set_outlines([] as Array[Rect2])
 	_check(spotlight.get_outlines().is_empty(), "清空画框目标")
+	_check(spotlight.get_dim_rects().size() == 1, "画框也清掉时回到压暗整屏")
 	spotlight.queue_free()
 
 
@@ -179,6 +180,7 @@ func _test_copy() -> void:
 	var copy := GameText.shared()
 	var keys := [
 		"tutorial_step_format", "tutorial_continue", "tutorial_skip", "tutorial_skip_confirm",
+		"tutorial_dismiss",
 		"tutorial_map_forward", "tutorial_battle_intent", "tutorial_free_play",
 		"tutorial_cost_play", "tutorial_end_turn", "tutorial_settlement",
 		"tutorial_map_second", "tutorial_second_battle", "tutorial_finish",

@@ -31,6 +31,8 @@ enum Step {
 const TOTAL_STEPS := 9
 ## 「先看清敌人再动手」这类步骤需要玩家点「继续」。
 const ACK_STEPS := [Step.BATTLE_INTENT]
+## 要玩家自己打很久的步骤：文案上给「知道了」，点了就收起来，别一直挡在屏幕上。
+const DISMISS_STEPS := [Step.END_TURN]
 
 ## 教学两场战斗共用的开局手牌（按 [member CardData.id]，顺序即抽牌顺序）。
 ##
@@ -63,6 +65,7 @@ func _ready() -> void:
 	_overlay = OVERLAY.instantiate() as TutorialOverlay
 	add_child(_overlay)
 	_overlay.continued.connect(_on_continued)
+	_overlay.dismissed.connect(_on_dismissed)
 	_overlay.skipped.connect(_finish)
 	_enter(Step.MAP_FORWARD)
 
@@ -141,7 +144,19 @@ func _enter(step: Step) -> void:
 	_targeted_plays = 0
 	_settlement_seen = _settlement_node() != null
 	_apply_gate()
-	_overlay.show_step(_step + 1, TOTAL_STEPS, _step_text(), _highlights(), _step in ACK_STEPS)
+	_overlay.show_step(
+		_step + 1,
+		TOTAL_STEPS,
+		_step_text(),
+		_highlights(),
+		_step in ACK_STEPS,
+		_step in DISMISS_STEPS,
+		_outlines(),
+	)
+
+
+func _on_dismissed() -> void:
+	_overlay.dismiss()
 
 
 func _on_continued() -> void:
@@ -193,10 +208,12 @@ func _highlights() -> Array[Rect2]:
 			return _intent_highlights()
 		Step.FREE_PLAY:
 			_push_rect(result, _gui_rect(&"hand"))
+			# 文案让玩家注意「序列左端会多一个符号」，那就得让序列条亮着，否则看不到变化。
+			_push_rect(result, _gui_rect(&"sequence"))
 			_target_highlights(result)
-			if result.size() < 2:
-				# 敌人还没上场时退回高亮出牌区，免得只留一个手牌区域。
-				_push_rect(result, _gui_rect(&"play_zone"))
+			if not _has_live_target():
+				# 敌人还没上场时标一下出牌区，免得牌没处可拖。
+				_push_rect(result, _play_hint_rect())
 		Step.SECOND_BATTLE, Step.FINISH:
 			# 剩下的仗要玩家自己打：不再压暗屏幕、也不圈任何东西，
 			# 只留一句「交给你自己」，让玩家从这一步开始真正自主操作。
@@ -205,8 +222,9 @@ func _highlights() -> Array[Rect2]:
 			_push_rect(result, _gui_rect(&"sequence"))
 			_push_rect(result, _gui_rect(&"hand"))
 		Step.END_TURN:
-			_push_rect(result, _gui_rect(&"hand"))
-			_push_rect(result, _gui_rect(&"end_turn"))
+			# 这一步要玩家真打赢，中间可能打好几回合：不压暗屏幕，
+			# 只把「结束回合」画个框指一下，其余区域全都亮着方便操作。
+			return result
 		Step.SETTLEMENT:
 			var settlement := _settlement_node()
 			if settlement != null:
@@ -219,8 +237,24 @@ func _outlines() -> Array[Rect2]:
 	var result: Array[Rect2] = []
 	match _step:
 		Step.FREE_PLAY, Step.COST_PLAY:
-			_push_rect(result, _gui_rect(&"play_zone"))
+			_push_rect(result, _play_hint_rect())
+		Step.END_TURN:
+			_push_rect(result, _gui_rect(&"end_turn"))
 	return result
+
+
+## 出牌区是整块战场：整个框起来会把两边的角色一起圈进去，看着像「框了一块空地」。
+## 这里只框中间那段「牌落下去的地方」，仍然在说「拖到这里就行」。
+func _play_hint_rect() -> Rect2:
+	var area := _gui_rect(&"play_zone")
+	if area.size.x <= 1.0 or area.size.y <= 1.0:
+		return Rect2()
+	return Rect2(
+		area.position.x + area.size.x * 0.26,
+		area.position.y + area.size.y * 0.22,
+		area.size.x * 0.48,
+		area.size.y * 0.50,
+	)
 
 
 func _push_rect(target: Array[Rect2], rect: Rect2) -> void:
@@ -264,6 +298,16 @@ func _target_highlights(target: Array[Rect2]) -> void:
 	for enemy in _fight.enemies:
 		if is_instance_valid(enemy) and enemy.health > 0:
 			_push_rect(target, enemy.get_sprite_rect())
+
+
+## 场上还有活着的敌人。
+func _has_live_target() -> bool:
+	if not is_instance_valid(_fight):
+		return false
+	for enemy in _fight.enemies:
+		if is_instance_valid(enemy) and enemy.health > 0:
+			return true
+	return false
 
 
 func _gui_rect(key: StringName) -> Rect2:

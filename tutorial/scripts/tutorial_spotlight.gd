@@ -60,12 +60,16 @@ func get_outlines() -> Array[Rect2]:
 
 
 ## 补集：屏幕上所有不该亮的矩形。高亮互相重叠时会自动合并。
+##
+## 只有画框、没有高亮时不压暗：这类步骤玩家要在整块战场上自由操作，
+## 暗罩会挡住视线；框只是指个方向。
 func get_dim_rects() -> Array[Rect2]:
 	var result: Array[Rect2] = []
 	var holes := _clipped_holes()
 	var screen := Rect2(Vector2.ZERO, size)
 	if holes.is_empty():
-		result.append(screen)
+		if _outlines.is_empty():
+			result.append(screen)
 		return result
 	var xs: Array[float] = [0.0, size.x]
 	for hole in holes:

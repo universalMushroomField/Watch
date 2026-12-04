@@ -9,6 +9,8 @@ extends CanvasLayer
 signal continued
 ## 玩家点了「跳过引导」并在二次确认里确认了。
 signal skipped
+## 玩家点了「知道了」：只收起这块文案，步骤本身没变。
+signal dismissed
 
 const CONFIRM_DIALOG := preload("res://ui/confirm_dialog/confirm_dialog.tscn")
 
@@ -19,22 +21,44 @@ const CONFIRM_DIALOG := preload("res://ui/confirm_dialog/confirm_dialog.tscn")
 @onready var _continue_button: Button = %ContinueButton
 @onready var _skip_button: Button = %SkipButton
 
+## 玩家点了「知道了」之后不再画高亮，直到下一步。
+var _dismissed := false
+
 
 func _ready() -> void:
-	_continue_button.pressed.connect(func() -> void: continued.emit())
+	_continue_button.pressed.connect(_on_continue_pressed)
 	_skip_button.pressed.connect(_on_skip_pressed)
 
 
-## 显示一步引导。[param ack] 为真时显示「继续」，等玩家点完再往下走。
-func show_step(index: int, total: int, text: String, highlights: Array[Rect2], ack: bool) -> void:
+func _on_continue_pressed() -> void:
+	if _continue_button.text == GameText.shared().tutorial_dismiss:
+		dismissed.emit()
+		return
+	continued.emit()
+
+
+## 显示一步引导。[param ack] 为真时显示「继续」，等玩家点完再往下走；
+## [param dismiss] 为真时按钮是「知道了」，只收起文案、不推进步骤。
+func show_step(
+	index: int,
+	total: int,
+	text: String,
+	highlights: Array[Rect2],
+	ack: bool,
+	dismiss := false,
+	outlines: Array[Rect2] = [],
+) -> void:
 	var copy := GameText.shared()
-	# 没有要留亮的区域就整屏不压暗：玩家该自己操作的时候，屏幕不该一直暗着。
-	_spotlight.visible = not highlights.is_empty()
+	# 没有要留亮的区域就不压暗屏幕：玩家该自己操作的时候，屏幕不该一直暗着。
+	# 只有画框（不点亮）时也不压暗，光把框画出来。
+	_dismissed = false
+	_spotlight.visible = not highlights.is_empty() or not outlines.is_empty()
 	_spotlight.set_holes(highlights)
+	_spotlight.set_outlines(outlines)
 	_step_label.text = copy.tutorial_step_format % [index, total]
 	_text_label.text = text
-	_continue_button.text = copy.tutorial_continue
-	_continue_button.visible = ack
+	_continue_button.text = copy.tutorial_dismiss if dismiss else copy.tutorial_continue
+	_continue_button.visible = ack or dismiss
 	_skip_button.visible = true
 	_skip_button.text = copy.tutorial_skip
 	_panel.show()
@@ -56,10 +80,17 @@ func _on_skip_pressed() -> void:
 
 ## 只换高亮区域；目标在屏幕上移动时每帧调用，文案保持不变。
 func set_highlights(highlights: Array[Rect2], outlines: Array[Rect2] = []) -> void:
-	_spotlight.visible = not highlights.is_empty()
-	if _spotlight.visible:
-		_spotlight.set_holes(highlights)
-		_spotlight.set_outlines(outlines)
+	if _dismissed:
+		return
+	_spotlight.visible = not highlights.is_empty() or not outlines.is_empty()
+	_spotlight.set_holes(highlights)
+	_spotlight.set_outlines(outlines)
+
+
+## 收起这一步的文案与高亮（「知道了」），步骤推进后会自动重新显示。
+func dismiss() -> void:
+	_dismissed = true
+	hide_all()
 
 
 ## 显示一条不需要高亮的提示，按钮文案由 [param action] 指定。

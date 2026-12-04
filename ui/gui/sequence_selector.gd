@@ -6,7 +6,7 @@ signal position_selected(index: int)
 
 const AVAILABLE_COLOR_INDEX := 9
 const SELECTED_COLOR_INDEX := 39
-const BUTTON_SIZE := 38.0
+const BUTTON_SIZE := 46.0
 ## 新符号冒出来的时间：短到不打断操作，又足够让人看见「这里多了一个」。
 const POP_TIME := 0.18
 const POP_COLOR := Color(1.0, 0.93, 0.55)
