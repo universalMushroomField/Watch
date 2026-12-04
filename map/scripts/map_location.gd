@@ -62,10 +62,10 @@ func _create_special_marker_pillar() -> void:
 	_special_marker_pillar = MeshInstance3D.new()
 	_special_marker_pillar.name = "SpecialMarkerPillar"
 	var mesh := CylinderMesh.new()
-	mesh.top_radius = 0.035
-	mesh.bottom_radius = 0.075
-	mesh.height = 2.6
-	mesh.radial_segments = 12
+	mesh.top_radius = 0.022
+	mesh.bottom_radius = 0.05
+	mesh.height = 1.5
+	mesh.radial_segments = 8
 	mesh.cap_top = false
 	mesh.cap_bottom = false
 	_special_marker_pillar.mesh = mesh
@@ -73,13 +73,16 @@ func _create_special_marker_pillar() -> void:
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var color := ArtPalette.color(ArtPalette.NODE_SPECIAL_MARKER)
-	material.albedo_color = Color(color.r, color.g, color.b, 0.22)
+	material.albedo_color = Color(color.r, color.g, color.b, 0.16)
 	material.emission_enabled = true
 	material.emission = color
-	material.emission_energy_multiplier = 0.8
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.emission_energy_multiplier = 0.45
+	# Keep the beam depth-tested and single-sided so a camera passing near it
+	# cannot turn a translucent backface into a full-screen tint.
+	material.cull_mode = BaseMaterial3D.CULL_BACK
+	material.no_depth_test = false
 	_special_marker_pillar.material_override = material
-	_special_marker_pillar.position = Vector3(0, 1.3, 0)
+	_special_marker_pillar.position = Vector3(0, 0.75, 0)
 	_special_marker_pillar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_special_marker_pillar.visible = false
 	attachment.add_child(_special_marker_pillar)
