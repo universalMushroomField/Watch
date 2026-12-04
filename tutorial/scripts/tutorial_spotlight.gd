@@ -12,10 +12,14 @@ extends Control
 const DIM := Color(0.02, 0.03, 0.05, 0.62)
 const BORDER := Color(1.0, 0.84, 0.35, 0.95)
 const BORDER_WIDTH := 3.0
+## 只画框、不点亮：用来标「牌往这里拖」这类大面积目标，点亮整块屏幕中部反而看不出高亮。
+const OUTLINE := Color(1.0, 0.84, 0.35, 0.5)
+const OUTLINE_WIDTH := 2.0
 ## 高亮外扩的像素，让边框不贴死在控件边上。
 const PADDING := 4.0
 
 var _holes: Array[Rect2] = []
+var _outlines: Array[Rect2] = []
 
 
 func _ready() -> void:
@@ -24,16 +28,35 @@ func _ready() -> void:
 
 ## 设置高亮区域；传空数组表示压暗整屏。
 func set_holes(rects: Array[Rect2]) -> void:
-	_holes.clear()
-	for rect in rects:
-		if rect.size.x > 1.0 and rect.size.y > 1.0:
-			_holes.append(rect)
+	# 导演每 0.12 秒轮询一次，内容没变就别重画。
+	if rects == _holes:
+		return
+	_holes.assign(rects)
+	queue_redraw()
+
+
+## 设置只画框的目标（不点亮）。给「牌往这里拖」这种大块区域用。
+func set_outlines(rects: Array[Rect2]) -> void:
+	if rects == _outlines:
+		return
+	_outlines.assign(rects)
 	queue_redraw()
 
 
 ## 当前留亮的区域（已外扩、已裁到屏幕内）。
 func get_holes() -> Array[Rect2]:
 	return _clipped_holes()
+
+
+## 当前画框的目标（已裁到屏幕内）。
+func get_outlines() -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	var screen := Rect2(Vector2.ZERO, size)
+	for rect in _outlines:
+		var clipped := rect.intersection(screen)
+		if clipped.size.x > 1.0 and clipped.size.y > 1.0:
+			result.append(clipped)
+	return result
 
 
 ## 补集：屏幕上所有不该亮的矩形。高亮互相重叠时会自动合并。
@@ -86,3 +109,5 @@ func _draw() -> void:
 		draw_rect(rect, DIM)
 	for rect in _clipped_holes():
 		draw_rect(rect, BORDER, false, BORDER_WIDTH)
+	for rect in get_outlines():
+		draw_rect(rect, OUTLINE, false, OUTLINE_WIDTH)

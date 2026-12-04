@@ -54,9 +54,10 @@ func _on_skip_pressed() -> void:
 
 
 ## 只换高亮区域；目标在屏幕上移动时每帧调用，文案保持不变。
-func set_highlights(highlights: Array[Rect2]) -> void:
+func set_highlights(highlights: Array[Rect2], outlines: Array[Rect2] = []) -> void:
 	if _spotlight.visible:
 		_spotlight.set_holes(highlights)
+		_spotlight.set_outlines(outlines)
 
 
 ## 显示一条不需要高亮的提示，按钮文案由 [param action] 指定。

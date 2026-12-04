@@ -80,7 +80,7 @@ func _process(delta: float) -> void:
 	_sync_fight()
 	# 手牌一直在变，「能不能结束回合」要跟着重算。
 	_apply_gate()
-	_overlay.set_highlights(_highlights())
+	_overlay.set_highlights(_highlights(), _outlines())
 	if _is_step_done():
 		if _step == Step.FINISH:
 			_complete()
@@ -210,6 +210,15 @@ func _highlights() -> Array[Rect2]:
 			var settlement := _settlement_node()
 			if settlement != null:
 				_push_rect(result, _rect_of(settlement))
+	return result
+
+
+## 只画框、不点亮的目标：牌要拖进去的地方。屏幕中部整块点亮就看不出「高亮」了。
+func _outlines() -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	match _step:
+		Step.FREE_PLAY, Step.COST_PLAY:
+			_push_rect(result, _gui_rect(&"play_zone"))
 	return result
 
 

@@ -97,8 +97,9 @@ func _pop_in(button: Button) -> void:
 	_grow_hint.modulate = Color(1.0, 0.95, 0.7, 1.0)
 	if _hint_tween != null and _hint_tween.is_valid():
 		_hint_tween.kill()
+	# 透明度只由 font_color 的 alpha 决定：这里收回到白，否则两层 alpha 相乘会暗到看不见。
 	_hint_tween = _grow_hint.create_tween()
-	_hint_tween.tween_property(_grow_hint, "modulate", Color(1, 1, 1, HINT_ALPHA), POP_TIME + 0.4)
+	_hint_tween.tween_property(_grow_hint, "modulate", Color.WHITE, POP_TIME + 0.4)
 
 
 ## 符号被吃掉时闪一下，让「花掉序列」这个动作有反馈。
@@ -132,13 +133,14 @@ func _outline(button: Button, color: Color) -> void:
 	style.border_color = color
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(5)
-	for name in ["normal", "hover", "pressed", "disabled"]:
+	# focus 也要盖：默认的焦点框会把描边颜色吃掉。
+	for name in ["normal", "hover", "pressed", "disabled", "focus"]:
 		button.add_theme_stylebox_override(name, style)
 	button.add_theme_color_override("font_disabled_color", color)
 
 
 func _clear_outline(button: Button) -> void:
-	for name in ["normal", "hover", "pressed", "disabled"]:
+	for name in ["normal", "hover", "pressed", "disabled", "focus"]:
 		button.remove_theme_stylebox_override(name)
 	button.remove_theme_color_override("font_disabled_color")
 

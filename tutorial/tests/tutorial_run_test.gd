@@ -87,6 +87,9 @@ func _run() -> void:
 		_check(end_turn != null, "战斗界面有结束回合按钮")
 		if end_turn != null:
 			_check(end_turn.disabled == _has_free_card(gui), "手里还有无费用牌时不能结束回合")
+		# 「守」要拖到中间的出牌区：那块太大，不点亮，只画框指方向。
+		var play_zone: Rect2 = gui.get_focus_rects().get("play_zone", Rect2())
+		_check(_has_outline_at(overlay, play_zone.get_center()), "出牌区画框标出来（%s）" % play_zone)
 
 	# 打出无费用的牌，进到「用符号出牌」：这一步不能再拦牌，否则凑不出符号就卡死。
 	var free_index := _first_free_index(gui)
@@ -137,6 +140,15 @@ func _run() -> void:
 	if settlement != null:
 		_check(_has_hole_at(overlay, settlement.get_global_rect().get_center()), "「三选一」这一步高亮圈住结算界面")
 	_finish()
+
+
+## 遮罩里有没有一块画框盖住这个点。
+func _has_outline_at(overlay, point: Vector2) -> bool:
+	var outlines: Array[Rect2] = overlay._spotlight.get_outlines()
+	for rect in outlines:
+		if rect.has_point(point):
+			return true
+	return false
 
 
 ## 遮罩里有没有一块高亮盖住这个点。

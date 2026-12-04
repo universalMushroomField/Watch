@@ -149,6 +149,14 @@ func _test_spotlight() -> void:
 	var none: Array[Rect2] = []
 	spotlight.set_holes(none)
 	_check(spotlight.get_dim_rects().size() == 1, "没有高亮时压暗整屏")
+
+	# 只画框的目标不影响压暗：它的用处是标「牌往这里拖」。
+	var outlines: Array[Rect2] = [Rect2(0, 20, 200, 60)]
+	spotlight.set_outlines(outlines)
+	_check(spotlight.get_outlines() == outlines, "画框目标按传入的矩形记录")
+	_check(spotlight.get_dim_rects().size() == 1, "画框目标不参与压暗计算")
+	spotlight.set_outlines([] as Array[Rect2])
+	_check(spotlight.get_outlines().is_empty(), "清空画框目标")
 	spotlight.queue_free()
 
 
