@@ -23,6 +23,8 @@ func _run() -> void:
 		_finish()
 		return
 	_check(run.map != null and run.map.graph != null, "教学局有地图")
+	_check(run.collection_pool != null and run.collection_pool.catalog.is_empty(), "教学局不提供藏品")
+	_check(run.player.collectibles.is_empty(), "教学局玩家没有藏品")
 	if run.map != null and run.map.graph != null:
 		_check(run.map.graph.nodes.size() == 3, "教学局用的是手写教学图（%d 个节点）" % run.map.graph.nodes.size())
 		_check(run.map.get_current_node().type == MapNode.Type.START, "教学局从起点开始")

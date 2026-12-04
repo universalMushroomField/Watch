@@ -122,6 +122,7 @@ func encounter_seed() -> int:
 
 ## 在战斗节点入树前绑定本次遭遇及单局玩家状态。
 func prepare_battle(battle: BaseFight) -> void:
+	battle.collection_backpack = backpack
 	battle.set_backdrop(REGION_BACKDROPS[map_type])
 	battle.load_group(map.get_current_node().enemy_group)
 	effect_relay.attach(backpack, battle)
@@ -305,6 +306,8 @@ func _install_services(defer: bool) -> void:
 		backpack = RunBackpack.new()
 	if collection_pool == null:
 		collection_pool = CollectionPool.new()
+		if tutorial:
+			collection_pool.catalog.clear()
 	if effect_relay == null:
 		effect_relay = CollectionEffectRelay.new()
 	if bonus_applier == null:
