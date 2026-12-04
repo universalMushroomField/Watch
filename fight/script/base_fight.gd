@@ -48,7 +48,11 @@ func load_group(group: EnemyGroup) -> void:
 
 func _ready() -> void:
 	add_to_group("active_battles")
-	AudioManager.enter_battle(self)
+	# 走 /root 路径取自动加载，不直接引用 AudioManager 标识符：
+	# `godot -s script.gd` 启动时自动加载还没注册成全局标识符，直接引用会让本脚本编译失败。
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.enter_battle(self)
 	get_viewport().size_changed.connect(prepare)
 	if fight_ui != null:
 		var end_button := fight_ui.get_node_or_null("OverRoundButton") as Button

@@ -59,7 +59,7 @@ func _run() -> void:
 	var locations_valid := true
 	for node in view.run.graph.nodes:
 		var location := layer.get_location(node.id)
-		locations_valid = locations_valid and location != null and location.scene_file_path == layer.LOCATION_SCENE.resource_path and location.palette_index == layer.get_location(view.run.graph.start_id).palette_index and view.content_scenes.has(node.type)
+		locations_valid = locations_valid and location != null and location.scene_file_path == layer.LOCATION_SCENE.resource_path and location.palette_index == layer.get_location(view.run.graph.start_id).palette_index and (view.content_scenes.has(node.type) or node.type == MapNode.Type.SUPPORT)
 	_check(locations_valid, "所有地点共用模板并统一基础色并按类型加载内容")
 	var attached := true
 	var planar := true
@@ -141,7 +141,9 @@ func _run() -> void:
 			continue
 		view._on_node_pressed(view.run.graph.get_node_by_id(node_id))
 		await process_frame
-		if view.run.extreme_steps in MapRun.STAGE_STEPS:
+		# 极端度提示由 stage_changed 触发，不能用 extreme_steps 比整数表：
+		# extreme_steps 是 float（重访 +0.5），`6.0 in [0, 6, 12]` 在 Godot 4 里是 false。
+		if view.run.stage_changed:
 			var continue_button := view._choices.get_child(-1) as Button
 			_check(continue_button != null and continue_button.text == GameText.shared().continue_action, "极端度提示可以继续")
 			if continue_button != null:
@@ -186,8 +188,13 @@ func _run() -> void:
 				settlement.get_node("%Leave").pressed.emit()
 				_check(view.visible and view.run.current_id == node_id, "胜利返回原地图")
 			continue
-		var expected := "res://ui/gui_map/content/%s.tscn" % str(MapNode.Type.find_key(view.run.graph.get_node_by_id(node_id).type)).to_lower()
-		_check(view._choices.get_child_count() > 0 and view._choices.get_child(0).scene_file_path == expected, "进入地点挂载已配置的内容场景")
+		var entered: MapNode = view.run.graph.get_node_by_id(node_id)
+		var content: PackedScene = view.content_scenes.get(entered.type)
+		if content != null:
+			_check(view._choices.get_child_count() > 0 and view._choices.get_child(0).scene_file_path == content.resource_path, "进入地点挂载已配置的内容场景")
+		else:
+			# 支援节点没有独立内容场景，进入后直接在面板里三选一。
+			_check(entered.type == MapNode.Type.SUPPORT and view._choices.get_child_count() > 0 and view._choices.get_child(0) is Button, "支援节点在面板里直接给卡")
 		view._close_panel()
 		await process_frame
 
