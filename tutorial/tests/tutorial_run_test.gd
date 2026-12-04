@@ -91,6 +91,7 @@ func _run() -> void:
 			_check(end_turn.disabled == _has_free_card(gui), "手里还有无费用牌时不能结束回合")
 		# 「守」要拖到中间的出牌区：那块太大，不点亮，只画框指方向。
 		var play_zone: Rect2 = gui.get_focus_rects().get("play_zone", Rect2())
+		_check(_has_outline_at(overlay, play_zone.get_center()), "出牌区画框标出来（%s）" % play_zone)
 
 	# 打出无费用的牌，进到「用符号出牌」：这一步不能再拦牌，否则凑不出符号就卡死。
 	var free_index := _first_free_index(gui)
@@ -123,6 +124,7 @@ func _run() -> void:
 	# 「结束回合」这一步要玩家真打赢，可能打好几回合：不压暗屏幕，只把按钮画个框。
 	var end_turn_rect: Rect2 = gui.get_focus_rects().get("end_turn", Rect2())
 	_check(not _has_hole_at(overlay, end_turn_rect.get_center()), "这一步不再压暗屏幕")
+	_check(_has_outline_at(overlay, end_turn_rect.get_center()), "结束回合按钮画框标出来（按钮 %s）" % end_turn_rect)
 
 	var end_turn = gui.get_node("OverRoundButton")
 	end_turn.pressed.emit()
