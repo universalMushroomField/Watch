@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://csvdscgvpnfnp"]
 
-[ext_resource type="PackedScene" path="res://collections/templates/acute_suppressant_sc.tscn" id="scene"]
 [ext_resource type="Material" path="res://public/shaders/postprocess/sprite_pixelate.tres" id="pixelate"]
+[ext_resource type="PackedScene" uid="uid://s6ipgkkwf2t4" path="res://collections/templates/acute_suppressant_sc.tscn" id="scene"]
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_knife"]
 viewport_path = NodePath("SubViewport")
@@ -15,4 +15,4 @@ own_world_3d = true
 transparent_bg = true
 size_2d_override_stretch = true
 
-[node name="ModelScene" parent="SubViewport" instance=ExtResource("scene")]
+[node name="ModelScene" parent="SubViewport" unique_id=1696511250 instance=ExtResource("scene")]

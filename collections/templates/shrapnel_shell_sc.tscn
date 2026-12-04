@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://yxfpye8u5kvf"]
 
 [ext_resource type="PackedScene" path="res://collectibles/dan_ke/dan_ke.tscn" id="model"]
-[ext_resource type="Script" uid="uid://dgnw0gunb8igb" path="res://collections/scripts/frame_model.gd" id="fit"]
 
 [sub_resource type="Environment" id="Environment_ambient"]
 ambient_light_source = 2
@@ -9,9 +8,9 @@ ambient_light_color = Color(0.69803923, 0.8039216, 0.8156863, 1)
 ambient_light_energy = 0.45
 
 [node name="ModelView" type="Node3D" unique_id=1745929391]
-script = ExtResource("fit")
 
 [node name="Model" parent="." instance=ExtResource("model")]
+transform = Transform3D(0.488296, -0.103711, -0.16094, 0.041719, 0.48792, -0.187841, 0.186861, 0.162077, 0.462498, 0.022531, -0.362621, 0.082192)
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1260616548]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)

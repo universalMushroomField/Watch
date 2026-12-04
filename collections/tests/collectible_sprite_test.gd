@@ -1,13 +1,7 @@
 extends SceneTree
-## 藏品 sprite 回归测试：确认每个 2D 化图标都是「SubViewport + 正交相机 + 模型」的活性晶珀形式，
-## 模型确实有几何、在画面里居中且占比一致。模型导出成空文件（只有 SceneInfo）时这里会失败。
+## 藏品 sprite 回归测试：确认每个 2D 化图标都是「SubViewport + 正交相机 + 模型」形式，
+## 模型确实有几何。取景由各藏品场景自行调整，不再强制统一尺寸或居中。
 
-## 与 collections/templates/living_amber_sc.tscn 保持一致：正交相机口径。
-const ORTHO_SIZE := 3.61
-## 图标可见方向的最大尺寸，取 ORTHO_SIZE * 0.71，与活性晶珀在画面里的占比一致。
-const TARGET_EXTENT := 2.56
-const EXTENT_TOLERANCE := 0.06
-const CENTER_TOLERANCE := 0.02
 const FRAME_SIZE := Vector2i(512, 512)
 
 const SPRITES := [
@@ -75,34 +69,17 @@ func _check_sprite(path: String, label: String, reference_size: Vector2i) -> voi
 	_check(camera != null, "%s：场景里有相机" % label)
 	if camera != null:
 		_check(camera.projection == Camera3D.PROJECTION_ORTHOGONAL, "%s：相机为正交投影" % label)
-		_check(is_equal_approx(camera.size, ORTHO_SIZE), "%s：正交尺寸 %.2f" % [label, ORTHO_SIZE])
 		_check(camera.current, "%s：相机是当前相机" % label)
 
 	var meshes := _collect_meshes(view)
 	_check(not meshes.is_empty(), "%s：场景里有网格实例" % label)
 	var vertices_total := 0
-	var low := Vector3.INF
-	var high := -Vector3.INF
 	for mesh_instance in meshes:
 		var mesh: Mesh = mesh_instance.mesh
 		for surface in mesh.get_surface_count():
 			var vertices: PackedVector3Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
 			vertices_total += vertices.size()
-			for vertex in vertices:
-				var point: Vector3 = mesh_instance.global_transform * vertex
-				low = low.min(point)
-				high = high.max(point)
 	_check(vertices_total > 0, "%s：模型有顶点（空导出会在这里失败）" % label)
-	if vertices_total > 0:
-		var size := high - low
-		var center := (high + low) * 0.5
-		var extent := maxf(size.x, size.y)
-		print("  %s：顶点 %d，可见包围盒 %.3f × %.3f，中心 (%.3f, %.3f)" % [
-			label, vertices_total, size.x, size.y, center.x, center.y])
-		_check(absf(extent - TARGET_EXTENT) <= EXTENT_TOLERANCE,
-			"%s：可见尺寸 %.2f 与目标 %.2f 相符" % [label, extent, TARGET_EXTENT])
-		_check(absf(center.x) <= CENTER_TOLERANCE and absf(center.y) <= CENTER_TOLERANCE,
-			"%s：模型在画面中居中" % label)
 	sprite.queue_free()
 
 
