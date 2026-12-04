@@ -99,13 +99,29 @@ func _test_overlay() -> void:
 	_check(overlay.get_node("%ContinueButton").text == "动作", "完成面板用指定的按钮文案")
 	overlay.hide_all()
 	_check(not overlay.get_node("Panel").visible, "hide_all 收起面板")
+	_check(not overlay.get_node("%SkipButton").visible, "hide_all 收起「跳过引导」")
+
+	# 「跳过引导」不能挨着文案、也不能一键跳掉。
+	overlay.show_step(3, 9, "测试文案", [], false)
+	var skip_button: Button = overlay.get_node("%SkipButton")
+	_check(skip_button.get_parent() == overlay, "「跳过引导」在屏幕角落，不在文案面板里")
+	_check(skip_button.focus_mode == Control.FOCUS_NONE, "「跳过引导」不拿键盘焦点")
+	var skipped := [false]
+	overlay.skipped.connect(func() -> void: skipped[0] = true)
+	skip_button.pressed.emit()
+	var dialog := overlay.get_node_or_null("SkipConfirm")
+	_check(dialog != null, "点「跳过引导」先弹二次确认")
+	_check(not skipped[0], "确认之前不会跳过")
+	if dialog != null:
+		dialog.confirmed.emit()
+	_check(skipped[0], "二次确认后才跳过")
 	overlay.queue_free()
 
 
 func _test_copy() -> void:
 	var copy := GameText.shared()
 	var keys := [
-		"tutorial_step_format", "tutorial_continue", "tutorial_skip",
+		"tutorial_step_format", "tutorial_continue", "tutorial_skip", "tutorial_skip_confirm",
 		"tutorial_map_forward", "tutorial_battle_intent", "tutorial_free_play",
 		"tutorial_cost_play", "tutorial_end_turn", "tutorial_settlement",
 		"tutorial_map_second", "tutorial_second_battle", "tutorial_finish",

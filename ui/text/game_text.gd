@@ -167,6 +167,8 @@ static func shared() -> GameText:
 @export var tutorial_step_format: String
 @export var tutorial_continue: String
 @export var tutorial_skip: String
+## 点「跳过引导」后的二次确认。
+@export var tutorial_skip_confirm: String
 @export var tutorial_map_forward: String
 @export var tutorial_battle_intent: String
 @export var tutorial_free_play: String

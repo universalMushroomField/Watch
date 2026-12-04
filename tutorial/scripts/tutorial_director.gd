@@ -172,11 +172,17 @@ func _highlights() -> Array[Rect2]:
 	match _step:
 		Step.MAP_FORWARD, Step.MAP_SECOND:
 			return _map_highlights()
-		Step.BATTLE_INTENT, Step.SECOND_BATTLE:
+		Step.BATTLE_INTENT:
 			return _intent_highlights()
 		Step.FREE_PLAY:
 			_push_rect(result, _gui_rect(&"hand"))
-			_push_rect(result, _gui_rect(&"play_zone"))
+			_target_highlights(result)
+			if result.size() < 2:
+				# 敌人还没上场时退回高亮出牌区，免得只留一个手牌区域。
+				_push_rect(result, _gui_rect(&"play_zone"))
+		Step.SECOND_BATTLE:
+			_push_rect(result, _gui_rect(&"hand"))
+			_target_highlights(result)
 		Step.COST_PLAY:
 			_push_rect(result, _gui_rect(&"sequence_bar"))
 			_push_rect(result, _gui_rect(&"hand"))
@@ -221,6 +227,15 @@ func _intent_highlights() -> Array[Rect2]:
 		if is_instance_valid(enemy) and enemy.health > 0:
 			_push_rect(result, enemy.get_intent_rect())
 	return result
+
+
+## 敌人本体：攻击牌要拖到这个范围里才算选中目标。
+func _target_highlights(target: Array[Rect2]) -> void:
+	if not is_instance_valid(_fight):
+		return
+	for enemy in _fight.enemies:
+		if is_instance_valid(enemy) and enemy.health > 0:
+			_push_rect(target, enemy.get_sprite_rect())
 
 
 func _gui_rect(key: StringName) -> Rect2:

@@ -7,8 +7,10 @@ extends CanvasLayer
 
 ## 玩家点了「继续」。
 signal continued
-## 玩家点了「跳过引导」。
+## 玩家点了「跳过引导」并在二次确认里确认了。
 signal skipped
+
+const CONFIRM_DIALOG := preload("res://ui/confirm_dialog/confirm_dialog.tscn")
 
 @onready var _spotlight: TutorialSpotlight = $Spotlight
 @onready var _panel: PanelContainer = $Panel
@@ -20,7 +22,7 @@ signal skipped
 
 func _ready() -> void:
 	_continue_button.pressed.connect(func() -> void: continued.emit())
-	_skip_button.pressed.connect(func() -> void: skipped.emit())
+	_skip_button.pressed.connect(_on_skip_pressed)
 
 
 ## 显示一步引导。[param ack] 为真时显示「继续」，等玩家点完再往下走。
@@ -35,6 +37,20 @@ func show_step(index: int, total: int, text: String, highlights: Array[Rect2], a
 	_skip_button.visible = true
 	_skip_button.text = copy.tutorial_skip
 	_panel.show()
+
+
+## 跳过要过一道确认：按钮在屏幕角落、不拿键盘焦点，误触也不会直接跳掉。
+func _on_skip_pressed() -> void:
+	if get_node_or_null("SkipConfirm") != null:
+		return
+	var copy := GameText.shared()
+	var dialog := CONFIRM_DIALOG.instantiate() as ConfirmDialog
+	dialog.name = "SkipConfirm"
+	dialog.message = copy.tutorial_skip_confirm
+	dialog.confirm_text = copy.tutorial_skip
+	dialog.cancel_text = copy.tutorial_continue
+	dialog.confirmed.connect(func() -> void: skipped.emit())
+	add_child(dialog)
 
 
 ## 只换高亮区域；目标在屏幕上移动时每帧调用，文案保持不变。
@@ -58,3 +74,4 @@ func show_message(title: String, body: String, action: String) -> void:
 func hide_all() -> void:
 	_panel.hide()
 	_spotlight.visible = false
+	_skip_button.hide()
