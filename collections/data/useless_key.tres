@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Collectible" format=3]
+
+[ext_resource type="PackedScene" path="res://collections/templates/useless_key.tscn" id="appearance"]
+[ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="card"]
+[ext_resource type="Script" uid="uid://drla6w6ymhq3i" path="res://collections/scripts/collectible.gd" id="item"]
+
+[resource]
+script = ExtResource("item")
+sprite_scene = ExtResource("appearance")
+card_scene = ExtResource("card")
+lore = "如果注定无家可归，藏起来这些东西，就没有任何用了"
+display_name = "无用密钥"
+description = "一次性：将地图上一个点附加特殊标记。经过该节点时，获得两件随机收藏品。"
+level = 1
+one_shot = true
+use_action = &"useless_key"

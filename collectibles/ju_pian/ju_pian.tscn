@@ -1,7 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://collectibles/ju_pian/ju_pian.fbx" id="1_model"]
+
+[sub_resource type="StandardMaterial3D" id="Material_saw"]
+albedo_color = Color(0.835294118, 0.839215686, 0.607843137, 1)
+metallic = 0.15
+roughness = 0.62
 
 [node name="ju_pian" instance=ExtResource("1_model")]
 
 [node name="ju_pian" parent="." index="0"]
+surface_material_override/0 = SubResource("Material_saw")

@@ -40,6 +40,8 @@ const NODE_HOVER := 44
 const NODE_CURRENT_LABEL := 44
 ## 未到达节点向地表色淡出的比例，越大越淡；降低未到达节点与地表的对比。
 const NODE_UNREACHED_FADE := 0.55
+## 「无用密钥」在地图节点上留下的半透明光柱；暖色，提示正向收益。
+const NODE_SPECIAL_MARKER := 14
 
 static var _colors := PackedColorArray()
 static var _loaded := false

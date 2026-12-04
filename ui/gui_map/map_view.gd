@@ -38,6 +38,7 @@ const SHOP_PANEL_SIZE := Vector2(1280, 820)
 @onready var _panel: PanelContainer = $Overlay/Panel
 @onready var _panel_title: Label = %PanelTitle
 @onready var _choices: VBoxContainer = %Choices
+@onready var _collection_bar = %CollectionBar
 
 ## 当前的地图进度。
 var run: MapRun
@@ -63,6 +64,7 @@ func _ready() -> void:
 	run = run_state.map
 	if run == null:
 		run = run_state.create_map(_hex_layer.make_layout(run_state.map_config))
+	_collection_bar.bind(run_state.backpack)
 
 	run_state.act_started.connect(_on_act_started)
 	if run_state.backpack != null:
@@ -113,6 +115,10 @@ func _on_act_started(_act_index: int, _graph: MapGraph) -> void:
 
 
 func _on_node_entered(node: MapNode) -> void:
+	if node.special_marker:
+		node.special_marker = false
+		_grant_special_marker_reward()
+		_hex_layer.refresh()
 	if node.type not in [MapNode.Type.BATTLE, MapNode.Type.ELITE, MapNode.Type.BOSS]:
 		var calcium := run_state.player.calcium_damage_per_non_battle
 		if calcium > 0:
@@ -147,8 +153,48 @@ func _resolve_pending_collectibles() -> void:
 					return
 			&"supply_list":
 				_use_supply_list(item)
+			&"useless_key":
+				_use_useless_key(item)
 			_:
 				run_state.backpack.mark_used(item)
+
+
+func _use_useless_key(item: Collectible) -> void:
+	var candidates: Array[MapNode] = []
+	for node in run.graph.nodes:
+		if not node.visited and node.id != run.current_id and not node.special_marker:
+			candidates.append(node)
+	if candidates.is_empty():
+		run_state.backpack.mark_used(item)
+		_show_status("地图上没有可标记的节点。")
+		return
+	var target: MapNode = candidates[run.encounter_rng.randi_range(0, candidates.size() - 1)]
+	target.special_marker = true
+	run_state.backpack.mark_used(item)
+	_hex_layer.refresh()
+	_show_status("无用密钥标记了「%s」节点。" % target.get_type_label())
+	_autosave()
+
+
+func _grant_special_marker_reward() -> void:
+	var pool := run_state.collection_pool
+	if pool == null or run_state.backpack == null:
+		return
+	var candidates := pool.available()
+	var gained: Array[Collectible] = []
+	while gained.size() < 2 and not candidates.is_empty():
+		var index := run.encounter_rng.randi_range(0, candidates.size() - 1)
+		var item := candidates.pop_at(index) as Collectible
+		if item != null and pool.claim(item):
+			gained.append(item)
+			_on_collectible_acquired(item)
+	if gained.is_empty():
+		_show_status("标记节点里没有可获得的收藏品。")
+		return
+	var names: Array[String] = []
+	for item in gained:
+		names.append(item.display_name)
+	_show_status("标记节点：获得 %s。" % "、".join(names))
 
 
 func _use_random_battle(item: Collectible) -> void:

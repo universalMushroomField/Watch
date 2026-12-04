@@ -3,6 +3,8 @@ extends Node
 
 @export var catalog: Array[Collectible] = [
 	preload("res://collections/data/field_badge.tres"),
+	preload("res://collections/data/useless_key.tres"),
+	preload("res://collections/data/bio_saw.tres"),
 	preload("res://collections/data/shrapnel_shell.tres"),
 	preload("res://collections/data/guerrilla_helmet.tres"),
 	preload("res://collections/data/crystal_limb.tres"),

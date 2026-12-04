@@ -31,6 +31,7 @@ func _test_catalog() -> void:
 		"shrapnel_shell", "guerrilla_helmet", "crystal_limb", "bloodstained_scroll",
 		"supply_list", "swarm_survey", "rusty_blade", "acute_suppressant",
 		"calcified_mycelium", "eye_of_ignorance", "surging_amber", "watchers_torn_banner",
+		"useless_key", "bio_saw",
 	]
 	for name in names:
 		var path := "res://collections/data/%s.tres" % name
@@ -41,7 +42,7 @@ func _test_catalog() -> void:
 			_check(item.card_scene != null, "%s 配置卡面" % name)
 			_check(not item.display_name.is_empty(), "%s 有名称" % name)
 	var pool := CollectionPool.new()
-	_check(pool.catalog.size() >= 13, "收藏品池包含 12 件提案藏品与旧哨所徽章")
+	_check(pool.catalog.size() >= 15, "收藏品池包含 14 件提案藏品与旧哨所徽章")
 	var eye := load("res://collections/data/eye_of_ignorance.tres") as Collectible
 	_check(eye.required_map == 1, "无知之眼限制在喉舌地图")
 	_check(eye.effects.size() == 1 and eye.effects[0].repeat_every_rounds == 2, "无知之眼每 2 回合触发")
@@ -50,6 +51,10 @@ func _test_catalog() -> void:
 	_check(surge.required_map == 0 and surge.bonuses[0].battle_power_per_two_battles == 1, "涌动之珀限制与永久成长")
 	var banner := load("res://collections/data/watchers_torn_banner.tres") as Collectible
 	_check(banner.effects[0].decay_per_trigger == 1, "碎旗每次触发衰减")
+	var key := load("res://collections/data/useless_key.tres") as Collectible
+	_check(key.one_shot and key.use_action == &"useless_key", "无用密钥为地图一次性藏品")
+	var saw := load("res://collections/data/bio_saw.tres") as Collectible
+	_check(saw.effects.size() == 1 and saw.effects[0].repeat_every_rounds == 2, "拟生锯盘每两回合耦合")
 	var supply := load("res://collections/data/supply_list.tres") as Collectible
 	_check(supply.one_shot and supply.use_action == &"supply_list", "补给清单为一次性选择")
 

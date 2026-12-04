@@ -25,6 +25,9 @@ var persistent_armor := 0:
 		_refresh_health_bar()
 var _blocked_sources: Array[Character] = []
 
+## 「拟生锯盘」的耦合层数：下一张造成伤害的牌结算后，按最终伤害获得护甲。
+var coupling_pending := 0
+
 ## 由收藏品在战斗开始时写入的临时战斗数值。
 var damage_bonus := 0
 var armor_bonus := 0

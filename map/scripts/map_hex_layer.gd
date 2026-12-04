@@ -159,6 +159,7 @@ func refresh() -> void:
 		if location == null:
 			continue
 		location.set_label_text(node.get_short_label())
+		location.set_special_marker(node.special_marker)
 		location.apply_state(_node_state(node, reachable), node.id == _hover_id)
 
 

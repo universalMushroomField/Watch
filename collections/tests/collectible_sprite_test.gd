@@ -9,6 +9,8 @@ const SPRITES := [
 	["res://collections/templates/bloody_scroll.tscn", "染血卷轴"],
 	["res://collections/templates/surge_amber.tscn", "涌动之珀"],
 	["res://collections/templates/watchers_torn_banner.tscn", "守望者碎旗"],
+	["res://collections/templates/useless_key.tscn", "无用密钥"],
+	["res://collections/templates/bio_saw.tscn", "拟生锯盘"],
 ]
 
 var _failures := 0

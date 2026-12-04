@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="Collectible" format=3]
+
+[ext_resource type="PackedScene" path="res://collections/templates/bio_saw.tscn" id="appearance"]
+[ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="card"]
+[ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="trigger"]
+[ext_resource type="Script" path="res://effect/coupling_effect.gd" id="coupling"]
+[ext_resource type="Script" uid="uid://bffkkoks4odyo" path="res://effect/effect.gd" id="effect"]
+[ext_resource type="Script" uid="uid://drla6w6ymhq3i" path="res://collections/scripts/collectible.gd" id="item"]
+
+[sub_resource type="Resource" id="Coupling"]
+script = ExtResource("coupling")
+
+[sub_resource type="Resource" id="EveryTwoRounds"]
+script = ExtResource("trigger")
+once_per_battle = false
+repeat_every_rounds = 2
+max_triggers = -1
+effects = Array[ExtResource("effect")]([SubResource("Coupling")])
+
+[resource]
+script = ExtResource("item")
+sprite_scene = ExtResource("appearance")
+card_scene = ExtResource("card")
+lore = "寄群在用血与骨在形态上拟合人类的文明，它们永远做不到，它们也许做的到。"
+display_name = "拟生锯盘"
+description = "每 2 个回合获得「耦合」：下一张造成伤害的牌，按最终伤害获得等量护甲。"
+level = 2
+effects = Array[ExtResource("trigger")]([SubResource("EveryTwoRounds")])

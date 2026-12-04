@@ -60,6 +60,8 @@ var vertex: Vector2i
 var neighbor_ids: Array[int] = []
 ## 是否已经被玩家访问过。
 var visited: bool = false
+## 「无用密钥」标记：进入该节点时获得两件随机收藏品。
+var special_marker := false
 
 
 func _init(
@@ -110,6 +112,7 @@ func to_dict() -> Dictionary:
 		"vertex": [vertex.x, vertex.y],
 		"neighbor_ids": neighbor_ids.duplicate(),
 		"visited": visited,
+		"special_marker": special_marker,
 		"support_available": support_available,
 		"shop_state": shop_state.duplicate(true),
 		"enemy_group": _enemy_group_to_dict(),
@@ -128,6 +131,7 @@ static func from_dict(data: Dictionary) -> MapNode:
 	node.support_available = bool(data.get("support_available", false))
 	node.shop_state = data.get("shop_state", {}).duplicate(true)
 	node.visited = bool(data.get("visited", false))
+	node.special_marker = bool(data.get("special_marker", false))
 	node.neighbor_ids.clear()
 	for neighbor_id in data.get("neighbor_ids", []):
 		node.neighbor_ids.append(int(neighbor_id))

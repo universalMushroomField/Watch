@@ -37,6 +37,7 @@ var _glyph := Label.new()
 var _label_height := 0.0
 var _attachment_material := StandardMaterial3D.new()
 var _interaction_material := StandardMaterial3D.new()
+var _special_marker_pillar: MeshInstance3D
 
 @onready var _attachment_scale: Vector3 = attachment.scale
 @onready var _interaction_scale: Vector3 = interaction.scale
@@ -47,7 +48,41 @@ func _ready() -> void:
 	_label_height = label.position.y
 	_paint_marker(attachment, _attachment_material)
 	_paint_marker(interaction, _interaction_material)
+	_create_special_marker_pillar()
 	apply_state(State.UNREACHED)
+
+
+## 显示/隐藏「无用密钥」留下的半透明光柱。
+func set_special_marker(enabled: bool) -> void:
+	if _special_marker_pillar != null:
+		_special_marker_pillar.visible = enabled
+
+
+func _create_special_marker_pillar() -> void:
+	_special_marker_pillar = MeshInstance3D.new()
+	_special_marker_pillar.name = "SpecialMarkerPillar"
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.035
+	mesh.bottom_radius = 0.075
+	mesh.height = 2.6
+	mesh.radial_segments = 12
+	mesh.cap_top = false
+	mesh.cap_bottom = false
+	_special_marker_pillar.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var color := ArtPalette.color(ArtPalette.NODE_SPECIAL_MARKER)
+	material.albedo_color = Color(color.r, color.g, color.b, 0.22)
+	material.emission_enabled = true
+	material.emission = color
+	material.emission_energy_multiplier = 0.8
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_special_marker_pillar.material_override = material
+	_special_marker_pillar.position = Vector3(0, 1.3, 0)
+	_special_marker_pillar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_special_marker_pillar.visible = false
+	attachment.add_child(_special_marker_pillar)
 
 
 func set_label_text(value: String) -> void:

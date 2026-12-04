@@ -1,8 +1,14 @@
-[gd_scene load_steps=2 format=3 uid="uid://dboywfgtq8ads"]
+[gd_scene load_steps=3 format=3 uid="uid://dboywfgtq8ads"]
 
 [ext_resource type="PackedScene" path="res://collectibles/yao_si/yao_si.fbx" id="1_model"]
+
+[sub_resource type="StandardMaterial3D" id="Material_key"]
+albedo_color = Color(0.835294118, 0.643137255, 0.364705882, 1)
+metallic = 0.45
+roughness = 0.45
 
 [node name="yao_si" instance=ExtResource("1_model")]
 
 [node name="key" parent="." index="0"]
 transform = Transform3D(100, 0, 0, 0, -1.1920929e-05, 99.99999, 0, -99.99999, -1.1920929e-05, 0, 0, 0)
+surface_material_override/0 = SubResource("Material_key")
