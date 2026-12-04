@@ -1,0 +1,8 @@
+[gd_resource type="AnimationLibrary" format=3]
+
+[ext_resource type="Animation" path="res://public/animations/cards/card_reset.tres" id="reset"]
+
+[resource]
+_data = {
+&"RESET": ExtResource("reset")
+}
