@@ -1,11 +1,11 @@
-[gd_resource type="Resource" script_class="Collectible" format=3]
+[gd_resource type="Resource" script_class="Collectible" format=3 uid="uid://d22ujt4wslusa"]
 
-[ext_resource type="Script" path="res://collections/scripts/bonus.gd" id="1_qwtjh"]
-[ext_resource type="PackedScene" path="res://collections/templates/note.tscn" id="2_11mnt"]
-[ext_resource type="Script" path="res://collections/scripts/trigger.gd" id="3_0s7ob"]
-[ext_resource type="Script" path="res://effect/effect.gd" id="4_bqydv"]
-[ext_resource type="Script" path="res://effect/battle_power_effect.gd" id="5_3phu7"]
-[ext_resource type="Script" path="res://collections/scripts/collectible.gd" id="6_k6o8l"]
+[ext_resource type="Script" uid="uid://c6vjs7qwluf7g" path="res://collections/scripts/bonus.gd" id="1_qwtjh"]
+[ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="2_11mnt"]
+[ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="3_0s7ob"]
+[ext_resource type="Script" uid="uid://bffkkoks4odyo" path="res://effect/effect.gd" id="4_bqydv"]
+[ext_resource type="Script" uid="uid://cptg8msrqnnkt" path="res://effect/battle_power_effect.gd" id="5_3phu7"]
+[ext_resource type="Script" uid="uid://drla6w6ymhq3i" path="res://collections/scripts/collectible.gd" id="6_k6o8l"]
 
 [sub_resource type="Resource" id="Resource_rwtde"]
 script = ExtResource("1_qwtjh")

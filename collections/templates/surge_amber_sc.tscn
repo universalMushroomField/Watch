@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://b8cqpv0x0g64l"]
+
+[ext_resource type="PackedScene" uid="uid://w162fq1mrjlm" path="res://collectibles/xie_bei/xie_bei.fbx" id="1_188dj"]
+
+[sub_resource type="Environment" id="Environment_ambient"]
+ambient_light_source = 2
+ambient_light_color = Color(0.69803923, 0.8039216, 0.8156863, 1)
+ambient_light_energy = 0.45
+
+[node name="CrystalTeacupSc" type="Node3D" unique_id=92446199]
+
+[node name="Model" parent="." unique_id=934686171 instance=ExtResource("1_188dj")]
+transform = Transform3D(1.17085, 0, 0, 0, 1.17085, 0, 0, 0, 1.17085, 0, -1.013832, 0)
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1344717292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
+projection = 1
+current = true
+size = 3.61
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1456201665]
+environment = SubResource("Environment_ambient")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="." unique_id=803358823]
+transform = Transform3D(0.819152, 0, 0.573576, 0.368688, 0.766044, -0.526541, -0.439385, 0.642788, 0.627507, 0, 0, 0)
+light_energy = 0.95
+
+[node name="FillLight" type="DirectionalLight3D" parent="." unique_id=63662242]
+transform = Transform3D(-0.939693, 0, 0.34202, 0.0885213, 0.965926, 0.24321, -0.330366, 0.258819, -0.907673, 0, 0, 0)
+light_color = Color(0.69803923, 0.8039216, 0.8156863, 1)
+light_energy = 0.45

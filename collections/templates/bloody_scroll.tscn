@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://b0dpxkq3rn2ms"]
+
+[ext_resource type="PackedScene" uid="uid://cx8kmr2vbgn0q" path="res://collections/templates/bloody_scroll_sc.tscn" id="1_snudw"]
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_paper"]
+viewport_path = NodePath("SubViewport")
+
+[node name="Paper" type="Sprite2D" unique_id=1399902477]
+texture = SubResource("ViewportTexture_paper")
+
+[node name="SubViewport" type="SubViewport" parent="." unique_id=920303182]
+own_world_3d = true
+transparent_bg = true
+size_2d_override_stretch = true
+
+[node name="PaperSc" parent="SubViewport" unique_id=779766648 instance=ExtResource("1_snudw")]

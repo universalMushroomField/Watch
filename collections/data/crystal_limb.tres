@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="Collectible" format=3]
+[gd_resource type="Resource" script_class="Collectible" format=3 uid="uid://clgn0t1xl51af"]
 
-[ext_resource type="Script" path="res://collections/scripts/bonus.gd" id="1_ngpg0"]
-[ext_resource type="PackedScene" path="res://collections/templates/note.tscn" id="2_o5535"]
-[ext_resource type="Script" path="res://collections/scripts/trigger.gd" id="3_r8627"]
-[ext_resource type="Script" path="res://collections/scripts/collectible.gd" id="4_jhsfx"]
+[ext_resource type="Script" uid="uid://c6vjs7qwluf7g" path="res://collections/scripts/bonus.gd" id="1_ngpg0"]
+[ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="2_o5535"]
+[ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="3_r8627"]
+[ext_resource type="Script" uid="uid://drla6w6ymhq3i" path="res://collections/scripts/collectible.gd" id="4_jhsfx"]
 
 [sub_resource type="Resource" id="Resource_7fid6"]
 script = ExtResource("1_ngpg0")
