@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://d2vnqk7tyxb0m"]
 
-[ext_resource type="PackedScene" path="res://collections/templates/surge_amber_sc.tscn" id="scene"]
 [ext_resource type="Material" path="res://public/shaders/postprocess/sprite_pixelate.tres" id="pixelate"]
+[ext_resource type="PackedScene" uid="uid://b8cqpv0x0g64l" path="res://collections/templates/sc/surge_amber_sc.tscn" id="scene"]
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_teacup"]
 viewport_path = NodePath("SubViewport")
@@ -15,4 +15,4 @@ own_world_3d = true
 transparent_bg = true
 size_2d_override_stretch = true
 
-[node name="ModelScene" parent="SubViewport" instance=ExtResource("scene")]
+[node name="ModelScene" parent="SubViewport" unique_id=1560752235 instance=ExtResource("scene")]

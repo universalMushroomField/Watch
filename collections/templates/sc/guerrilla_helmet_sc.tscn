@@ -1,6 +1,6 @@
-[gd_scene format=3 uid="uid://yxfpye8u5kvf"]
+[gd_scene format=3 uid="uid://cg8ddvvtod0fr"]
 
-[ext_resource type="PackedScene" path="res://collectibles/dan_ke/dan_ke.tscn" id="model"]
+[ext_resource type="PackedScene" uid="uid://0qgladmkuv44" path="res://collectibles/tou_kui/tou_kui.tscn" id="model"]
 
 [sub_resource type="Environment" id="Environment_ambient"]
 ambient_light_source = 2
@@ -9,8 +9,8 @@ ambient_light_energy = 0.45
 
 [node name="ModelView" type="Node3D" unique_id=1745929391]
 
-[node name="Model" parent="." instance=ExtResource("model")]
-transform = Transform3D(0.488296, -0.103711, -0.16094, 0.041719, 0.48792, -0.187841, 0.186861, 0.162077, 0.462498, 0.022531, -0.362621, 0.082192)
+[node name="Model" parent="." unique_id=30429455 instance=ExtResource("model")]
+transform = Transform3D(0.8076125, -0.9075595, -0.96042335, 0.019267317, 1.6192064, -0.76498467, 1.2293216, 0.5708504, 0.64294744, 0.001, -0.436, 0.068)
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1260616548]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)

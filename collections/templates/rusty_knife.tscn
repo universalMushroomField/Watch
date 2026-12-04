@@ -1,7 +1,8 @@
 [gd_scene format=3 uid="uid://bq4knm2xvth0d"]
 
-[ext_resource type="PackedScene" path="res://collections/templates/rusty_knife_sc.tscn" id="scene"]
+[ext_resource type="PackedScene" uid="uid://cjw7hx2rkqfnp" path="res://collections/templates/sc/rusty_knife_sc.tscn" id="scene"]
 [ext_resource type="Material" path="res://public/shaders/postprocess/sprite_pixelate.tres" id="pixelate"]
+
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_knife"]
 viewport_path = NodePath("SubViewport")

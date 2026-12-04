@@ -6,6 +6,8 @@
 
 [node name="A2p" type="Control" unique_id=199408954 node_paths=PackedStringArray("sprite")]
 custom_minimum_size = Vector2(128, 192)
+layout_mode = 3
+anchors_preset = 0
 offset_right = 128.0
 offset_bottom = 192.0
 mouse_filter = 2
@@ -13,4 +15,8 @@ script = ExtResource("1_v2xku")
 card = ExtResource("2_xdspu")
 sprite = NodePath("DefaultCardSprite")
 
-[node name="DefaultCardSprite" parent="." instance=ExtResource("3_sprite")]
+[node name="DefaultCardSprite" parent="." unique_id=98002373 instance=ExtResource("3_sprite")]
+layout_mode = 0
+tooltip_text = "卸力
+消耗任意位置的守守，令指定敌人本回合对你的下一次伤害无效。"
+mouse_filter = 1

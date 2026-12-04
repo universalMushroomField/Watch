@@ -6,6 +6,8 @@
 
 [node name="A2" type="Control" unique_id=1233049277 node_paths=PackedStringArray("sprite")]
 custom_minimum_size = Vector2(128, 192)
+layout_mode = 3
+anchors_preset = 0
 offset_right = 128.0
 offset_bottom = 192.0
 mouse_filter = 2
@@ -13,4 +15,8 @@ script = ExtResource("1_ckv4p")
 card = ExtResource("2_u1tou")
 sprite = NodePath("DefaultCardSprite")
 
-[node name="DefaultCardSprite" parent="." instance=ExtResource("3_sprite")]
+[node name="DefaultCardSprite" parent="." unique_id=21403916 instance=ExtResource("3_sprite")]
+layout_mode = 0
+tooltip_text = "固守
+消耗任意位置的守攻，获得5点护甲。"
+mouse_filter = 1

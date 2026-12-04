@@ -1,7 +1,8 @@
 [gd_scene format=3 uid="uid://b0dpxkq3rn2ms"]
 
-[ext_resource type="PackedScene" path="res://collections/templates/bloody_scroll_sc.tscn" id="scene"]
+[ext_resource type="PackedScene" uid="uid://cx8kmr2vbgn0q" path="res://collections/templates/sc/bloody_scroll_sc.tscn" id="scene"]
 [ext_resource type="Material" path="res://public/shaders/postprocess/sprite_pixelate.tres" id="pixelate"]
+
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_paper"]
 viewport_path = NodePath("SubViewport")

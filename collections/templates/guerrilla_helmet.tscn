@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://tws4b54g17cw"]
 
-[ext_resource type="PackedScene" path="res://collections/templates/guerrilla_helmet_sc.tscn" id="scene"]
 [ext_resource type="Material" path="res://public/shaders/postprocess/sprite_pixelate.tres" id="pixelate"]
+[ext_resource type="PackedScene" uid="uid://cg8ddvvtod0fr" path="res://collections/templates/sc/guerrilla_helmet_sc.tscn" id="scene"]
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_knife"]
 viewport_path = NodePath("SubViewport")
@@ -10,9 +10,9 @@ viewport_path = NodePath("SubViewport")
 material = ExtResource("pixelate")
 texture = SubResource("ViewportTexture_knife")
 
-[node name="SubViewport" type="SubViewport" parent="."]
+[node name="SubViewport" type="SubViewport" parent="." unique_id=54015974]
 own_world_3d = true
 transparent_bg = true
 size_2d_override_stretch = true
 
-[node name="ModelScene" parent="SubViewport" instance=ExtResource("scene")]
+[node name="ModelScene" parent="SubViewport" unique_id=939120407 instance=ExtResource("scene")]
