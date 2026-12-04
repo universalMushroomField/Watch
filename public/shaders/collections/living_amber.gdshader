@@ -22,7 +22,6 @@ uniform vec4 vein_color : source_color = vec4(1.0, 0.73, 0.28, 1.0);
 uniform float vein_scale = 3.2;
 uniform float vein_strength : hint_range(0.0, 1.0) = 0.42;
 uniform float inner_glow : hint_range(0.0, 4.0) = 0.62;
-uniform float shimmer_speed = 0.08;
 
 group_uniforms Fresnel;
 uniform vec4 fresnel_color : source_color = vec4(1.0, 0.73, 0.30, 1.0);
@@ -30,12 +29,7 @@ uniform float fresnel_border = 3.0;
 uniform float fresnel_power = 0.55;
 
 void fragment() {
-	vec3 smooth_normal = normalize(NORMAL);
-	vec3 face_normal = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
-	if (dot(face_normal, smooth_normal) < 0.0) {
-		face_normal = -face_normal;
-	}
-	vec3 n = face_normal;
+	vec3 n = normalize(NORMAL);
 	vec3 view = normalize(VIEW);
 	vec3 world_normal = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	vec3 world_pos = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -49,8 +43,8 @@ void fragment() {
 	color = mix(color, amber_deep.rgb, smoothstep(0.18, 0.95, 1.0 - facing) * 0.72);
 	color = mix(color, amber_light.rgb, facet * 0.12);
 
-	// 内部缓慢流动的琥珀纹路；只用世界空间噪声，不依赖 UV。
-	vec3 noise_pos = world_pos * vein_scale + vec3(0.0, TIME * shimmer_speed, 0.0);
+	// 固定的世界空间琥珀纹路；不使用 TIME，避免图标随时间闪烁。
+	vec3 noise_pos = world_pos * vein_scale;
 	float vein = smoothstep(0.48, 0.76, noise_fbm_3d(noise_pos));
 	float vein_core = smoothstep(0.62, 0.92, noise_fbm_3d(noise_pos * 2.1 + 3.0));
 	color += vein_color.rgb * vein * vein_strength;
@@ -59,8 +53,7 @@ void fragment() {
 	// 低多边形切面上的锐利反光与零星闪点，避免整体只是一团橙色透明体。
 	vec3 key_dir = normalize(vec3(-0.42, 0.82, 0.48));
 	float facet_light = pow(max(dot(world_normal, key_dir), 0.0), 22.0);
-	float sparkle = smoothstep(0.86, 0.98, noise_fbm_3d(world_pos * 9.0 + 11.0));
-	color += vec3(1.0, 0.82, 0.48) * (facet_light * 0.58 + sparkle * 0.55);
+	color += vec3(1.0, 0.82, 0.48) * facet_light * 0.58;
 
 	// 宝石边缘的 Fresnel 高光，中心保持深琥珀色。
 	float edge = pow(rim, fresnel_power);
@@ -75,7 +68,6 @@ void fragment() {
 	EMISSION = emission;
 	METALLIC = metallic;
 	ROUGHNESS = 1.0 - smoothness;
-	NORMAL = n;
 	SPECULAR = 0.82;
 	AO = 1.0;
 }

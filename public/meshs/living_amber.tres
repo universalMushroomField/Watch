@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://b7eyhufeq08n8"]
 
-[ext_resource type="Shader" path="res://public/shaders/collections/living_amber.gdshader" id="1_shader"]
+[ext_resource type="Shader" uid="uid://dm5085ojmbpe2" path="res://public/shaders/collections/living_amber.gdshader" id="1_shader"]
 
 [resource]
 render_priority = 0
@@ -15,7 +15,6 @@ shader_parameter/vein_color = Color(1, 0.69803923, 0.23137255, 1)
 shader_parameter/vein_scale = 3.2
 shader_parameter/vein_strength = 0.42
 shader_parameter/inner_glow = 0.62
-shader_parameter/shimmer_speed = 0.08
 shader_parameter/fresnel_color = Color(1, 0.7372549, 0.3019608, 1)
 shader_parameter/fresnel_border = 3.0
 shader_parameter/fresnel_power = 0.55
