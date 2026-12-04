@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://character/templates/mobs/storager.tscn" id="base"]
+
+[node name="storager_weak" instance=ExtResource("base")]
+character_name = "储藏体（弱化）"
+health = 6
