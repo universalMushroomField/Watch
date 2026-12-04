@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="Collectible" format=3]
+[gd_resource type="Resource" script_class="Collectible" format=3 uid="uid://eenx8ei0uwl4"]
 
-[ext_resource type="Script" path="res://collections/scripts/bonus.gd" id="1_tuw0g"]
-[ext_resource type="PackedScene" path="res://collections/templates/note.tscn" id="2_mywk1"]
-[ext_resource type="Script" path="res://collections/scripts/trigger.gd" id="3_5av43"]
-[ext_resource type="Script" path="res://collections/scripts/collectible.gd" id="4_ubd4f"]
+[ext_resource type="Script" uid="uid://c6vjs7qwluf7g" path="res://collections/scripts/bonus.gd" id="1_tuw0g"]
+[ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="2_mywk1"]
+[ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="3_5av43"]
+[ext_resource type="Script" uid="uid://drla6w6ymhq3i" path="res://collections/scripts/collectible.gd" id="4_ubd4f"]
 
 [sub_resource type="Resource" id="Resource_kcj0g"]
 script = ExtResource("1_tuw0g")

@@ -174,26 +174,12 @@ func _test_save_manager(run: RunState) -> void:
 		loaded.queue_free()
 		await process_frame
 
-	_check(manager.delete_run(), "可以只删除当前单局")
-	_check(not manager.has_run(), "删除单局后没有可继续的单局")
-	_check(manager.profile != null, "删除单局保留局外档案")
-
-	_check(manager.save_run(run, "manual_1"), "可以写入手动存档栏")
-	_check(manager.has_run("manual_1"), "手动栏存在单局")
-	var manual_summary: Dictionary = manager.get_summary("manual_1")
-	_check(int(manual_summary["run"]["run_seed"]) == run.run_seed, "手动栏摘要包含种子")
-	var manual_loaded: RunState = manager.load_run("manual_1")
-	_check(manual_loaded != null, "手动栏可以读回")
-	if manual_loaded != null:
-		manual_loaded.free()
-	_check(manager.delete_run("manual_1"), "可以删除手动栏")
-	_check(not manager.has_run("manual_1"), "手动栏删除后为空")
-
-	_check(manager.save_run(run, "manual_2"), "可以写入第二个手动栏")
+	_check(manager.save_run(run), "可以再次写入唯一单局")
+	var raw = JSON.parse_string(FileAccess.get_file_as_string(manager.SAVE_PATH))
+	_check(raw is Dictionary and raw.has("run") and not raw.has("slots"), "存档为单栏位格式")
 	manager.finish_run(false, 0)
-	_check(not manager.has_run(), "结束单局后自动栏被清空")
-	_check(manager.has_run("manual_2"), "结束单局后手动栏保留")
-	manager.delete_run("manual_2")
+	_check(not manager.has_run(), "结束单局后没有可继续的单局")
+	_check(manager.profile != null, "结束单局保留局外档案")
 
 	_check(manager.delete_save(), "可以删除存档")
 	_check(not manager.has_run(), "删除后没有单局")
@@ -236,7 +222,6 @@ func _test_settings() -> void:
 
 func _test_ui_scenes() -> void:
 	for path in [
-		"res://ui/save_menu/save_menu.tscn",
 		"res://ui/setting_menu/setting_menu.tscn",
 		"res://ui/pause_menu/pause_menu.tscn",
 		"res://ui/start_menu/start_menu.tscn",

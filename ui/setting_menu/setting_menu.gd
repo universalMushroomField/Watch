@@ -29,7 +29,7 @@ const SCHEMA := [
 	{
 		"title": "游戏性",
 		"items": [
-			{"key": "gameplay/autosave", "label": "自动存档", "type": "check", "hint": "进入新地点、换幕和战斗结算后自动保存单局进度。"},
+			{"key": "gameplay/autosave", "label": "自动存档", "type": "check", "hint": "进入新节点前自动保存唯一单局进度。"},
 			{"key": "gameplay/camera_sensitivity", "label": "相机灵敏度", "type": "slider", "min": 0.25, "max": 2.0, "step": 0.05, "format": "%.2f"},
 			{"key": "gameplay/invert_orbit_x", "label": "反转水平旋转", "type": "check"},
 			{"key": "gameplay/invert_orbit_y", "label": "反转垂直旋转", "type": "check"},

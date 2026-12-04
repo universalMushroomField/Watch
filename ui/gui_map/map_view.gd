@@ -77,7 +77,6 @@ func _ready() -> void:
 	_hex_layer.show_run(run)
 	_board_input.set_run(run)
 	_refresh()
-	SaveManager.autosave_run(run_state)
 	if run_state.battle_pending and run.get_current_node().enemy_group != null:
 		_start_battle()
 	elif run.location_pending:
@@ -111,7 +110,6 @@ func _on_act_started(_act_index: int, _graph: MapGraph) -> void:
 	_board_input.set_run(run)
 	_refresh()
 	_show_status(GameText.shared().act_started_format % (run_state.act_index + 1))
-	SaveManager.autosave_run(run_state)
 
 
 func _on_node_entered(node: MapNode) -> void:
@@ -123,7 +121,6 @@ func _on_node_entered(node: MapNode) -> void:
 				run_state.player.next_battle_damage_bonus + calcium)
 	run_state.battle_pending = node.enemy_group != null
 	_refresh()
-	SaveManager.autosave_run(run_state)
 	if run.stage_changed:
 		_show_stage_notice(_enter_content.bind(node))
 		return
@@ -164,6 +161,7 @@ func _use_random_battle(item: Collectible) -> void:
 		_show_status("没有可移动到的战斗节点。")
 		return
 	var target: MapNode = candidates[run.encounter_rng.randi_range(0, candidates.size() - 1)]
+	SaveManager.autosave_run(run_state)
 	run_state.backpack.mark_used(item)
 	run.debug_free_move = true
 	var moved := run.travel_to(target.id)
@@ -171,7 +169,6 @@ func _use_random_battle(item: Collectible) -> void:
 	if not moved:
 		_show_status("随机移动失败。")
 		return
-	SaveManager.autosave_run(run_state)
 	if _battle_layer != null:
 		return
 
@@ -197,14 +194,13 @@ func _use_supply_list(item: Collectible) -> void:
 	add_child(popup)
 	popup.canceled.connect(func() -> void:
 		run_state.backpack.mark_used(item)
-		SaveManager.autosave_run(run_state))
+	)
 	popup.chosen.connect(func(card: CardData) -> void:
 		var chosen := card.duplicate() as CardData
 		chosen.set_meta(&"assist", true)
 		chosen.description += "\n援助：每场战斗第一次打出时，生命上限 +1。"
 		run_state.player.add_card(chosen)
 		run_state.backpack.mark_used(item)
-		SaveManager.autosave_run(run_state)
 		_refresh())
 	popup.present(cards, "补给清单：选择一张 2 级牌")
 
@@ -242,8 +238,6 @@ func _show_stage_notice(after_close := Callable()) -> void:
 
 
 func _enter_content(node: MapNode, resume := false) -> void:
-	# 每次进入节点选择界面先落一次自动存档。
-	SaveManager.autosave_run(run_state)
 	if node.enemy_group != null:
 		_start_battle()
 		return
@@ -255,7 +249,6 @@ func _enter_content(node: MapNode, resume := false) -> void:
 		_choices.add_child(panel)
 		if is_shop and panel.has_method("present"):
 			panel.closed.connect(_finish_location, CONNECT_ONE_SHOT)
-			panel.shop_changed.connect(SaveManager.autosave_run.bind(run_state))
 			panel.present(run_state.player, run_state.collection_pool, node.shop_state, resume)
 			return
 		if node.type == MapNode.Type.EVENT and panel.has_method("present"):
@@ -288,7 +281,6 @@ func _finish_location() -> void:
 	run.get_current_node().support_available = false
 	run.get_current_node().finish_exploration()
 	_close_panel()
-	SaveManager.autosave_run(run_state)
 	_resolve_pending_collectibles()
 
 
@@ -311,7 +303,6 @@ func _on_battle_finished(victory: bool, battle: BaseFight) -> void:
 	battle.queue_free()
 	if victory:
 		SaveManager.record_battle_won()
-		SaveManager.autosave_run(run_state)
 		var settlement := preload("res://ui/rewards/settlement.tscn").instantiate()
 		_battle_layer.add_child(settlement)
 		settlement.populate(run_state.player, run_state.get_reward_seed(run.current_id), run_state.collection_pool, battle.collection_reward, run.get_current_node().type)
@@ -335,7 +326,6 @@ func _leave_settlement() -> void:
 			_open_panel(GameText.shared().victory_title)
 			_add_action(GameText.shared().menu_action, func(): get_tree().change_scene_to_file("res://ui/start_menu/start_menu.tscn"))
 	if not finished:
-		SaveManager.autosave_run(run_state)
 		_resolve_pending_collectibles()
 
 
@@ -354,10 +344,11 @@ func _on_node_travel_rejected(_node_id: int) -> void:
 func _on_node_pressed(node: MapNode) -> void:
 	if _battle_layer != null or _panel_open or node.id == run.current_id:
 		return
+	if not node.visited and run.can_travel_to(node.id):
+		SaveManager.autosave_run(run_state)
 	var revisiting := node.visited
 	if run.travel_to(node.id) and revisiting:
 		_refresh()
-		SaveManager.autosave_run(run_state)
 		var open_content := Callable()
 		if node.has_repeatable_content():
 			open_content = _enter_content.bind(node)

@@ -15,7 +15,7 @@
 | 事件 | 六类提案事件已接入，卡牌选择复用三选一弹窗 | `map/content/` `map/res/data/events/` | [docs/事件系统.md](docs/事件系统.md) |
 | 收集品 | 局内已接入战斗与奖励结算，不进入单局存档 | `collections/` | [docs/收集品与局外养成.md](docs/收集品与局外养成.md) |
 | 藏品图标 2D 化 | 模板与回归测试已实现，3 个图标，未接入界面 | `collections/templates/` `collections/tests/` | [docs/模型2D化.md](docs/模型2D化.md) |
-| 局外养成与存档 | 已实现：局外档案 + 自动/手动单局栏位（收集品除外） | `save/` `settings/` | [docs/存档与设置.md](docs/存档与设置.md) |
+| 局外养成与存档 | 已实现：局外档案 + 唯一自动单局（收集品除外） | `save/` `settings/` | [docs/存档与设置.md](docs/存档与设置.md) |
 
 美术、音效、文案与数值的缺口汇总在 [docs/资源需求.md](docs/资源需求.md)；现在每个数是多少、在哪改、有没有生效，查 [docs/数值表.md](docs/数值表.md)。
 
@@ -35,7 +35,7 @@
 * [x] 收集品系统（局内；进入存档待补）
 * [ ] 人物系统设计（游击员 陆已实现，更多角色待定）<- 宇宙霸主（XiaoMuSWW）在此，见开发分支 develop_usomf
 * [x] 敌人设计（三种小怪已接入，两个 Boss 有基础场景与数值；首领专属行动待补）<- 宇宙霸主（XiaoMuSWW）——在此，见开发分支 develop_usomf
-* [x] 局外养成与存档（局外档案 + 自动/手动单局栏位，收集品除外） <- feature/save-settings-seed
+* [x] 局外养成与存档（局外档案 + 唯一自动单局，收集品除外） <- feature/save-settings-seed
 * [ ] 后续事项待补充
 
 ### 剧情
@@ -108,7 +108,7 @@ godot --headless --path . -s res://public/tests/art_palette_test.gd
 | [docs/商店系统.md](docs/商店系统.md) | 商店售卖、刷新、恢复/销毁服务、三档涨价与配置资源 |
 | [docs/事件系统.md](docs/事件系统.md) | 六类提案事件、卡牌选择与数值 |
 | [docs/收集品与局外养成.md](docs/收集品与局外养成.md) | 收集品数据与触发点、局外评价与解锁 |
-| [docs/存档与设置.md](docs/存档与设置.md) | 局外档案与自动/手动栏位、种子规则、设置键、暂停与自动存档 |
+| [docs/存档与设置.md](docs/存档与设置.md) | 局外档案与唯一单局、种子规则、设置键、暂停与进入节点前自动存档 |
 | [docs/模型2D化.md](docs/模型2D化.md) | 3D 模型渲染成 sprite 的两场景结构、取景标定、新增步骤与回流测试 |
 | [docs/色板工具.md](docs/色板工具.md) | 色板编辑器、OKLab 映射测试页、导出流程与色板下标注意事项 |
 | [docs/资源需求.md](docs/资源需求.md) | 文案、美术、音效、数值需求与阻塞项 |

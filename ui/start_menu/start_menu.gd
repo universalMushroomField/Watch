@@ -1,19 +1,17 @@
 extends Control
 ## 开始菜单。
 ##
-## 「开始游戏」「存档」跳转的场景在检查器里配置；未配置时只在底部状态栏提示，不会报错。
-## 「设置」打开 ui/setting_menu，覆盖在当前场景之上；「退出游戏」弹出通用确认弹窗。
+## 只有一个单局存档：有存档时只允许继续，开始新游戏按钮禁用；
+## 没有存档时才开始新游戏。不再提供存档菜单。
 
-## 「开始游戏」切换到的场景。
+## 新游戏切换到的场景。
 @export var game_scene: PackedScene
 
 const SETTINGS_MENU_SCENE := preload("res://ui/setting_menu/setting_menu.tscn")
-const SAVE_MENU_SCENE := preload("res://ui/save_menu/save_menu.tscn")
 const CONFIRM_DIALOG_SCENE := preload("res://ui/confirm_dialog/confirm_dialog.tscn")
 
 @onready var _continue_button: Button = %ContinueButton
 @onready var _start_button: Button = %StartButton
-@onready var _save_button: Button = %SaveButton
 @onready var _settings_button: Button = %SettingsButton
 @onready var _quit_button: Button = %QuitButton
 @onready var _status_label: Label = %StatusLabel
@@ -24,19 +22,23 @@ var _status_tween: Tween
 func _ready() -> void:
 	_continue_button.pressed.connect(_on_continue_button_pressed)
 	_start_button.pressed.connect(_on_start_button_pressed)
-	_save_button.pressed.connect(_on_save_button_pressed)
 	_settings_button.pressed.connect(_on_settings_button_pressed)
 	_quit_button.pressed.connect(_on_quit_button_pressed)
 	_refresh_continue()
-	_start_button.grab_focus()
+	if SaveManager.has_run():
+		_continue_button.grab_focus()
+	else:
+		_start_button.grab_focus()
 
 
 func _refresh_continue() -> void:
-	var summary := SaveManager.get_summary()
-	_continue_button.disabled = not bool(summary["has_run"])
-	if not bool(summary["has_run"]):
+	var has_run := SaveManager.has_run()
+	_continue_button.disabled = not has_run
+	_start_button.disabled = has_run
+	if not has_run:
 		_continue_button.text = GameText.shared().continue_action
 		return
+	var summary := SaveManager.get_summary()
 	var run: Dictionary = summary["run"]
 	_continue_button.text = "%s · %s" % [
 		GameText.shared().continue_action,
@@ -55,29 +57,14 @@ func _on_continue_button_pressed() -> void:
 
 func _on_start_button_pressed() -> void:
 	if SaveManager.has_run():
-		_confirm_new_game()
+		_show_status(GameText.shared().only_continue_message)
+		_continue_button.grab_focus()
 		return
 	_start_new_game()
 
 
-func _confirm_new_game() -> void:
-	if get_node_or_null("ConfirmDialog") != null:
-		return
-	var dialog := CONFIRM_DIALOG_SCENE.instantiate() as ConfirmDialog
-	dialog.message = GameText.shared().overwrite_save_confirm
-	dialog.confirm_text = GameText.shared().start_new_action
-	dialog.confirmed.connect(_start_new_game)
-	add_child(dialog)
-
-
 func _start_new_game() -> void:
 	_change_scene(game_scene, "开始游戏")
-
-
-func _on_save_button_pressed() -> void:
-	if get_node_or_null("SaveMenu") != null:
-		return
-	add_child(SAVE_MENU_SCENE.instantiate())
 
 
 func _on_settings_button_pressed() -> void:
