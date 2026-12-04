@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://dboywfgtq8ads"]
+
+[ext_resource type="PackedScene" uid="uid://d333ageqirb2l" path="res://collectibles/yao_si/yao_si.fbx" id="1_4hrqo"]
+
+[node name="yao_si" unique_id=930091061 instance=ExtResource("1_4hrqo")]
+
+[node name="key" parent="." index="0" unique_id=448317732]
+transform = Transform3D(100, 0, 0, 0, -1.1920929e-05, 99.99999, 0, -99.99999, -1.1920929e-05, 0, 0, 0)

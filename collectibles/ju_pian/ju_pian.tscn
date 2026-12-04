@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://dx5m83uewikkf"]
+
+[ext_resource type="PackedScene" uid="uid://du76xyuy0btg4" path="res://collectibles/ju_pian/ju_pian.fbx" id="1_uapo5"]
+
+[node name="ju_pian" unique_id=826213425 instance=ExtResource("1_uapo5")]
+
+[node name="ju_pian" parent="." index="0" unique_id=1732795330]
+transform = Transform3D(100, 0, 0, 0, -1.1920929e-05, 99.99999, 0, -99.99999, -1.1920929e-05, 0, 0, 0)

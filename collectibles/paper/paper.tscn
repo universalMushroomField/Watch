@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://caxtspfdt4bc1"]
+
+[ext_resource type="PackedScene" uid="uid://cmbnfe088je2e" path="res://collectibles/paper/paper.fbx" id="1_nidhx"]
+[ext_resource type="Texture2D" uid="uid://5r7pgwa2kq4x" path="res://collectibles/paper/paper.png" id="2_v5xaq"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nidhx"]
+albedo_texture = ExtResource("2_v5xaq")
+
+[node name="paper" unique_id=1507223394 instance=ExtResource("1_nidhx")]
+
+[node name="paper" parent="." index="0" unique_id=1392266893]
+transform = Transform3D(-5.5806518, 2.0861626e-05, -99.844154, 99.844154, 5.9604645e-06, -5.5806546, 2.9802322e-06, -100, -2.3841858e-05, 0, 0, 0)
+surface_material_override/0 = SubResource("StandardMaterial3D_nidhx")

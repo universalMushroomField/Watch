@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://c24wedw5pe60n"]
+
+[ext_resource type="PackedScene" uid="uid://dsyea7ooucxt4" path="res://collectibles/dao/dao.fbx" id="1_my2jr"]
+[ext_resource type="Texture2D" uid="uid://yrogh8yxsjx6" path="res://collectibles/dao/dao.png" id="2_5o41y"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wb7hx"]
+albedo_texture = ExtResource("2_5o41y")
+texture_filter = 0
+
+[node name="dao" unique_id=2008935332 instance=ExtResource("1_my2jr")]
+
+[node name="jian" parent="." index="0" unique_id=474554085]
+surface_material_override/0 = SubResource("StandardMaterial3D_wb7hx")

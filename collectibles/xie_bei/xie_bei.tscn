@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://bbab67ltxqx36"]
+
+[ext_resource type="PackedScene" uid="uid://w162fq1mrjlm" path="res://collectibles/xie_bei/xie_bei.fbx" id="1_t86sj"]
+
+[node name="xie_bei" unique_id=1351696158 instance=ExtResource("1_t86sj")]
+
+[node name="xie_bei" parent="." index="0" unique_id=247033052]
+transform = Transform3D(100, 0, 0, 0, -1.1920929e-05, 99.99999, 0, -99.99999, -1.1920929e-05, 0, 0, 0)

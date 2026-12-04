@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://dm0uphse8lxyd"]
+
+[ext_resource type="PackedScene" uid="uid://d2bbyrtvs05p7" path="res://collectibles/yao_ping/yao_ping.fbx" id="1_e8k78"]
+
+[node name="yao_ping" unique_id=2113348238 instance=ExtResource("1_e8k78")]
+
+[node name="yao_ping" parent="." index="0" unique_id=615756433]
+transform = Transform3D(100, 0, 0, 0, -1.1920929e-05, 99.99999, 0, -99.99999, -1.1920929e-05, 0, 0, 0)

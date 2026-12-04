@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c8jiwl2ngfswl"
-path="res://.godot/imported/eye.fbx-ebc0f7127643c92a4ac9a3ea4533c663.scn"
+uid="uid://b53j5ga5ebf8i"
+path="res://.godot/imported/ying_xiang.fbx-625fa2d2804a24d96dcefd7ba4370efb.scn"
 
 [deps]
 
-source_file="res://collectibles/ying_xiang/eye.fbx"
-dest_files=["res://.godot/imported/eye.fbx-ebc0f7127643c92a4ac9a3ea4533c663.scn"]
+source_file="res://collectibles/ying_xiang/ying_xiang.fbx"
+dest_files=["res://.godot/imported/ying_xiang.fbx-625fa2d2804a24d96dcefd7ba4370efb.scn"]
 
 [params]
 
