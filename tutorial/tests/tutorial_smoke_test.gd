@@ -117,6 +117,40 @@ func _test_overlay() -> void:
 	_check(skipped[0], "二次确认后才跳过")
 	overlay.queue_free()
 
+	_test_spotlight()
+
+
+## 遮罩：多个高亮各留各的洞，不能把中间的空地一起框进去。
+func _test_spotlight() -> void:
+	var spotlight := load("res://tutorial/scripts/tutorial_spotlight.gd").new() as Control
+	spotlight.size = Vector2(200, 100)
+	root.add_child(spotlight)
+	var holes: Array[Rect2] = [Rect2(10, 10, 30, 20), Rect2(150, 60, 40, 30)]
+	spotlight.set_holes(holes)
+	spotlight.queue_redraw()
+	var grown: Array[Rect2] = spotlight.get_holes()
+	_check(grown.size() == 2, "两块高亮各自留洞（实际 %d）" % grown.size())
+	var dim: Array[Rect2] = spotlight.get_dim_rects()
+	var covered := 0.0
+	for rect in dim:
+		covered += rect.size.x * rect.size.y
+	for rect in grown:
+		covered += rect.size.x * rect.size.y
+	_check(is_equal_approx(covered, 200.0 * 100.0), "压暗面积 + 高亮面积 = 整屏（%.1f）" % covered)
+	for rect in dim:
+		for hole in grown:
+			if rect.intersects(hole):
+				_check(false, "压暗区盖住了高亮 %s" % hole)
+	_check(dim.size() >= 3, "两块远离的高亮之间留出独立的暗色块（%d 块）" % dim.size())
+
+	var single: Array[Rect2] = [Rect2(10, 10, 30, 20)]
+	spotlight.set_holes(single)
+	_check(spotlight.get_dim_rects().size() == 4, "一块高亮时压暗分成四块")
+	var none: Array[Rect2] = []
+	spotlight.set_holes(none)
+	_check(spotlight.get_dim_rects().size() == 1, "没有高亮时压暗整屏")
+	spotlight.queue_free()
+
 
 func _test_copy() -> void:
 	var copy := GameText.shared()

@@ -102,7 +102,8 @@ func _hide_intent(_character: Character) -> void:
 func get_intent_rect() -> Rect2:
 	if _intent_view == null or not _intent_view.is_visible_in_tree():
 		return Rect2()
-	return _intent_view.get_global_transform_with_canvas() * _intent_view.get_rect()
+	# 用 get_global_rect()：get_rect() 里的 position 已是父节点坐标，再乘全局变换会算两遍。
+	return _intent_view.get_global_rect()
 
 
 ## 每个敌方回合只结算一次行动，成功后切换到后继状态。

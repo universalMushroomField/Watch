@@ -472,4 +472,6 @@ func get_focus_rects() -> Dictionary:
 func _control_rect(control: Control) -> Rect2:
 	if not is_instance_valid(control) or not control.is_visible_in_tree():
 		return Rect2()
-	return control.get_global_transform_with_canvas() * control.get_rect()
+	# 用 get_global_rect()：get_rect() 里的 position 已经是父节点坐标系里的值，
+	# 再乘一次全局变换会把偏移算两遍，矩形跑到屏幕外面去。
+	return control.get_global_rect()

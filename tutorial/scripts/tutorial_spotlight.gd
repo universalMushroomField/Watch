@@ -2,6 +2,10 @@
 ##
 ## 高亮区域直接按屏幕矩形给出，遮罩本身不拦截输入（[code]mouse_filter[/code] 在
 ## 场景里设为 IGNORE），禁用的控件由引导导演自己关掉。
+##
+## 一个步骤常常要同时留亮两块离得很远的区域（手牌 + 敌人）。这里按「先把所有
+## 高亮并成一块大窗户」是错的：那样框出来的框会盖住中间一大片空地，看着像高亮
+## 错了位置。改为逐条计算补集，把屏幕切成若干块暗色矩形，扣掉每个高亮。
 class_name TutorialSpotlight
 extends Control
 
@@ -27,20 +31,58 @@ func set_holes(rects: Array[Rect2]) -> void:
 	queue_redraw()
 
 
-func _draw() -> void:
+## 当前留亮的区域（已外扩、已裁到屏幕内）。
+func get_holes() -> Array[Rect2]:
+	return _clipped_holes()
+
+
+## 补集：屏幕上所有不该亮的矩形。高亮互相重叠时会自动合并。
+func get_dim_rects() -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	var holes := _clipped_holes()
 	var screen := Rect2(Vector2.ZERO, size)
-	if _holes.is_empty():
-		draw_rect(screen, DIM)
-		return
-	var window := _holes[0]
+	if holes.is_empty():
+		result.append(screen)
+		return result
+	var xs: Array[float] = [0.0, size.x]
+	for hole in holes:
+		xs.append(hole.position.x)
+		xs.append(hole.end.x)
+	xs.sort()
+	for step in xs.size() - 1:
+		var left := xs[step]
+		var right := xs[step + 1]
+		if right - left <= 0.5:
+			continue
+		var spans: Array[Vector2] = []
+		for hole in holes:
+			if hole.position.x <= left + 0.5 and hole.end.x >= right - 0.5:
+				spans.append(Vector2(hole.position.y, hole.end.y))
+		spans.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+		var cursor := 0.0
+		for span in spans:
+			if span.x > cursor + 0.5:
+				result.append(Rect2(left, cursor, right - left, span.x - cursor))
+			cursor = maxf(cursor, span.y)
+		if size.y > cursor + 0.5:
+			result.append(Rect2(left, cursor, right - left, size.y - cursor))
+	return result
+
+
+## 高亮区域外扩并裁到屏幕内。
+func _clipped_holes() -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	var screen := Rect2(Vector2.ZERO, size)
 	for rect in _holes:
-		window = window.merge(rect)
-	window = window.grow(PADDING + BORDER_WIDTH)
-	# 四条边各画一块暗色，中间留空，高亮里的控件仍然可以点击。
-	draw_rect(Rect2(screen.position, Vector2(screen.size.x, maxf(window.position.y, 0.0))), DIM)
-	draw_rect(Rect2(0.0, window.end.y, screen.size.x, maxf(screen.size.y - window.end.y, 0.0)), DIM)
-	draw_rect(Rect2(0.0, window.position.y, maxf(window.position.x, 0.0), window.size.y), DIM)
-	draw_rect(Rect2(window.end.x, window.position.y,
-		maxf(screen.size.x - window.end.x, 0.0), window.size.y), DIM)
-	for rect in _holes:
-		draw_rect(rect.grow(PADDING), BORDER, false, BORDER_WIDTH)
+		var grown := rect.grow(PADDING)
+		var clipped := grown.intersection(screen)
+		if clipped.size.x > 1.0 and clipped.size.y > 1.0:
+			result.append(clipped)
+	return result
+
+
+func _draw() -> void:
+	for rect in get_dim_rects():
+		draw_rect(rect, DIM)
+	for rect in _clipped_holes():
+		draw_rect(rect, BORDER, false, BORDER_WIDTH)

@@ -137,6 +137,9 @@ static var _shared: GameText
 ## 序列为空时的提示。
 @export var sequence_empty_text: String
 
+## 序列条左端的小提示，说明新符号从哪一端加进来。
+@export var sequence_grow_hint: String
+
 
 ## 符号的显示名。没有配置时返回空串并报警告，避免把代码标识符泄露到界面上。
 func symbol_name(symbol: CardSequence.Symbol) -> String:

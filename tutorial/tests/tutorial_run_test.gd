@@ -80,6 +80,42 @@ func _run() -> void:
 		_check(end_turn != null, "战斗界面有结束回合按钮")
 		if end_turn != null:
 			_check(end_turn.disabled == _has_free_card(gui), "手里还有无费用牌时不能结束回合")
+
+	# 打出无费用的牌，进到「用符号出牌」：这一步不能再拦牌，否则凑不出符号就卡死。
+	var free_index := _first_free_index(gui)
+	if free_index >= 0:
+		await _play(gui, free_index)
+	await _settle(3)
+	_check(director._step == 3, "打出无费用牌后进到「用符号出牌」（实际 %d）" % director._step)
+	_check(not gui.play_gate.is_valid(), "「用符号出牌」不再拦牌，凑不出符号时可以先打攻守")
+	var sequence_rect: Rect2 = gui.get_focus_rects().get("sequence", Rect2())
+	_check(sequence_rect.size.x > 1.0, "「用符号出牌」高亮的是序列条本身（%s）" % sequence_rect)
+
+	var selector = gui.get_node_or_null("%SequenceSelector")
+	_check(selector != null and selector.get_node_or_null("GrowHint") != null,
+		"战斗里的序列条左端有「新增」提示")
+
+	# 手牌是随机抽的，不保证这时候就有付得起的带符号牌；这里只验证接线，
+	# 缺符号就直接喂两个万能符号（YI），让费用一定凑得出来。
+	var costed_index := _first_playable_costed(gui)
+	if costed_index < 0:
+		gui.card_manager.sequence.push(CardSequence.Symbol.YI)
+		gui.card_manager.sequence.push(CardSequence.Symbol.YI)
+		gui._refresh_sequence()
+		costed_index = _first_playable_costed(gui)
+	_check(costed_index >= 0, "手牌里有一张付得起的带符号牌")
+	if costed_index >= 0:
+		await _play(gui, costed_index)
+	await _settle(3)
+	_check(director._step == 4, "打出带符号牌后进到「结束回合」（实际 %d）" % director._step)
+
+	# 「结束回合」这一步必须高亮到按钮本身，而不是抽象的出牌区。
+	var holes: Array[Rect2] = overlay._spotlight.get_holes()
+	var end_turn_rect: Rect2 = gui.get_focus_rects().get("end_turn", Rect2())
+	_check(holes.size() == 1, "「结束回合」只高亮一处（实际 %d）" % holes.size())
+	if holes.size() == 1:
+		_check(holes[0].encloses(end_turn_rect) or holes[0].has_point(end_turn_rect.get_center()),
+			"高亮圈住结束回合按钮（洞 %s / 按钮 %s）" % [holes[0], end_turn_rect])
 	_finish()
 
 
@@ -99,6 +135,44 @@ func _open_tutorial():
 		run.add_child(run.player_character)
 	root.add_child(run)
 	return run
+
+
+## 拖一张牌出去；带符号的牌再点掉它要付的位置。
+func _play(gui, index: int) -> void:
+	var instance = gui.card_manager.hand[index]
+	if instance == null:
+		return
+	var rects: Dictionary = gui.get_focus_rects()
+	var pos: Vector2 = rects["play_zone"].get_center()
+	if instance.card.requires_target() and gui._fight != null and not gui._fight.enemies.is_empty():
+		pos = gui._fight.enemies[0].get_sprite_rect().get_center()
+	gui._drop_data(pos, instance)
+	await _settle(1)
+	if gui._pending_card == instance and not instance.card.sequence_cost.is_empty():
+		var starts: Array[int] = gui.card_manager.get_play_positions(gui.card_manager.hand.find(instance))
+		if not starts.is_empty():
+			gui._select_sequence_position(starts[0])
+			for offset in range(instance.card.sequence_cost.size() - 1):
+				gui._select_sequence_position(starts[0] + offset + 1)
+	await _settle(2)
+
+
+func _first_free_index(gui) -> int:
+	for index in gui.card_manager.hand.size():
+		var instance = gui.card_manager.hand[index]
+		if instance != null and instance.card != null and instance.card.sequence_cost.is_empty():
+			return index
+	return -1
+
+
+func _first_playable_costed(gui) -> int:
+	for index in gui.card_manager.hand.size():
+		var instance = gui.card_manager.hand[index]
+		if instance == null or instance.card == null or instance.card.sequence_cost.is_empty():
+			continue
+		if not gui.card_manager.get_play_positions(index).is_empty():
+			return index
+	return -1
 
 
 func _has_free_card(gui) -> bool:

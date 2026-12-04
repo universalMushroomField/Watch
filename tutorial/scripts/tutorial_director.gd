@@ -184,7 +184,7 @@ func _highlights() -> Array[Rect2]:
 			_push_rect(result, _gui_rect(&"hand"))
 			_target_highlights(result)
 		Step.COST_PLAY:
-			_push_rect(result, _gui_rect(&"sequence_bar"))
+			_push_rect(result, _gui_rect(&"sequence"))
 			_push_rect(result, _gui_rect(&"hand"))
 		Step.END_TURN:
 			_push_rect(result, _gui_rect(&"end_turn"))
@@ -248,7 +248,7 @@ func _gui_rect(key: StringName) -> Rect2:
 func _rect_of(control: Control) -> Rect2:
 	if control == null or not control.is_visible_in_tree():
 		return Rect2()
-	return control.get_global_transform_with_canvas() * control.get_rect()
+	return control.get_global_rect()
 
 
 ## 战斗实例换了就重新绑定：拖放限制和出牌信号都挂在战斗界面上。
@@ -275,8 +275,6 @@ func _apply_gate() -> void:
 			_gui.play_gate = _deny_card
 		Step.FREE_PLAY:
 			_gui.play_gate = _gate_free_card
-		Step.COST_PLAY:
-			_gui.play_gate = _gate_costed_card
 		_:
 			_gui.play_gate = Callable()
 	_gui.set_end_turn_enabled(_end_turn_allowed())
@@ -288,10 +286,6 @@ func _deny_card(_instance: CardInstance) -> bool:
 
 func _gate_free_card(instance: CardInstance) -> bool:
 	return instance != null and instance.card != null and instance.card.sequence_cost.is_empty()
-
-
-func _gate_costed_card(instance: CardInstance) -> bool:
-	return instance != null and instance.card != null and not instance.card.sequence_cost.is_empty()
 
 
 ## 手里还有能打的牌时不允许结束回合；否则（凑不出费用）放行，避免卡死。
