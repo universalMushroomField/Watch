@@ -306,20 +306,126 @@ func _enter_content(node: MapNode, resume := false) -> void:
 			_panel_title.text = panel.present(run_state.player)
 			return
 	if node.support_available:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = run_state.get_reward_seed(node.id)
-		var cards := preload("res://ui/rewards/settlement.gd").pick_cards(run_state.player.deck.reward_pool, rng, 3)
-		for card in cards:
-			var button := _add_action("领取「%s」" % card.display_name, preload("res://ui/rewards/acquisition_detail.gd").present.bind(self, card, _claim_support.bind(node, card)))
-			button.tooltip_text = card.description
-		_add_action("跳过支援", _finish_location)
+		_show_support(node)
 		return
 	_add_action(GameText.shared().close_panel_action, _finish_location)
 
 
-func _claim_support(node: MapNode, card: CardData) -> void:
-	if run.location_pending and node.support_available and run_state.player.add_card(card):
-		_finish_location()
+func _show_support(node: MapNode) -> void:
+	_open_panel("支援", DEFAULT_PANEL_SIZE)
+	var remaining := maxi(node.support_choices - node.support_choices_used, 0)
+	_support_line("本次支援还可选择 %d 次。" % remaining)
+	var supply := _add_action("补给支援：从六张牌中选择一张", _support_supply.bind(node))
+	supply.tooltip_text = "从奖励池随机展示六张牌，选择一张加入卡组。"
+	var stage := run.get_extreme_stage()
+	if stage >= 1:
+		var fire := _add_action("燃烧支援：下一场战斗敌方失去一半生命", _support_fire.bind(node))
+		fire.tooltip_text = "进入下一个战斗节点时，所有敌人当前生命减半。"
+	else:
+		var sweep := _add_action("燃烧弹扫荡：选择一个非 Boss 战斗节点直接清剿", _support_sweep.bind(node))
+		sweep.tooltip_text = "不进入战斗，直接把一个未访问的普通/精英战斗节点清空。"
+	var pool := run_state.collection_pool
+	var can_collect := pool != null and not pool.available().is_empty()
+	var collectible := _add_action("获得一件收集品", _support_collectible.bind(node))
+	collectible.disabled = not can_collect
+	collectible.tooltip_text = "从当前可获得的收藏品中随机获得一件。" if can_collect else "当前没有可获得的收藏品。"
+	_add_action("离开支援", _leave_support.bind(node))
+
+
+func _support_line(message: String) -> void:
+	var label := Label.new()
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.text = message
+	_choices.add_child(label)
+
+
+func _support_supply(node: MapNode) -> void:
+	var pool: Array[CardData] = []
+	for card in run_state.player.deck.reward_pool:
+		if card != null and not pool.has(card):
+			pool.append(card)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = run_state.get_reward_seed(node.id)
+	var cards: Array[CardData] = []
+	while cards.size() < mini(6, pool.size()):
+		var index := rng.randi_range(0, pool.size() - 1)
+		cards.append(pool[index])
+		pool.remove_at(index)
+	if cards.is_empty():
+		_show_status("奖励池里没有可用的牌。")
+		return
+	var popup := preload("res://ui/rewards/card_choice_popup.tscn").instantiate() as CardChoicePopup
+	var tree := get_tree()
+	var host: Node = tree.current_scene if tree.current_scene != null else tree.root
+	host.add_child(popup)
+	popup.present(cards, "补给支援：从六张牌中选择一张")
+	popup.chosen.connect(func(card: CardData) -> void:
+		if run_state.player.add_card(card):
+			_complete_support(node, "补给支援：获得「%s」。" % card.display_name))
+
+
+func _support_sweep(node: MapNode) -> void:
+	var targets: Array[MapNode] = []
+	for target in run.graph.nodes:
+		if not target.visited and target.type in [MapNode.Type.BATTLE, MapNode.Type.ELITE]:
+			targets.append(target)
+	if targets.is_empty():
+		_show_status("当前没有可清剿的战斗节点。")
+		return
+	_open_panel("燃烧弹扫荡", DEFAULT_PANEL_SIZE)
+	_support_line("选择一个非 Boss 战斗节点直接清剿。")
+	for target in targets:
+		_add_action("清剿%s节点" % target.get_type_label(), _sweep_target.bind(node, target))
+	_add_action("返回支援", _show_support.bind(node))
+
+
+func _sweep_target(node: MapNode, target: MapNode) -> void:
+	if run.clear_battle_node(target.id):
+		_hex_layer.refresh()
+		_complete_support(node, "燃烧弹扫荡：已清剿%s节点。" % target.get_type_label())
+	else:
+		_show_status("该节点已无法清剿。")
+
+
+func _support_fire(node: MapNode) -> void:
+	run_state.fire_support_pending = true
+	_complete_support(node, "燃烧支援：下一场战斗开始时敌方失去一半生命。")
+
+
+func _support_collectible(node: MapNode) -> void:
+	var pool := run_state.collection_pool
+	if pool == null:
+		return
+	var candidates := pool.available()
+	if candidates.is_empty():
+		_show_status("当前没有可获得的收藏品。")
+		return
+	var item: Collectible = candidates[run.encounter_rng.randi_range(0, candidates.size() - 1)]
+	if not pool.claim(item):
+		_show_status("收藏品领取失败。")
+		return
+	_on_collectible_acquired(item)
+	_complete_support(node, "支援：获得收藏品「%s」。" % item.display_name)
+
+
+func _complete_support(node: MapNode, message: String) -> void:
+	node.support_choices_used += 1
+	if node.support_choices_used < node.support_choices:
+		_show_support(node)
+		return
+	node.support_available = false
+	run.location_pending = false
+	node.finish_exploration()
+	_close_panel()
+	_show_status(message)
+	_resolve_pending_collectibles()
+	_autosave()
+
+
+func _leave_support(node: MapNode) -> void:
+	node.support_choices_used = node.support_choices
+	node.support_available = false
+	_finish_location()
 
 
 func _finish_location() -> void:

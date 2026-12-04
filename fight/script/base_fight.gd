@@ -23,6 +23,8 @@ const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card.tscn"
 @export var collection_reward := CollectionRewardConfig.new()
 ## 战斗界面藏品栏读取的本局背包；由 RunState.prepare_battle 注入。
 var collection_backpack: RunBackpack
+## 燃烧支援：下一场战斗开场时敌方生命减半。由 RunState 注入，开场后消费。
+var fire_support_pending := false
 var collection_rules: Array[CollectionTrigger] = []
 var _collection_trigger_counts := {}
 
@@ -71,6 +73,11 @@ func start_fight(player: CharacterSelectable) -> bool:
 		return false
 	player_character = player
 	prepare()
+	if fire_support_pending:
+		fire_support_pending = false
+		for enemy in enemies:
+			if is_instance_valid(enemy):
+				enemy.health = maxi(1, ceili(float(enemy.health) * 0.5))
 	card_manager.hand_changed.connect(_refresh_hand)
 	if fight_ui is FightingGui:
 		# 先绑定 UI，再发初始手牌，让卡面按扇形布局并播放抽牌动画。

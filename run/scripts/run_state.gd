@@ -21,6 +21,8 @@ const POOLS := [preload("res://fight/encounters/executioner.tres"), preload("res
 var region_order := MapType.values()
 var map_type: MapType
 var battle_pending := false
+## 燃烧支援：下一场战斗开始时敌方失去一半生命。
+var fire_support_pending := false
 var completed := false
 var act_index := 0
 
@@ -125,6 +127,8 @@ func prepare_battle(battle: BaseFight) -> void:
 	battle.collection_backpack = backpack
 	battle.set_backdrop(REGION_BACKDROPS[map_type])
 	battle.load_group(map.get_current_node().enemy_group)
+	battle.fire_support_pending = fire_support_pending
+	fire_support_pending = false
 	effect_relay.attach(backpack, battle)
 	battle.player_character.health = player.health
 	battle.player_character.deck = player.deck
@@ -211,6 +215,7 @@ func to_dict() -> Dictionary:
 		"act_index": act_index,
 		"completed": completed,
 		"battle_pending": battle_pending,
+		"fire_support_pending": fire_support_pending,
 		"map_type": int(map_type),
 		"region_order": order,
 		"character_scene": character_path,
@@ -228,6 +233,7 @@ func from_dict(data: Dictionary) -> bool:
 	run_seed = maxi(int(data.get("run_seed", run_seed)), 1)
 	act_index = clampi(int(data.get("act_index", 0)), 0, MapType.values().size() - 1)
 	battle_pending = bool(data.get("battle_pending", false))
+	fire_support_pending = bool(data.get("fire_support_pending", false))
 	completed = bool(data.get("completed", false))
 	map_type = int(data.get("map_type", 0))
 	region_order.clear()

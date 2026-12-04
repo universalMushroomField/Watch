@@ -3,6 +3,9 @@ class_name MapNode
 extends RefCounted
 
 var support_available := false
+## 支援节点/首个枢纽可用的支援选择次数与已用次数。
+var support_choices := 1
+var support_choices_used := 0
 var shop_state := {}
 var enemy_group: EnemyGroup
 
@@ -114,6 +117,8 @@ func to_dict() -> Dictionary:
 		"visited": visited,
 		"special_marker": special_marker,
 		"support_available": support_available,
+		"support_choices": support_choices,
+		"support_choices_used": support_choices_used,
 		"shop_state": shop_state.duplicate(true),
 		"enemy_group": _enemy_group_to_dict(),
 	}
@@ -129,6 +134,8 @@ static func from_dict(data: Dictionary) -> MapNode:
 	if vertex_data is Array and vertex_data.size() >= 2:
 		node.vertex = Vector2i(int(vertex_data[0]), int(vertex_data[1]))
 	node.support_available = bool(data.get("support_available", false))
+	node.support_choices = maxi(int(data.get("support_choices", 1)), 1)
+	node.support_choices_used = maxi(int(data.get("support_choices_used", 0)), 0)
 	node.shop_state = data.get("shop_state", {}).duplicate(true)
 	node.visited = bool(data.get("visited", false))
 	node.special_marker = bool(data.get("special_marker", false))

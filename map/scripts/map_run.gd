@@ -183,6 +183,20 @@ func travel_to(node_id: int) -> bool:
 	return true
 
 
+## 支援的燃烧弹扫荡：不进入战斗，直接把一个未访问的非 Boss 战斗节点清剿为已探索。
+func clear_battle_node(node_id: int) -> bool:
+	if graph == null:
+		return false
+	var node := graph.get_node_by_id(node_id)
+	if node == null or node.visited or node.type not in [MapNode.Type.BATTLE, MapNode.Type.ELITE]:
+		return false
+	_mark_visited(node_id)
+	node.enemy_group = null
+	node.special_marker = false
+	node.finish_exploration()
+	return true
+
+
 ## Boss 是否已经被访问，本幕是否已经结束。
 func is_act_cleared() -> bool:
 	var boss := graph.get_node_by_id(graph.boss_id) if graph != null else null
