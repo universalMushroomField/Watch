@@ -1,22 +1,18 @@
 ## 存档管理器（autoload）。
 ##
-## 一个存档文件同时保存「局外档案」和多个单局栏位：
+## 只维护一份单局进度：进入新节点前自动写入 `user://save_data.json`。
+## 不再有手动栏位、存档菜单或「开始游戏」覆盖存档的入口。
 ## [codeblock]
-## user://save_data.json
 ## {
-##   "version": 2,
+##   "version": 3,
 ##   "profile": { ...局外统计与卡牌解锁... },
-##   "slots": {
-##     "auto":     { "saved_at": 1700000000, "run": { ... } },
-##     "manual_1": { "saved_at": 1700000001, "run": { ... } }
-##   }
+##   "run": { ...当前单局... },
+##   "saved_at": 1700000000
 ## }
 ## [/codeblock]
 ##
-## [code]auto[/code] 是自动存档专用栏，每次自动存档滚动覆盖；
-## [code]manual_1[/code]~[code]manual_3[/code] 由玩家手动写入。
-## 收集品不进入存档：局外档案没有收集品字段，单局序列化也会跳过背包里的收集品。
 ## 写入采用「临时文件 → 备份 → 替换」，避免中途退出把存档写坏。
+## 收集品不进入存档：`RunState.to_dict()` 和 `RunPlayerState.to_dict()` 都会跳过背包。
 extends Node
 
 signal profile_changed
@@ -27,18 +23,13 @@ const SAVE_PATH := "user://save_data.json"
 const BACKUP_PATH := "user://save_data.bak.json"
 const MetaProfileScript := preload("res://save/scripts/meta_profile.gd")
 const RUN_SCENE := "res://run/templates/run.tscn"
-const SAVE_VERSION := 2
-
-## 自动存档专用栏，滚动覆盖。
-const AUTO_SLOT := "auto"
-## 手动存档栏位。
-const MANUAL_SLOTS := ["manual_1", "manual_2", "manual_3"]
-const ALL_SLOTS := ["auto", "manual_1", "manual_2", "manual_3"]
+const SAVE_VERSION := 3
 
 ## 局外档案，始终存在。
 var profile: RefCounted
-## 栏位 -> { "run": Dictionary, "saved_at": int }。
-var _slots: Dictionary = {}
+## 当前唯一的单局数据。
+var _run: Dictionary = {}
+var _saved_at := 0
 
 
 func _ready() -> void:
@@ -49,23 +40,20 @@ func has_save() -> bool:
 	return FileAccess.file_exists(SAVE_PATH) or FileAccess.file_exists(BACKUP_PATH)
 
 
-## 指定栏位是否有单局；默认自动栏。
-func has_run(slot: String = AUTO_SLOT) -> bool:
-	return not _run_data(slot).is_empty()
+## 当前是否有可继续的单局。
+func has_run() -> bool:
+	return not _run.is_empty()
 
 
-func get_saved_at(slot: String = AUTO_SLOT) -> int:
-	var entry = _slots.get(slot, {})
-	return int(entry.get("saved_at", 0)) if entry is Dictionary else 0
+func get_saved_at() -> int:
+	return _saved_at
 
 
 ## 给界面展示的摘要，不实例化整局。
-func get_summary(slot: String = AUTO_SLOT) -> Dictionary:
-	var run_data := _run_data(slot)
+func get_summary() -> Dictionary:
 	var summary := {
-		"slot": slot,
-		"has_run": not run_data.is_empty(),
-		"saved_at": get_saved_at(slot),
+		"has_run": has_run(),
+		"saved_at": get_saved_at(),
 		"profile": {
 			"runs_started": profile.runs_started if profile != null else 0,
 			"runs_completed": profile.runs_completed if profile != null else 0,
@@ -75,15 +63,15 @@ func get_summary(slot: String = AUTO_SLOT) -> Dictionary:
 			"unlocked_cards": profile.unlocked_cards.size() if profile != null else 0,
 		},
 	}
-	if run_data.is_empty():
+	if not has_run():
 		return summary
-	var player: Dictionary = run_data.get("player", {})
+	var player: Dictionary = _run.get("player", {})
 	var deck: Dictionary = player.get("deck", {})
 	var cards: Array = deck.get("cards", [])
 	summary["run"] = {
-		"run_seed": int(run_data.get("run_seed", 0)),
-		"act_index": int(run_data.get("act_index", 0)),
-		"completed": bool(run_data.get("completed", false)),
+		"run_seed": int(_run.get("run_seed", 0)),
+		"act_index": int(_run.get("act_index", 0)),
+		"completed": bool(_run.get("completed", false)),
 		"health": int(player.get("health", 0)),
 		"max_health": int(player.get("max_health", 0)),
 		"gold": int(player.get("gold", 0)),
@@ -92,35 +80,33 @@ func get_summary(slot: String = AUTO_SLOT) -> Dictionary:
 	return summary
 
 
-## 新开一局：记录统计并立即写入自动栏。
+## 新开一局：记录统计并立即写入唯一存档。
 func begin_run(run: RunState) -> bool:
 	if profile == null:
 		profile = MetaProfileScript.new()
 	profile.record_run_started()
 	profile_changed.emit()
-	return save_run(run, AUTO_SLOT)
+	return save_run(run)
 
 
-## 写入指定栏位；战斗中拒绝写入。
-func save_run(run: RunState, slot: String = AUTO_SLOT) -> bool:
-	if run == null or not ALL_SLOTS.has(slot):
+## 写入唯一单局；战斗中拒绝写入。
+func save_run(run: RunState) -> bool:
+	if run == null:
 		return false
 	if is_battle_active():
 		push_warning("战斗中无法存档。")
 		return false
-	_slots[slot] = {
-		"run": run.to_dict(),
-		"saved_at": int(Time.get_unix_time_from_system()),
-	}
+	_run = run.to_dict()
+	_saved_at = int(Time.get_unix_time_from_system())
 	return _write_disk()
 
 
-## 自动存档只写 auto 栏；开关关闭或战斗中静默跳过。
+## 进入新节点前调用；受设置里的自动存档开关控制。
 func autosave_run(run: RunState) -> bool:
 	var settings := get_node_or_null("/root/SettingsManager")
 	if settings != null and not bool(settings.get_value("gameplay/autosave")):
 		return false
-	return save_run(run, AUTO_SLOT)
+	return save_run(run)
 
 
 func save_profile() -> bool:
@@ -145,22 +131,23 @@ func record_run_finished(victory: bool, act_index: int) -> void:
 	save_profile()
 
 
-## 一局结束（通关或战败）：记录统计并清掉自动栏，手动栏保留。
+## 一局结束（通关或战败）：记录统计并清掉唯一单局。
 func finish_run(victory: bool, act_index: int) -> bool:
 	if profile == null:
 		profile = MetaProfileScript.new()
 	profile.record_run_finished(victory, act_index)
 	profile_changed.emit()
-	_slots.erase(AUTO_SLOT)
+	_run.clear()
+	_saved_at = 0
 	return _write_disk()
 
 
-## 实例化并恢复指定栏位的单局。失败返回 null。
-func load_run(slot: String = AUTO_SLOT) -> RunState:
-	return _restore_run(_run_data(slot))
+## 实例化并恢复唯一单局。失败返回 null。
+func load_run() -> RunState:
+	return _restore_run(_run)
 
 
-## 从任意存档文件读取单局（用于「读取存档」选择文件）。
+## 从任意存档文件读取单局（兼容旧版多栏位文件的 auto 栏）。
 func load_run_from_file(path: String) -> RunState:
 	return _restore_run(RunState.extract_run_data(_read_json(path)))
 
@@ -178,11 +165,12 @@ func _restore_run(run_data: Dictionary) -> RunState:
 	return run
 
 
-## 删除指定栏位；默认自动栏。
-func delete_run(slot: String = AUTO_SLOT) -> bool:
-	if not _slots.has(slot):
+## 删除唯一单局，保留局外档案。
+func delete_run() -> bool:
+	if _run.is_empty():
 		return false
-	_slots.erase(slot)
+	_run.clear()
+	_saved_at = 0
 	return _write_disk()
 
 
@@ -192,7 +180,8 @@ func delete_save() -> bool:
 		if FileAccess.file_exists(path):
 			if DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) == OK:
 				removed = true
-	_slots.clear()
+	_run.clear()
+	_saved_at = 0
 	save_written.emit()
 	return removed
 
@@ -209,14 +198,6 @@ func is_battle_active() -> bool:
 	return false
 
 
-func _run_data(slot: String) -> Dictionary:
-	var entry = _slots.get(slot, {})
-	if not entry is Dictionary:
-		return {}
-	var data = entry.get("run", {})
-	return data if data is Dictionary else {}
-
-
 func _spawn_run() -> RunState:
 	var scene := load(RUN_SCENE) as PackedScene
 	if scene == null:
@@ -231,7 +212,8 @@ func _write_disk() -> bool:
 	var payload := {
 		"version": SAVE_VERSION,
 		"profile": profile.to_dict(),
-		"slots": _slots,
+		"run": _run,
+		"saved_at": _saved_at,
 	}
 	var tmp_path := SAVE_PATH + ".tmp"
 	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
@@ -265,26 +247,25 @@ func _load_from_disk() -> void:
 	if data.is_empty():
 		data = _read_json(BACKUP_PATH)
 	profile = MetaProfileScript.from_dict(data.get("profile", {}))
-	_slots.clear()
+	_run.clear()
+	_saved_at = 0
+
+	# 当前格式：顶层 run。
+	var run_data = data.get("run", {})
+	if run_data is Dictionary and not run_data.is_empty():
+		_run = run_data
+		_saved_at = int(data.get("saved_at", 0))
+		return
+
+	# 兼容 v2 多栏位：自动栏迁移为唯一单局。
 	var slots_data = data.get("slots", {})
 	if slots_data is Dictionary:
-		for slot in ALL_SLOTS:
-			var entry = slots_data.get(slot, {})
-			if not entry is Dictionary:
-				continue
-			var run_data = entry.get("run", {})
-			if run_data is Dictionary and not run_data.is_empty():
-				_slots[slot] = {
-					"run": run_data,
-					"saved_at": int(entry.get("saved_at", 0)),
-				}
-	# 兼容 v1：旧档只有一个 run 段，迁移到自动栏。
-	var legacy_run = data.get("run", {})
-	if _slots.is_empty() and legacy_run is Dictionary and not legacy_run.is_empty():
-		_slots[AUTO_SLOT] = {
-			"run": legacy_run,
-			"saved_at": int(data.get("saved_at", 0)),
-		}
+		var auto = slots_data.get("auto", {})
+		if auto is Dictionary:
+			var migrated = auto.get("run", {})
+			if migrated is Dictionary and not migrated.is_empty():
+				_run = migrated
+				_saved_at = int(auto.get("saved_at", 0))
 
 
 func _read_json(path: String) -> Dictionary:

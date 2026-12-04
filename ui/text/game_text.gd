@@ -72,6 +72,8 @@ static var _shared: GameText
 @export var delete_save_confirm: String
 ## 已有存档时开始新游戏的确认文案。
 @export var overwrite_save_confirm: String
+## 已有存档时只允许继续的提示。
+@export var only_continue_message: String
 ## 自动存档栏名称。
 @export var auto_slot_name: String
 ## 自动存档栏说明。
