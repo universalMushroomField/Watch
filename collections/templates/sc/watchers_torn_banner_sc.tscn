@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cf7dclf623ay5"]
 
 [ext_resource type="PackedScene" uid="uid://k0r7vcs63et2" path="res://collectibles/flag/flag.tscn" id="model"]
 
@@ -7,24 +7,25 @@ ambient_light_source = 2
 ambient_light_color = Color(0.69803923, 0.8039216, 0.8156863, 1)
 ambient_light_energy = 0.45
 
-[node name="WatchersTornBannerSc" type="Node3D"]
+[node name="WatchersTornBannerSc" type="Node3D" unique_id=1486108168]
 
-[node name="Model" parent="." instance=ExtResource("model")]
+[node name="Model" parent="." unique_id=554771705 instance=ExtResource("model")]
+transform = Transform3D(0.88015187, 0.09250769, 0, -0.09250769, 0.88015187, 0, 0, 0, 0.885, 0.28, -1.549, 0)
 
-[node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0, 12)
+[node name="Camera3D" type="Camera3D" parent="." unique_id=410592705]
+transform = Transform3D(0.944089, 3.0704844e-10, 0.32969075, 0, 1, -9.313226e-10, -0.32969075, 8.792514e-10, 0.944089, 4.6045446, 0, 11.089256)
 projection = 1
 current = true
 size = 4.2
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2133991227]
 environment = SubResource("Environment_ambient")
 
-[node name="KeyLight" type="DirectionalLight3D" parent="."]
+[node name="KeyLight" type="DirectionalLight3D" parent="." unique_id=1166047354]
 transform = Transform3D(0.819152, 0, 0.573576, 0.368688, 0.766044, -0.526541, -0.439385, 0.642788, 0.627507, 0, 0, 0)
 light_energy = 1.1
 
-[node name="FillLight" type="DirectionalLight3D" parent="."]
+[node name="FillLight" type="DirectionalLight3D" parent="." unique_id=728893171]
 transform = Transform3D(-0.939693, 0, 0.34202, 0.0885213, 0.965926, 0.24321, -0.330366, 0.258819, -0.907673, 0, 0, 0)
 light_color = Color(0.69803923, 0.8039216, 0.8156863, 1)
 light_energy = 0.5
