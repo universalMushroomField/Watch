@@ -1,0 +1,13 @@
+[gd_scene load_steps=4 format=3 uid="uid://k0r7vcs63et2"]
+
+[ext_resource type="PackedScene" uid="uid://b36tcjnha0yvr" path="res://collectibles/flag/flag.fbx" id="1_model"]
+[ext_resource type="Material" path="res://public/meshs/flag_cloth.tres" id="2_cloth"]
+[ext_resource type="Material" path="res://public/meshs/flag_pole.tres" id="3_pole"]
+
+[node name="flag" unique_id=129681592 instance=ExtResource("1_model")]
+
+[node name="banner" parent="." index="0"]
+surface_material_override/0 = ExtResource("2_cloth")
+
+[node name="flagpole" parent="." index="1"]
+surface_material_override/0 = ExtResource("3_pole")

@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://public/shaders/collections/flag_cloth.gdshader" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/cloth_color = Color(0.396078, 0.156863, 0.219608, 1)
+shader_parameter/wave_amplitude = 0.16
+shader_parameter/wave_speed = 1.65
+shader_parameter/cloth_span = Vector2(-0.011, 0.011)
