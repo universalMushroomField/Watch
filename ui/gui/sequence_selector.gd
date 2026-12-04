@@ -8,7 +8,7 @@ const SEQ_SYMBOLS := preload("res://public/ui/kit/seq_symbols.png")
 const SYMBOL_CELL := Vector2(231, 328)
 const AVAILABLE_COLOR_INDEX := 9
 const SELECTED_COLOR_INDEX := 39
-const BUTTON_SIZE := 46.0
+const BUTTON_SIZE := 52.0
 ## 新符号冒出来的时间：短到不打断操作，又足够让人看见「这里多了一个」。
 const POP_TIME := 0.18
 const POP_COLOR := Color(1.0, 0.93, 0.55)
@@ -124,7 +124,7 @@ func _apply_states(starts: Array[int], cost: int, start: int, selected: int) -> 
 		button.tooltip_text = GameText.shared().symbol_name(_shown[index])
 		button.accessibility_name = button.tooltip_text
 		button.icon = _symbol_icon(_shown[index])
-		button.expand_icon = true
+		button.expand_icon = false
 		button.add_theme_constant_override("icon_max_width", 36)
 		button.disabled = not (index in starts if start < 0 else index == start + selected)
 		_clear_outline(button)

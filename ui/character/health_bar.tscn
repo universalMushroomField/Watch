@@ -1,15 +1,11 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://public/ui/kit/hp.png" id="tex_hp"]
-
-[sub_resource type="StyleBoxTexture" id="Background"]
-texture = ExtResource("tex_hp")
-texture_margin_left = 24.0
-texture_margin_top = 16.0
-texture_margin_right = 24.0
-texture_margin_bottom = 16.0
-content_margin_top = 4.0
-content_margin_bottom = 4.0
+[sub_resource type="StyleBoxFlat" id="Background"]
+bg_color = Color(0.07058824, 0.10980392, 0.15686274, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
 
 [sub_resource type="StyleBoxFlat" id="Fill"]
 bg_color = Color(0.63921569, 0.6745098, 0.44705882, 1)

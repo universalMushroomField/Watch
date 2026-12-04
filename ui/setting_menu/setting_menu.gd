@@ -168,6 +168,7 @@ func _add_check(row: VBoxContainer, item: Dictionary) -> void:
 	var check := CheckButton.new()
 	check.text = "开启"
 	check.button_pressed = bool(SettingsManager.get_value(key))
+	check.add_theme_constant_override("icon_max_width", 48)
 	check.toggled.connect(_on_check_toggled.bind(key))
 	row.add_child(check)
 	_controls[key] = check

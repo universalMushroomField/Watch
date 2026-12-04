@@ -1,7 +1,7 @@
 ## 地图蜂巢顶点上的一个地点。
 ##
-## 视觉状态只有四种（见 [enum State]）；球体、标签和标记环（[MapHighlight]）始终同色，
-## 这样「可前往 / 已访问 / 还没走到」不会出现球一个色、字另一个色。
+## 视觉状态有五种（见 [enum State]）；球体、图标和标记环（[MapHighlight]）一起表达
+## 「当前 / 可前往 / 已访问但可回去 / 已访问 / 未到达」。
 class_name MapLocation
 extends Node3D
 
@@ -16,6 +16,8 @@ enum State {
 	REACHABLE,
 	## 已经走过，本类型色让位给统一的「走过了」色。
 	VISITED,
+	## 已经走过，但仍能从当前区域走回去；保留已访问色，同时加可前往环。
+	VISITED_REACHABLE,
 	## 玩家此刻所在的位置，色板里唯一的高饱和红，上方有指向节点的箭头。
 	CURRENT,
 }
@@ -42,6 +44,7 @@ var _attachment_material := StandardMaterial3D.new()
 var _interaction_material := StandardMaterial3D.new()
 var _special_marker_pillar: MeshInstance3D
 var _icon: Sprite3D
+var _icon_cache := {}
 
 @onready var _attachment_scale: Vector3 = attachment.scale
 @onready var _interaction_scale: Vector3 = interaction.scale
@@ -98,12 +101,39 @@ func set_icon(node_type: int) -> void:
 	if _icon == null:
 		_create_icon()
 	var index := _icon_index(node_type)
-	var atlas := AtlasTexture.new()
-	atlas.atlas = MAP_ICONS
-	atlas.region = Rect2(index * ICON_CELL.x, 0, ICON_CELL.x, ICON_CELL.y)
+	var atlas: AtlasTexture = _icon_cache.get(index)
+	if atlas == null:
+		atlas = AtlasTexture.new()
+		atlas.atlas = MAP_ICONS
+		atlas.region = Rect2(index * ICON_CELL.x, 0, ICON_CELL.x, ICON_CELL.y)
+		_icon_cache[index] = atlas
 	_icon.texture = atlas
 	_icon.visible = true
 	label.visible = false
+
+
+## 图标在屏幕上的矩形。Sprite3D 的 billboard 朝向、交互点缩放和当前节点放大
+## 都体现在 global_transform 里，因此四个角必须从 AABB 投影，不能用固定像素半径。
+func get_icon_screen_rect(camera: Camera3D) -> Rect2:
+	if _icon == null or _icon.texture == null or camera == null:
+		return Rect2()
+	var aabb := _icon.get_aabb()
+	var transform := _icon.global_transform
+	var corners: Array[Vector3] = [
+		transform * aabb.position,
+		transform * Vector3(aabb.end.x, aabb.position.y, aabb.position.z),
+		transform * Vector3(aabb.position.x, aabb.end.y, aabb.position.z),
+		transform * aabb.end,
+	]
+	var min_point := Vector2(INF, INF)
+	var max_point := Vector2(-INF, -INF)
+	for corner in corners:
+		if camera.is_position_behind(corner):
+			return Rect2()
+		var screen := camera.unproject_position(corner)
+		min_point = Vector2(minf(min_point.x, screen.x), minf(min_point.y, screen.y))
+		max_point = Vector2(maxf(max_point.x, screen.x), maxf(max_point.y, screen.y))
+	return Rect2(min_point, max_point - min_point)
 
 
 func _icon_index(node_type: int) -> int:
@@ -185,7 +215,7 @@ func get_state_color(next_state: State) -> Color:
 	match next_state:
 		State.CURRENT:
 			return ArtPalette.color(ArtPalette.NODE_CURRENT)
-		State.VISITED:
+		State.VISITED, State.VISITED_REACHABLE:
 			return ArtPalette.color(ArtPalette.NODE_VISITED)
 		State.REACHABLE:
 			return _type_color
@@ -199,6 +229,9 @@ func get_label_color(next_state: State, hovered: bool = false) -> Color:
 		return ArtPalette.color(ArtPalette.NODE_CURRENT_LABEL)
 	if hovered:
 		return ArtPalette.color(ArtPalette.NODE_HOVER)
+	if next_state == State.VISITED_REACHABLE:
+		# 已走过的枢纽/节点仍可回去时，用可前往色提示，而不是混在已访问里。
+		return ArtPalette.color(ArtPalette.NODE_REACHABLE)
 	return get_state_color(next_state)
 
 
@@ -225,7 +258,7 @@ func _apply_highlight(next_state: State, hovered: bool) -> void:
 	if next_state == State.CURRENT:
 		highlight.apply(MapHighlight.Kind.CURRENT, ArtPalette.color(ArtPalette.NODE_CURRENT_LABEL))
 		return
-	if next_state == State.REACHABLE:
+	if next_state == State.REACHABLE or next_state == State.VISITED_REACHABLE:
 		if hovered:
 			highlight.apply(MapHighlight.Kind.HOVER, ArtPalette.color(ArtPalette.NODE_HOVER))
 		else:

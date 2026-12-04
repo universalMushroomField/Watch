@@ -103,6 +103,8 @@ func _run() -> void:
 		colors_match = colors_match and location.label.modulate.is_equal_approx(location.get_label_color(location.state))
 		if node.id == view.run.current_id:
 			marks_match = marks_match and location.highlight.visible and location.highlight.kind == MapHighlight.Kind.CURRENT
+		elif node.visited and reachable_ids.has(node.id):
+			marks_match = marks_match and location.highlight.visible and location.highlight.kind == MapHighlight.Kind.REACHABLE
 		elif node.visited:
 			marks_match = marks_match and not location.highlight.visible
 		elif reachable_ids.has(node.id):
@@ -117,6 +119,29 @@ func _run() -> void:
 	var pick_top := pick_holder.global_position
 	var pick_screen: Vector2 = view._hex_layer.camera.unproject_position(pick_top)
 	_check(view._hex_layer.node_at_screen(pick_screen) == pick_target, "屏幕拾取命中正确的顶点")
+	var icon_screen: Vector2 = view._hex_layer.camera.unproject_position(layer.get_location(pick_target.id).label.global_position)
+	_check(view._hex_layer.node_at_screen(icon_screen) == pick_target, "屏幕拾取命中节点图标")
+	var icon_rect := layer.get_location(pick_target.id).get_icon_screen_rect(view._hex_layer.camera)
+	_check(icon_rect.has_area(), "节点图标有屏幕矩形")
+	_check(view._hex_layer.node_at_screen(icon_rect.position + Vector2(2, 2)) == pick_target, "图标边角也可点击")
+	_check(view._hex_layer.node_at_screen(icon_rect.get_center()) == pick_target, "图标中心可点击")
+	var probe := MapNode.new(9999, MapNode.Type.HUB, 0, 0)
+	probe.visited = true
+	_check(layer._node_state(probe, {9999: true}) == MapLocation.State.VISITED_REACHABLE,
+		"已访问但当前可前往的枢纽仍标为可前往")
+	var hub: MapNode = null
+	for candidate in view.run.graph.nodes:
+		if candidate.type == MapNode.Type.HUB:
+			hub = candidate
+			break
+	if hub != null:
+		var hub_location := layer.get_location(hub.id)
+		hub_location.set_icon(hub.type)
+		hub_location.apply_state(MapLocation.State.VISITED_REACHABLE)
+		_check(hub_location.highlight.visible and hub_location.highlight.kind == MapHighlight.Kind.REACHABLE,
+			"已访问枢纽保留可前往环")
+		_check(hub_location._icon.modulate.is_equal_approx(ArtPalette.color(ArtPalette.NODE_REACHABLE)),
+			"已访问枢纽图标使用可前往色")
 	_check(view._board_input._node_at(pick_screen - view._board_input.get_global_rect().position) == pick_target, "覆盖层坐标换算正确")
 	layer.set_hover_id(pick_target.id)
 	_check(not layer._hover_paths.is_empty() and layer._hover_plane_path.mesh != null,
@@ -144,6 +169,9 @@ func _run() -> void:
 	var ground := attachment.global_position.y
 	_check(absf(zoomed.y - ground) < absf(original_position.y - ground), "放大时节点高度向地表过渡")
 	_check(view._hex_layer.node_at_screen(camera.unproject_position(zoomed)) == pick_target, "高度变化后拾取仍对齐节点")
+	var zoom_rect := layer.get_location(pick_target.id).get_icon_screen_rect(camera)
+	_check(zoom_rect.size.y > icon_rect.size.y, "放大后图标屏幕矩形同步变大")
+	_check(view._hex_layer.node_at_screen(zoom_rect.position + Vector2(3, 3)) == pick_target, "放大后图标边角仍可点击")
 	var orbit_basis := camera.global_basis
 	camera.reset_zoom(layer.get_map_center())
 	_check(camera.unproject_position(layer.get_map_center()).distance_to(camera.get_viewport().get_visible_rect().get_center()) < 0.01, "缩放复位时底图中心回到屏幕中心")

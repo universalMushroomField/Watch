@@ -27,10 +27,10 @@ func _build(entry: Resource, confirm: Callable, price: int, action_text: String)
 	var panel := PanelContainer.new()
 	var dialog_style := StyleBoxTexture.new()
 	dialog_style.texture = DIALOG_TEXTURE
-	dialog_style.texture_margin_left = 56
-	dialog_style.texture_margin_top = 56
-	dialog_style.texture_margin_right = 56
-	dialog_style.texture_margin_bottom = 56
+	dialog_style.texture_margin_left = 40
+	dialog_style.texture_margin_top = 40
+	dialog_style.texture_margin_right = 40
+	dialog_style.texture_margin_bottom = 40
 	dialog_style.content_margin_left = 22
 	dialog_style.content_margin_top = 18
 	dialog_style.content_margin_right = 22

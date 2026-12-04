@@ -6,10 +6,10 @@
 
 [sub_resource type="StyleBoxTexture" id="Face"]
 texture = ExtResource("tex_cardslot")
-texture_margin_left = 40.0
-texture_margin_top = 40.0
-texture_margin_right = 40.0
-texture_margin_bottom = 40.0
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
 content_margin_left = 10.0
 content_margin_top = 8.0
 content_margin_right = 10.0
@@ -26,9 +26,9 @@ script = ExtResource("1")
 clip_contents = false
 mouse_behavior_recursive = 1
 offset_left = 10.0
-offset_top = 42.0
+offset_top = 40.0
 offset_right = 250.0
-offset_bottom = 250.0
+offset_bottom = 242.0
 mouse_filter = 2
 
 [node name="Category" type="Label" parent="." unique_id=1898479304]
@@ -42,7 +42,7 @@ offset_top = 10.0
 mouse_filter = 2
 layout_mode = 0
 offset_left = 18.0
-offset_top = 246.0
+offset_top = 252.0
 theme_override_font_sizes/font_size = 24
 
 [node name="Action" type="Label" parent="." unique_id=182580037]

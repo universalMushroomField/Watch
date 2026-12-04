@@ -291,6 +291,9 @@ func _test_ui_scenes() -> void:
 			for control in controls.values():
 				if control is HSlider:
 					_check(not control.scrollable, "设置滑块不响应滚轮")
+					_check(control.get_combined_minimum_size().y < 100, "设置滑块没有被大图标撑高")
+				if control is CheckButton:
+					_check(control.get_combined_minimum_size().y < 100, "设置开关没有被大图标撑高")
 		instance.queue_free()
 		await process_frame
 

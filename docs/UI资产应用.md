@@ -13,10 +13,9 @@
 | `btn_danger.png` | 退出、返回主菜单 | `DangerButton` 主题变体 |
 | `btn_ghost.png` | 关闭牌堆等轻量按钮 | `GhostButton` 主题变体 |
 | `btn_endturn.png` | 战斗「结束回合」 | `fighting_gui.tscn` 三态 StyleBoxTexture |
-| `panel_main.png` | 全局 Panel / PanelContainer | 主题面板 StyleBoxTexture |
+| `panel_main.png` | 全局 PanelContainer | 主题面板 StyleBoxTexture；不覆盖普通 Panel/卡面 |
 | `dialog.png` | 藏品/卡牌详情弹窗 | `acquisition_detail.gd` 动态 StyleBoxTexture |
 | `cardslot.png` | 战斗奖励卡位 | `reward_button.tscn` 背景 |
-| `hp.png` | 玩家生命条外框 | `health_bar.tscn` 背景 |
 | `map_icons.png` | 地图节点类型图标 | `map_location.gd` 的 AtlasTexture + Sprite3D；替换原单字 Label3D |
 | `seq_symbols.png` | 战斗序列符号 | `sequence_selector.gd` 的 AtlasTexture 按钮图标 |
 | `ic_close.png` | 牌堆关闭按钮 | `fighting_gui.gd` 动态 AtlasTexture |
@@ -24,9 +23,9 @@
 | `ic_piles.png` | 抽牌堆 / 弃牌堆 / 除外区 | `fighting_gui.gd` 动态 AtlasTexture |
 | `ic_settings.png` | 主菜单、暂停菜单「设置」 | 两个菜单脚本动态 AtlasTexture |
 | `slider_track.png` | 设置滑条轨道 | 全局主题 HSlider StyleBoxTexture |
-| `slider_knob.png` | 设置滑条手柄 | 全局主题 HSlider 图标 |
-| `toggle.png` | 设置开关 | 全局主题 CheckButton 勾选/未选图标 |
-| `checkbox.png` | 设置复选框 | 全局主题 CheckBox 勾选/未选图标 |
+| `slider_knob.png` | 设置滑条手柄 | 生成 `ui_small/slider_knob_small.png`（18×18）用于 HSlider 图标 |
+| `toggle.png` | 设置开关 | 生成 `ui_small/toggle_small.png`（88×23，两态）用于 CheckButton |
+| `checkbox.png` | 设置复选框 | 生成 `ui_small/checkbox_small.png`（36×18，两态）用于 CheckBox |
 
 ## 地图图标映射
 
@@ -51,6 +50,7 @@
 以下资产已导入但还没有对应控件，留给后续界面：
 
 - `ap.png`：护甲条；
+- `hp.png`：当前生命条只有 88×20，九宫格会压坏 960×149 的边框，暂用纯色 StyleBox，待放大生命条后接入；
 - `cursor_1.png` / `cursor_2.png`：自定义光标；
 - `guide_arrow.png` / `guide_corners.png`：引导高亮；
 - `panel_sub.png`：次级面板 / 卡槽；

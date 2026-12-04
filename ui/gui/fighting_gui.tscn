@@ -30,6 +30,18 @@ content_margin_top = 8.0
 content_margin_right = 12.0
 content_margin_bottom = 8.0
 
+[sub_resource type="StyleBoxTexture" id="EndDisabled"]
+texture = ExtResource("tex_endturn")
+region_rect = Rect2(720, 0, 240, 121)
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
 [sub_resource type="StyleBoxTexture" id="EndHover"]
 texture = ExtResource("tex_endturn")
 region_rect = Rect2(240, 0, 240, 121)
@@ -74,10 +86,10 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -225.0
-offset_top = 16.0
-offset_right = -42.0
-offset_bottom = 84.0
+offset_left = -246.0
+offset_top = 0.0
+offset_right = -26.0
+offset_bottom = 112.0
 theme_override_colors/font_color = Color(0.9647059, 0.8509804, 0.5921569, 1)
 theme_override_colors/font_pressed_color = Color(0.9647059, 0.8509804, 0.5921569, 1)
 theme_override_colors/font_hover_color = Color(0.9647059, 0.8509804, 0.5921569, 1)
@@ -86,6 +98,7 @@ theme_override_styles/normal = SubResource("EndNormal")
 theme_override_styles/pressed = SubResource("EndPressed")
 theme_override_styles/hover = SubResource("EndHover")
 theme_override_styles/hover_pressed = SubResource("EndPressed")
+theme_override_styles/disabled = SubResource("EndDisabled")
 text = "结束回合"
 
 [node name="RoundCount" type="Label" parent="." unique_id=2102971871]

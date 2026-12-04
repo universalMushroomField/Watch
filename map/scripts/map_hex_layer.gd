@@ -163,14 +163,14 @@ func refresh() -> void:
 		location.apply_state(_node_state(node, reachable), node.id == _hover_id)
 
 
-## 节点此刻的状态，优先级：玩家所在 > 已访问 > 可前往 > 还没连过来。
+## 节点此刻的状态，优先级：玩家所在 > 可前往（已访问仍可回去）> 已访问 > 还没连过来。
 func _node_state(node: MapNode, reachable: Dictionary) -> MapLocation.State:
 	if node.id == run.current_id:
 		return MapLocation.State.CURRENT
+	if reachable.has(node.id):
+		return MapLocation.State.VISITED_REACHABLE if node.visited else MapLocation.State.REACHABLE
 	if node.visited:
 		return MapLocation.State.VISITED
-	if reachable.has(node.id):
-		return MapLocation.State.REACHABLE
 	return MapLocation.State.UNREACHED
 
 
@@ -325,7 +325,7 @@ func get_path_count() -> int:
 	return _paths.size()
 
 
-## 返回离光标最近且位于点击范围内的顶点地点。
+## 返回光标命中的可前往地点。命中范围取图标自身的屏幕矩形，不再用固定像素圆。
 func node_at_screen(screen_position: Vector2) -> MapNode:
 	if run == null or run.graph == null or camera == null:
 		return null
@@ -336,23 +336,35 @@ func node_at_screen(screen_position: Vector2) -> MapNode:
 		var location := get_location(node.id)
 		if location == null:
 			continue
+		# 只有当前实际可前往的节点参与拾取，避免不可前往的图标抢走点击。
+		if node.id != run.current_id and not run.can_travel_to(node.id):
+			continue
+		var icon_rect := location.get_icon_screen_rect(camera)
+		if icon_rect.has_area():
+			var hit_rect := icon_rect.grow(4.0)
+			if not hit_rect.has_point(screen_position):
+				continue
+			var distance := screen_position.distance_to(icon_rect.get_center())
+			if distance < best_distance:
+				best_distance = distance
+				best = node
+			continue
+		# 图标尚未建立（极早期刷新）时退回地面顶点的小圆。
 		var holder: Node3D = location.interaction
 		var position := holder.global_position
 		if camera.is_position_behind(position):
 			continue
 		var vertex_screen := camera.unproject_position(position)
-		var label: Label3D = location.label
-		var label_screen := camera.unproject_position(label.global_position)
 		var radius_point := position + camera.global_basis.x.normalized() * layout.hex_radius
-		var radius := clampf(vertex_screen.distance_to(camera.unproject_position(radius_point)) * 0.35, 12.0, 34.0)
-		var distance := minf(screen_position.distance_to(vertex_screen), screen_position.distance_to(label_screen))
+		var radius := clampf(vertex_screen.distance_to(camera.unproject_position(radius_point)) * 0.35, 12.0, 40.0)
+		var distance := screen_position.distance_to(vertex_screen)
 		if distance <= radius and distance < best_distance:
 			best_distance = distance
 			best = node
 	return best
 
 
-## 地点在屏幕上的矩形，引导关高亮用；地点不存在或在相机背后时为空矩形。
+## 地点在屏幕上的矩形，引导关高亮用；优先取图标矩形，保证高亮框和实际图标一致。
 func get_node_screen_rect(node_id: int) -> Rect2:
 	if run == null or run.graph == null or camera == null:
 		return Rect2()
@@ -360,6 +372,9 @@ func get_node_screen_rect(node_id: int) -> Rect2:
 	var location := get_location(node_id)
 	if node == null or location == null:
 		return Rect2()
+	var icon_rect := location.get_icon_screen_rect(camera)
+	if icon_rect.has_area():
+		return icon_rect.grow(6.0)
 	var holder: Node3D = location.interaction
 	var position := holder.global_position
 	if camera.is_position_behind(position):

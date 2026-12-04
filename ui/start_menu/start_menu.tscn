@@ -45,7 +45,7 @@ grow_vertical = 2
 
 [node name="MenuColumn" type="VBoxContainer" parent="Menu" unique_id=584498775]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="TitleLabel" type="Label" parent="Menu/MenuColumn" unique_id=291123979]
 layout_mode = 2
@@ -54,37 +54,37 @@ text = "游戏标题"
 horizontal_alignment = 1
 
 [node name="TitleSpacer" type="Control" parent="Menu/MenuColumn" unique_id=343851618]
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="ContinueButton" type="Button" parent="Menu/MenuColumn" unique_id=1253894172]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 56)
+custom_minimum_size = Vector2(360, 100)
 layout_mode = 2
 text = "继续"
 
 [node name="StartButton" type="Button" parent="Menu/MenuColumn" unique_id=1253894171]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 56)
+custom_minimum_size = Vector2(360, 100)
 layout_mode = 2
 text = "开始游戏"
 
 [node name="TutorialButton" type="Button" parent="Menu/MenuColumn" unique_id=1144590021]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 56)
+custom_minimum_size = Vector2(360, 100)
 layout_mode = 2
 text = "重玩引导"
 
 [node name="SettingsButton" type="Button" parent="Menu/MenuColumn" unique_id=136026735]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 56)
+custom_minimum_size = Vector2(360, 100)
 layout_mode = 2
 text = "设置"
 
 [node name="QuitButton" type="Button" parent="Menu/MenuColumn" unique_id=1628912602]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 56)
+custom_minimum_size = Vector2(360, 100)
 layout_mode = 2
 theme_type_variation = &"DangerButton"
 text = "退出游戏"
@@ -98,8 +98,8 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -60.0
-offset_bottom = -28.0
+offset_top = -92.0
+offset_bottom = -20.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_font_sizes/font_size = 18
