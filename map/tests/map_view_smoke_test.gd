@@ -37,12 +37,22 @@ func _run() -> void:
 	_check(view.run.layout != null, "地图使用六边形布局")
 	_check(view._hex_layer != null, "六边形层已创建")
 	var board: HexLayout = view.run.layout
-	var board_rect: Rect2 = view._hex_layer._available_rect(view.run_state.map_config)
-	print("  实机布局 %d×%d R=%.3f span=%.3f×%.3f nodes=%d 可用矩形=%.3f×%.3f" % [
+	var board_rect: Rect2 = view._hex_layer._board_rect(view.run_state.map_config)
+	print("  实机布局 %d×%d R=%.3f span=%.3f×%.3f nodes=%d 棋盘矩形=%.3f×%.3f" % [
 		board.columns, board.rows, board.hex_radius, board.get_world_width(), board.get_world_depth(),
 		view.run.graph.get_node_count(), board_rect.size.x, board_rect.size.y])
 	_check(board.get_world_width() <= board_rect.size.x + 0.001 and board.get_world_depth() <= board_rect.size.y + 0.001,
-		"棋盘完整落在可用矩形内")
+		"棋盘完整落在棋盘矩形内")
+	# 布局只看配置，不看视口：换窗口尺寸不该改变列数/行数/半径，更不该换一张图。
+	var resized: Vector2i = view.get_viewport().size
+	view.get_viewport().size = Vector2i(640, 1440)
+	var narrow: HexLayout = view._hex_layer.make_layout(view.run_state.map_config)
+	view.get_viewport().size = Vector2i(2560, 1080)
+	var wide: HexLayout = view._hex_layer.make_layout(view.run_state.map_config)
+	view.get_viewport().size = resized
+	_check(narrow.columns == wide.columns and narrow.rows == wide.rows
+		and is_equal_approx(narrow.hex_radius, wide.hex_radius),
+		"换窗口尺寸不改变棋盘布局（竖屏 %d×%d / 宽屏 %d×%d）" % [narrow.columns, narrow.rows, wide.columns, wide.rows])
 	_check(board.columns <= view.run_state.map_config.max_columns and board.rows <= view.run_state.map_config.max_rows,
 		"棋盘不超过配置的列/行上限")
 	_check(view._hex_layer.get_tile_count() == view.run.graph.get_node_count(), "每个节点都生成了六边形")
