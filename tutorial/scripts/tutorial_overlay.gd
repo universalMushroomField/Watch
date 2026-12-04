@@ -28,7 +28,8 @@ func _ready() -> void:
 ## 显示一步引导。[param ack] 为真时显示「继续」，等玩家点完再往下走。
 func show_step(index: int, total: int, text: String, highlights: Array[Rect2], ack: bool) -> void:
 	var copy := GameText.shared()
-	_spotlight.visible = true
+	# 没有要留亮的区域就整屏不压暗：玩家该自己操作的时候，屏幕不该一直暗着。
+	_spotlight.visible = not highlights.is_empty()
 	_spotlight.set_holes(highlights)
 	_step_label.text = copy.tutorial_step_format % [index, total]
 	_text_label.text = text
@@ -55,6 +56,7 @@ func _on_skip_pressed() -> void:
 
 ## 只换高亮区域；目标在屏幕上移动时每帧调用，文案保持不变。
 func set_highlights(highlights: Array[Rect2], outlines: Array[Rect2] = []) -> void:
+	_spotlight.visible = not highlights.is_empty()
 	if _spotlight.visible:
 		_spotlight.set_holes(highlights)
 		_spotlight.set_outlines(outlines)

@@ -197,16 +197,17 @@ func _highlights() -> Array[Rect2]:
 			if result.size() < 2:
 				# 敌人还没上场时退回高亮出牌区，免得只留一个手牌区域。
 				_push_rect(result, _gui_rect(&"play_zone"))
-		Step.SECOND_BATTLE:
-			_push_rect(result, _gui_rect(&"hand"))
-			_target_highlights(result)
+		Step.SECOND_BATTLE, Step.FINISH:
+			# 剩下的仗要玩家自己打：不再压暗屏幕、也不圈任何东西，
+			# 只留一句「交给你自己」，让玩家从这一步开始真正自主操作。
+			return result
 		Step.COST_PLAY:
 			_push_rect(result, _gui_rect(&"sequence"))
 			_push_rect(result, _gui_rect(&"hand"))
 		Step.END_TURN:
 			_push_rect(result, _gui_rect(&"hand"))
 			_push_rect(result, _gui_rect(&"end_turn"))
-		Step.SETTLEMENT, Step.FINISH:
+		Step.SETTLEMENT:
 			var settlement := _settlement_node()
 			if settlement != null:
 				_push_rect(result, _rect_of(settlement))

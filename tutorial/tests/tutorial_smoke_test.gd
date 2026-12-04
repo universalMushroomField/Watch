@@ -92,8 +92,12 @@ func _test_overlay() -> void:
 	_check(overlay.get_node("%StepLabel").text.contains("1"), "步骤标签带进度")
 	_check(overlay.get_node("%TextLabel").text == "测试文案", "步骤标签显示文案")
 	_check(not overlay.get_node("%ContinueButton").visible, "不需要确认的步骤没有「继续」")
+	_check(overlay.get_node("Spotlight").visible, "有高亮目标时压暗屏幕")
 	overlay.show_step(2, 9, "测试文案", [], true)
 	_check(overlay.get_node("%ContinueButton").visible, "讲解步骤显示「继续」")
+	_check(not overlay.get_node("Spotlight").visible, "没有高亮目标时整屏不压暗")
+	overlay.set_highlights([], [])
+	_check(not overlay.get_node("Spotlight").visible, "同一帧刷新也不会把屏幕重新压暗")
 	overlay.show_message("标题", "正文", "动作")
 	_check(overlay.get_node("%TextLabel").text == "正文", "完成面板复用文案标签")
 	_check(overlay.get_node("%ContinueButton").text == "动作", "完成面板用指定的按钮文案")
@@ -118,6 +122,17 @@ func _test_overlay() -> void:
 	overlay.queue_free()
 
 	_test_spotlight()
+	_test_free_steps()
+
+
+## 最后两步交给玩家自己打：不留亮、不压暗，只留一句「自己来」。
+func _test_free_steps() -> void:
+	var director := TutorialDirector.new()
+	director._step = TutorialDirector.Step.SECOND_BATTLE
+	_check(director._highlights().is_empty(), "第二场不再圈手牌和敌人")
+	director._step = TutorialDirector.Step.FINISH
+	_check(director._highlights().is_empty(), "最后一步不打亮任何区域")
+	director.free()
 
 
 ## 遮罩：多个高亮各留各的洞，不能把中间的空地一起框进去。
