@@ -89,7 +89,7 @@ vertical_alignment = 1
 layout_mode = 0
 anchor_right = 1.0
 offset_top = 92.0
-offset_bottom = 152.0
+offset_bottom = 222.0
 mouse_filter = 2
 color = Color(0.05882353, 0.101960786, 0.11764706, 1)
 
@@ -101,13 +101,13 @@ anchor_right = 1.0
 offset_left = 24.0
 offset_top = 94.0
 offset_right = -24.0
-offset_bottom = 150.0
+offset_bottom = 218.0
 
 [node name="SequenceBand" type="ColorRect" parent="." unique_id=733665003]
 layout_mode = 0
 anchor_right = 1.0
-offset_top = 152.0
-offset_bottom = 212.0
+offset_top = 222.0
+offset_bottom = 282.0
 mouse_filter = 2
 color = Color(0.07058824, 0.12156863, 0.14117648, 1)
 
@@ -115,8 +115,8 @@ color = Color(0.07058824, 0.12156863, 0.14117648, 1)
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 152.0
-offset_bottom = 212.0
+offset_top = 222.0
+offset_bottom = 282.0
 mouse_filter = 2
 theme_override_constants/separation = 12
 alignment = 1
@@ -164,7 +164,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 218.0
+offset_top = 288.0
 offset_bottom = -260.0
 mouse_filter = 2
 

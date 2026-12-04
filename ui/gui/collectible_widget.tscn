@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/gui/collectible_widget.gd" id="1_widget"]
+
+[sub_resource type="StyleBoxFlat" id="FaceStyle"]
+bg_color = Color(0.07058824, 0.10980392, 0.15686275, 0.75)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="CollectibleWidget" type="Button"]
+custom_minimum_size = Vector2(60, 60)
+offset_right = 60.0
+offset_bottom = 60.0
+focus_mode = 2
+flat = true
+script = ExtResource("1_widget")
+
+[node name="Face" type="Control" parent="."]
+layout_mode = 0
+offset_right = 60.0
+offset_bottom = 60.0
+mouse_filter = 2
+
+[node name="Background" type="Panel" parent="Face"]
+layout_mode = 0
+offset_right = 60.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("FaceStyle")
+
+[node name="Sprite" type="Sprite2D" parent="Face"]
+visible = false
+position = Vector2(30, 30)
+
+[node name="Glow" type="Panel" parent="Face"]
+layout_mode = 0
+offset_left = -2.0
+offset_top = -2.0
+offset_right = 62.0
+offset_bottom = 62.0
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0)
+
+[node name="Counter" type="Label" parent="Face"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 42.0
+offset_right = 58.0
+offset_bottom = 58.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9647059, 0.8509804, 0.5921569, 1)
+theme_override_colors/font_outline_color = Color(0.07058824, 0.10980392, 0.15686275, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 2
+vertical_alignment = 2

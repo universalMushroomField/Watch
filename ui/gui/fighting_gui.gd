@@ -110,7 +110,8 @@ func _show_pile(title: String, cards: Array[CardInstance]) -> void:
 func bind_fight(fight) -> void:
 	_fight = fight
 	card_manager = fight.card_manager
-	_collection_bar.bind(fight.collection_backpack)
+	_collection_bar.bind(fight.collection_backpack, func() -> int: return int(fight.round_count))
+	_collection_bar.set_round(int(fight.round_count))
 	_max_hand_count = 0
 	card_manager.sequence.changed.connect(_refresh_sequence)
 	card_manager.hand_changed.connect(_on_hand_changed)
@@ -453,6 +454,11 @@ func _status(text: String) -> void:
 
 
 ## 引导关用：暂时禁用「结束回合」。
+func update_collection_round(round_number: int) -> void:
+	if is_instance_valid(_collection_bar):
+		_collection_bar.set_round(round_number)
+
+
 func set_end_turn_enabled(enabled: bool) -> void:
 	if not is_instance_valid(_end_turn_button):
 		return

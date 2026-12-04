@@ -14,14 +14,21 @@ func _run() -> void:
 	root.add_child(bar)
 	var bag := RunBackpack.new()
 	bag.acquire(load("res://collections/data/shrapnel_shell.tres") as Collectible)
-	bag.acquire(load("res://collections/data/acute_suppressant.tres") as Collectible)
-	bar.bind(bag)
+	bag.acquire(load("res://collections/data/bio_saw.tres") as Collectible)
+	bar.bind(bag, func() -> int: return 2)
 	await process_frame
+	var grid := bar.get_node("Grid") as GridContainer
 	_check(bar.visible, "有藏品时藏品栏显示")
-	_check(bar.get_child_count() == 2, "两件藏品生成两个按钮")
-	var first := bar.get_child(0) as Button
+	_check(grid.columns == 12, "藏品每行最多 12 个")
+	_check(grid.get_child_count() == 2, "两件藏品生成两个控件")
+	var first := grid.get_child(0) as Button
 	_check(first != null and first.has_node("Face"), "藏品按钮带发光面板")
 	_check(first.custom_minimum_size.x >= 60.0 and first.custom_minimum_size.y >= 60.0, "藏品按钮尺寸可读")
+	var saw_widget := grid.get_child(1)
+	_check(saw_widget.get_node("Face/Counter").visible, "周期藏品显示计数")
+	_check(saw_widget.get_node("Face/Counter").text == "0/2", "计数按回合对周期取模")
+	bar.set_round(3)
+	_check(saw_widget.get_node("Face/Counter").text == "1/2", "回合推进后更新计数")
 	if first != null:
 		first.pressed.emit()
 		await process_frame

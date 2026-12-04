@@ -2,11 +2,17 @@
 
 [ext_resource type="Script" path="res://ui/gui/collection_bar.gd" id="1_bar"]
 
-[node name="CollectionBar" type="HBoxContainer"]
-custom_minimum_size = Vector2(0, 64)
+[node name="CollectionBar" type="VBoxContainer"]
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 1
-theme_override_constants/separation = 8
-alignment = 2
+theme_override_constants/separation = 4
 script = ExtResource("1_bar")
+
+[node name="Grid" type="GridContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 12
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4

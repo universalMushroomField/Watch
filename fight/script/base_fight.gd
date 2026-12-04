@@ -186,6 +186,8 @@ func _begin_player_turn() -> void:
 	round_count += 1
 	card_manager.start_turn()
 	_resolve_round_collections()
+	if fight_ui != null and fight_ui.has_method("update_collection_round"):
+		fight_ui.call("update_collection_round", round_count)
 	if fight_ui != null:
 		var round_label := fight_ui.get_node_or_null("RoundCount") as Label
 		if round_label != null:

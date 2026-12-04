@@ -1,30 +1,45 @@
-## 战斗/地图共用的已获得藏品栏：横向排列藏品 sprite，悬停发光上移，点击查看详情。
+## 战斗/地图共用的已获得藏品栏：每行最多 12 个藏品控件，排满后换行。
 class_name CollectionBar
-extends HBoxContainer
+extends VBoxContainer
 
-const PRODUCT_BUTTON := preload("res://shop/scripts/product_button.gd")
-const ACQUISITION_DETAIL := preload("res://ui/rewards/acquisition_detail.gd")
+const WIDGET := preload("res://ui/gui/collectible_widget.tscn")
+
+@onready var _grid: GridContainer = $Grid
 
 var _backpack: RunBackpack
+var _round_provider: Callable = Callable()
+var _round := -1
+var _widgets: Array = []
 
 
 func _ready() -> void:
-	alignment = BoxContainer.ALIGNMENT_END
-	add_theme_constant_override("separation", 8)
+	_grid.columns = 12
+	_grid.add_theme_constant_override(&"h_separation", 4)
+	_grid.add_theme_constant_override(&"v_separation", 4)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 
 
-## 绑定本局背包；重复绑定同一背包不会重复连接信号。
-func bind(backpack: RunBackpack) -> void:
-	if _backpack == backpack:
+## 绑定本局背包；[param round_provider] 可选，战斗界面用它提供当前回合数。
+func bind(backpack: RunBackpack, round_provider: Callable = Callable()) -> void:
+	_ensure_grid()
+	if _backpack == backpack and _round_provider == round_provider:
 		_refresh()
 		return
 	if _backpack != null and _backpack.acquired.is_connected(_on_acquired):
 		_backpack.acquired.disconnect(_on_acquired)
 	_backpack = backpack
+	_round_provider = round_provider
+	_round = int(_round_provider.call()) if _round_provider.is_valid() else -1
 	if _backpack != null:
 		_backpack.acquired.connect(_on_acquired)
 	_refresh()
+
+
+func set_round(round_number: int) -> void:
+	_round = round_number
+	for widget in _widgets:
+		if is_instance_valid(widget):
+			widget.set_counter(_counter_for(widget.item))
 
 
 func _on_acquired(_item: Collectible) -> void:
@@ -32,9 +47,11 @@ func _on_acquired(_item: Collectible) -> void:
 
 
 func _refresh() -> void:
-	for child in get_children():
-		remove_child(child)
+	_ensure_grid()
+	for child in _grid.get_children():
+		_grid.remove_child(child)
 		child.queue_free()
+	_widgets.clear()
 	if _backpack == null or _backpack.items.is_empty():
 		visible = false
 		return
@@ -42,46 +59,28 @@ func _refresh() -> void:
 	for item in _backpack.items:
 		if item == null:
 			continue
-		var holder := _make_holder(item)
-		if holder == null:
-			continue
-		var button := PRODUCT_BUTTON.new()
-		button.setup(holder, 1.0, item.display_name)
-		button.pressed.connect(_open_detail.bind(item))
-		add_child(button)
+		var widget := WIDGET.instantiate()
+		_grid.add_child(widget)
+		widget.setup(item, _counter_for(item))
+		_widgets.append(widget)
 
 
-func _make_holder(item: Collectible) -> Control:
-	var holder := Control.new()
-	holder.custom_minimum_size = Vector2(64, 64)
-	holder.size = Vector2(64, 64)
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if item.sprite_scene != null:
-		var sprite := item.sprite_scene.instantiate()
-		if sprite is Sprite2D:
-			var sprite_2d := sprite as Sprite2D
-			var extent := 512.0
-			if sprite_2d.texture != null:
-				extent = maxf(sprite_2d.texture.get_size().x, sprite_2d.texture.get_size().y)
-			sprite_2d.scale = Vector2.ONE * (56.0 / maxf(extent, 1.0))
-			sprite_2d.position = Vector2(32, 32)
-			holder.add_child(sprite_2d)
-			return holder
-		sprite.queue_free()
-	if item.icon != null:
-		var icon := TextureRect.new()
-		icon.texture = item.icon
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.size = Vector2(56, 56)
-		icon.position = Vector2(4, 4)
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		holder.add_child(icon)
-		return holder
-	return null
+func _ensure_grid() -> void:
+	if _grid == null:
+		_grid = get_node_or_null("Grid") as GridContainer
+	if _grid != null:
+		_grid.columns = 12
 
 
-func _open_detail(item: Collectible) -> void:
-	var host: Node = get_tree().current_scene if get_tree().current_scene != null else self
-	ACQUISITION_DETAIL.present(host, item, func() -> void: pass, -1, "关闭")
+func _counter_for(item: Collectible) -> String:
+	if item == null:
+		return ""
+	if item.one_shot:
+		return "已用" if _backpack != null and _backpack.is_used(item) else "×1"
+	if _round < 0:
+		return ""
+	for trigger in item.effects:
+		if trigger != null and trigger.repeat_every_rounds > 0:
+			var interval := trigger.repeat_every_rounds
+			return "%d/%d" % [_round % interval, interval]
+	return ""
