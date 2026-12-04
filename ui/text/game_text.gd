@@ -184,6 +184,9 @@ static func shared() -> GameText:
 @export var tutorial_finish: String
 @export var tutorial_complete_title: String
 @export var tutorial_complete_body: String
+## 单存档里已经有一局时，收尾文案要指向「回主菜单继续」而不是「开新的一局」。
+@export var tutorial_complete_body_saved: String
+@export var tutorial_complete_action_saved: String
 @export var tutorial_complete_action: String
 ## 开始菜单上的「重玩引导」。
 @export var tutorial_replay: String

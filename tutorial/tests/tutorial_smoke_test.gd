@@ -105,6 +105,21 @@ func _test_overlay() -> void:
 	_check(not overlay.get_node("Panel").visible, "hide_all 收起面板")
 	_check(not overlay.get_node("%SkipButton").visible, "hide_all 收起「跳过引导」")
 
+	# 「知道了」只收文案和高亮：第 5 步可能还要打好几回合，中途得能跳过引导。
+	var dismissed := [0]
+	var continued := [0]
+	overlay.dismissed.connect(func() -> void: dismissed[0] += 1)
+	overlay.continued.connect(func() -> void: continued[0] += 1)
+	overlay.show_step(5, 9, "测试文案", [Rect2(10, 10, 100, 40)], true, true)
+	_check(overlay.get_node("%ContinueButton").text == GameText.shared().tutorial_dismiss,
+		"dismiss 步骤的按钮是「知道了」")
+	overlay.get_node("%ContinueButton").pressed.emit()
+	_check(dismissed[0] == 1 and continued[0] == 0, "点「知道了」发 dismissed，不发 continued")
+	overlay.dismiss()
+	_check(not overlay.get_node("Panel").visible and not overlay.get_node("Spotlight").visible,
+		"「知道了」收起文案和高亮")
+	_check(overlay.get_node("%SkipButton").visible, "「知道了」之后「跳过引导」仍然在")
+
 	# 「跳过引导」不能挨着文案、也不能一键跳掉。
 	overlay.show_step(3, 9, "测试文案", [], false)
 	var skip_button: Button = overlay.get_node("%SkipButton")

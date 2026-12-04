@@ -452,8 +452,12 @@ func _status(text: String) -> void:
 
 ## 引导关用：暂时禁用「结束回合」。
 func set_end_turn_enabled(enabled: bool) -> void:
-	if is_instance_valid(_end_turn_button):
-		_end_turn_button.disabled = not enabled
+	if not is_instance_valid(_end_turn_button):
+		return
+	# 引导导演每 0.12 秒问一次；值没变就别重写，否则玩家正按着按钮时会被打断。
+	if _end_turn_button.disabled == not enabled:
+		return
+	_end_turn_button.disabled = not enabled
 
 
 ## 引导关高亮用：各区域在屏幕上的矩形，不可见时为空矩形。
@@ -462,7 +466,7 @@ func get_focus_rects() -> Dictionary:
 		&"hand": _control_rect(_hand_layer),
 		&"play_zone": _control_rect(_play_zone),
 		&"sequence": _control_rect(_sequence),
-		&"sequence_bar": _control_rect(_sequence.get_parent() as Control),
+		&"sequence_bar": _control_rect(_sequence.get_parent() as Control) if is_instance_valid(_sequence) else Rect2(),
 		&"end_turn": _control_rect(_end_turn_button),
 		&"piles": _control_rect(_draw_button),
 		&"status": _control_rect(_status_label),

@@ -54,6 +54,7 @@ func _run() -> void:
 		ids.append(String(instance.card.id))
 	_check(ids.slice(0, 3) == ["A3", "attack", "defense"], "指定开局手牌按顺序抽到（实际 %s）" % [ids])
 	_check(ids.size() == 5, "指定开局手牌后仍然抽满 5 张（实际 %d）" % ids.size())
+	_check(tutorial_manager.forced_opening_hand.is_empty(), "规定手牌只生效一次，用完就清空")
 	tutorial_manager.free()
 
 	manager.free()

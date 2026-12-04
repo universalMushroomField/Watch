@@ -84,6 +84,8 @@ func _apply_forced_opening() -> void:
 				break
 	picked.reverse()
 	draw_pile.append_array(picked)
+	# 只对这一次发牌生效：用完清空，免得同一局里后续战斗也被悄悄换成固定手牌。
+	forced_opening_hand.clear()
 
 
 ## 获取手牌数组的副本。

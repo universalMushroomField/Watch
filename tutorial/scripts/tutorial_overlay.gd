@@ -21,8 +21,13 @@ const CONFIRM_DIALOG := preload("res://ui/confirm_dialog/confirm_dialog.tscn")
 @onready var _continue_button: Button = %ContinueButton
 @onready var _skip_button: Button = %SkipButton
 
+## 文案面板上那颗按钮点下去意味着什么。用枚举而不是比较按钮文案：
+## 文案是玩家可见的字符串，随时可能被改得和「知道了」撞车，那时第 2 步就推不动了。
+enum Action { CONTINUE, DISMISS }
+
 ## 玩家点了「知道了」之后不再画高亮，直到下一步。
 var _dismissed := false
+var _action := Action.CONTINUE
 
 
 func _ready() -> void:
@@ -31,7 +36,7 @@ func _ready() -> void:
 
 
 func _on_continue_pressed() -> void:
-	if _continue_button.text == GameText.shared().tutorial_dismiss:
+	if _action == Action.DISMISS:
 		dismissed.emit()
 		return
 	continued.emit()
@@ -57,6 +62,7 @@ func show_step(
 	_spotlight.set_outlines(outlines)
 	_step_label.text = copy.tutorial_step_format % [index, total]
 	_text_label.text = text
+	_action = Action.DISMISS if dismiss else Action.CONTINUE
 	_continue_button.text = copy.tutorial_dismiss if dismiss else copy.tutorial_continue
 	_continue_button.visible = ack or dismiss
 	_skip_button.visible = true
@@ -88,13 +94,18 @@ func set_highlights(highlights: Array[Rect2], outlines: Array[Rect2] = []) -> vo
 
 
 ## 收起这一步的文案与高亮（「知道了」），步骤推进后会自动重新显示。
+##
+## 只收面板和遮罩：「跳过引导」得留在右下角——第 5 步可能还要打好几回合，
+## 中途想退出引导不能没有入口。
 func dismiss() -> void:
 	_dismissed = true
-	hide_all()
+	_panel.hide()
+	_spotlight.visible = false
 
 
 ## 显示一条不需要高亮的提示，按钮文案由 [param action] 指定。
 func show_message(title: String, body: String, action: String) -> void:
+	_action = Action.CONTINUE
 	_spotlight.visible = false
 	_step_label.text = title
 	_text_label.text = body
@@ -106,6 +117,9 @@ func show_message(title: String, body: String, action: String) -> void:
 
 ## 收起引导界面（战败等情况下不再需要提示）。
 func hide_all() -> void:
+	var confirm := get_node_or_null("SkipConfirm")
+	if confirm != null:
+		confirm.queue_free()
 	_panel.hide()
 	_spotlight.visible = false
 	_skip_button.hide()

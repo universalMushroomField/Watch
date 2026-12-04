@@ -6,9 +6,9 @@
 class_name TutorialMap
 extends RefCounted
 
-## 第 1 场：单个软泥。只用来看敌人意图、出牌和结束回合。
+## 第 1 场：单个「储藏体（弱化）」6 血。只用来看敌人意图、出牌和结束回合。
 const FIRST_GROUP := preload("res://tutorial/encounters/first_battle.tres")
-## 第 2 场：两个敌人。用来教目标选择和护甲。
+## 第 2 场：两个敌人（尖足体 + 拟态虫）。用来教目标选择和护甲。
 const SECOND_GROUP := preload("res://tutorial/encounters/second_battle.tres")
 
 ## 相邻两个地点的顶点横向间距。顶点坐标每 2 个单位对应一个六边形半径。

@@ -142,9 +142,7 @@ func _enter(step: Step) -> void:
 	_free_plays = 0
 	_costed_plays = 0
 	_targeted_plays = 0
-	# 「结算界面出现过」这个标记在进结算这一步时直接当成真：玩家手快、
-	# 轮询还没跑到就把界面关掉的话，[method _settlement_gone] 会永远返回 false，引导就卡死。
-	_settlement_seen = true if step == Step.SETTLEMENT else _settlement_node() != null
+	_settlement_seen = _settlement_node() != null
 	_apply_gate()
 	_overlay.show_step(
 		_step + 1,
@@ -170,7 +168,7 @@ func _on_continued() -> void:
 
 ## 让 [BaseFight] 在发牌前把开局手牌换成 [constant OPENING_HAND]。
 func apply_opening_hand(manager: CardManager) -> void:
-	if manager == null:
+	if _completed or manager == null:
 		return
 	manager.forced_opening_hand = OPENING_HAND.duplicate()
 
@@ -213,9 +211,6 @@ func _highlights() -> Array[Rect2]:
 			# 文案让玩家注意「序列左端会多一个符号」，那就得让序列条亮着，否则看不到变化。
 			_push_rect(result, _gui_rect(&"sequence"))
 			_target_highlights(result)
-			if not _has_live_target():
-				# 敌人还没上场时标一下出牌区，免得牌没处可拖。
-				_push_rect(result, _play_hint_rect())
 		Step.SECOND_BATTLE, Step.FINISH:
 			# 剩下的仗要玩家自己打：不再压暗屏幕、也不圈任何东西，
 			# 只留一句「交给你自己」，让玩家从这一步开始真正自主操作。
@@ -280,10 +275,7 @@ func _map_highlights() -> Array[Rect2]:
 	for node in run_state.map.get_reachable_nodes():
 		if current != null and node.column <= current.column:
 			continue
-		var rect: Rect2 = layer.call("get_node_screen_rect", node.id)
-		if rect.size.x > 1.0:
-			_push_rect(result, rect)
-			break
+		_push_rect(result, layer.call("get_node_screen_rect", node.id))
 	return result
 
 
@@ -305,16 +297,6 @@ func _target_highlights(target: Array[Rect2]) -> void:
 	for enemy in _fight.enemies:
 		if is_instance_valid(enemy) and enemy.health > 0:
 			_push_rect(target, enemy.get_sprite_rect())
-
-
-## 场上还有活着的敌人。
-func _has_live_target() -> bool:
-	if not is_instance_valid(_fight):
-		return false
-	for enemy in _fight.enemies:
-		if is_instance_valid(enemy) and enemy.health > 0:
-			return true
-	return false
 
 
 func _gui_rect(key: StringName) -> Rect2:
@@ -410,7 +392,11 @@ func _settlement_gone() -> bool:
 	if _settlement_node() != null:
 		_settlement_seen = true
 		return false
-	return _settlement_seen
+	if _settlement_seen:
+		return true
+	# 一次都没看到结算界面它就没了：玩家手快关掉、或以后奖励改成异步弹窗。
+	# 这时战斗也已经结束（战斗节点已释放），当成「已经离开」，别把引导卡在这里。
+	return not is_instance_valid(_fight)
 
 
 func _settlement_node() -> Control:
@@ -424,9 +410,24 @@ func _complete() -> void:
 		return
 	_completed = true
 	_mark_seen()
+	_release()
 	var copy := GameText.shared()
-	_overlay.show_message(copy.tutorial_complete_title, copy.tutorial_complete_body, copy.tutorial_complete_action)
+	# 单存档：已经有进行中的一局就不能踩掉它，收尾文案也得说清「回主菜单继续」。
+	if _has_saved_run():
+		_overlay.show_message(
+			copy.tutorial_complete_title,
+			copy.tutorial_complete_body_saved,
+			copy.tutorial_complete_action_saved,
+		)
+	else:
+		_overlay.show_message(copy.tutorial_complete_title, copy.tutorial_complete_body, copy.tutorial_complete_action)
 	finished.emit()
+
+
+## 单存档里是否已经有一局进行中的探索。
+func _has_saved_run() -> bool:
+	var save_manager := get_node_or_null("/root/SaveManager")
+	return save_manager != null and bool(save_manager.has_run())
 
 
 ## 「跳过引导」：直接进正式局，同样记为已看过。
@@ -435,7 +436,13 @@ func _finish() -> void:
 		return
 	_completed = true
 	_mark_seen()
+	_release()
+	_overlay.hide_all()
 	finished.emit()
+	# 战斗中跳过时这一场还在树里，[method SaveManager.begin_run] 会因为
+	# 「战斗中无法存档」被拒，新局就没有开局存档。先把它标成待删除。
+	if is_instance_valid(_fight):
+		_fight.queue_free()
 	_start_real_run()
 
 
@@ -450,18 +457,31 @@ func _mark_seen() -> void:
 
 
 ## 教学局战败：收起引导，交给地图视图显示原本的失败面板。
+##
+## 收尾时要把门禁放回去、并退出分组：引导不再推进，但这场战斗（或之后
+## 可能加的「重试」）不该继续被引导限制出牌、也不该继续拿规定好的开局手牌。
 func _abort() -> void:
 	if _completed:
 		return
 	_completed = true
+	_release()
 	_overlay.hide_all()
+
+
+## 交还所有被引导接管的东西。
+func _release() -> void:
+	if is_instance_valid(_gui):
+		_gui.play_gate = Callable()
+		_gui.set_end_turn_enabled(true)
+		if _gui.card_played.is_connected(_on_card_played):
+			_gui.card_played.disconnect(_on_card_played)
+	remove_from_group("tutorial_director")
 
 
 ## 用同一个角色开正式局。教学局不写档，正式局才记录开局。
 func _start_real_run() -> void:
 	# 单存档下重玩引导不能踩掉正在进行的这一局，直接回主菜单让人继续。
-	var save_manager := get_node_or_null("/root/SaveManager")
-	if save_manager != null and bool(save_manager.has_run()):
+	if _has_saved_run():
 		get_tree().change_scene_to_file("res://ui/start_menu/start_menu.tscn")
 		return
 	var path := run_state.character_scene_path
