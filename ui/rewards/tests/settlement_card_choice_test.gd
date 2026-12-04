@@ -4,6 +4,7 @@ extends SceneTree
 
 const SETTLEMENT := preload("res://ui/rewards/settlement.tscn")
 const DECK := preload("res://cards/templates/character_a/deck.tres")
+const POOL: MapContentPool = preload("res://map/res/data/map_content_pool.tres")
 
 var _failures: Array[String] = []
 
@@ -75,7 +76,38 @@ func _run() -> void:
 	cancel_pool.free()
 	cancel_backpack.free()
 
+	# 活性晶珀区间按地点类型取自 map_content_pool.tres，不写死在结算里。
+	for node_type in [MapNode.Type.BATTLE, MapNode.Type.ELITE, MapNode.Type.BOSS]:
+		var gained: int = await _settle_gold(node_type)
+		var span := POOL.gold_range(node_type)
+		_check(gained >= span.x and gained <= span.y,
+			"%s 结算 %d 不在 MapContentPool 区间 %d~%d 内" % [MapNode.TYPE_LABELS[node_type], gained, span.x, span.y])
+
 	_finish()
+
+
+## 实例化一次结算，按 [param node_type] 领走物资奖励，返回实际入账的活性晶珀。
+func _settle_gold(node_type: int) -> int:
+	var player := RunPlayerState.new(70, 0, DECK)
+	var backpack := RunBackpack.new()
+	player.backpack = backpack
+	var pool := CollectionPool.new()
+	pool.backpack = backpack
+	var config := CollectionRewardConfig.new()
+	config.mode = CollectionRewardConfig.Mode.NONE
+	var settlement := SETTLEMENT.instantiate()
+	root.add_child(settlement)
+	await process_frame
+	settlement.populate(player, 1234, pool, config, node_type)
+	await process_frame
+	var before := player.gold
+	settlement.get_node("%Rewards").get_child(0).pressed.emit()
+	var gained := player.gold - before
+	settlement.queue_free()
+	pool.free()
+	backpack.free()
+	await process_frame
+	return gained
 
 
 func _check(condition: bool, message: String) -> void:

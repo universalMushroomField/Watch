@@ -13,6 +13,7 @@ const DEVICE_RECT := Rect2(Vector2(-39.40317, -20.34126), Vector2(36.14, 50.2))
 ## 实机顶点数，应与运行入口打印的数值对照；改地形或 map_config.tres 后同步这里。
 const DEVICE_NODE_COUNT := 32
 const GAME_CONFIG: MapConfig = preload("res://map/res/data/map_config.tres")
+const CONTENT_POOL: MapContentPool = preload("res://map/res/data/map_content_pool.tres")
 
 var _failures: Array[String] = []
 
@@ -171,6 +172,14 @@ func _check_settlement() -> void:
 	session.queue_free()
 	if no_layout != null:
 		_failures.append("缺少布局时仍创建了地图")
+
+	# 休息点回血按 map_content_pool.tres 的比例从生命上限折算，而不是写死数值。
+	var rested := RunPlayerState.new(80, 0)
+	rested.lose_health(30)
+	var expected_heal := roundi(80.0 * CONTENT_POOL.rest_heal_ratio)
+	var healed := rested.heal(CONTENT_POOL.rest_heal_amount(rested.max_health))
+	if healed != expected_heal or rested.health != 50 + expected_heal:
+		_failures.append("休息点回血错误：healed=%d health=%d" % [healed, rested.health])
 
 
 ## 拟合出的布局必须完整落在可用矩形内，且不超过配置上限。
