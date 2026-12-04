@@ -30,6 +30,7 @@ func present(state: RunPlayerState, encounter_seed: int) -> String:
 			_action("穿过荆棘（失去 1 生命，最低保留 1）", _thorns)
 		Kind.AIRDROP:
 			_action("打开空投箱（75% 物资，25% 污染）", _airdrop)
+			_action("直接绕过", _finish.bind("你们没有碰空投箱，继续前进。"))
 		Kind.BLOOD:
 			var accept := _action("接受交易（获得 12 晶珀，50% 失去 2 生命）", _blood)
 			accept.disabled = player.health <= 2

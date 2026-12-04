@@ -69,6 +69,35 @@ func _run() -> void:
 	_check(not is_instance_valid(cancel_popup), "取消后弹窗关闭")
 	cancel_event.queue_free()
 
+
+	var air_seed := 0
+	while air_seed < 1000:
+		var probe := RandomNumberGenerator.new()
+		probe.seed = air_seed
+		if probe.randi_range(0, 5) == 3:
+			break
+		air_seed += 1
+	var air_event = EVENT_SCENE.instantiate()
+	root.add_child(air_event)
+	air_event.player = player
+	var air_title: String = air_event.present(player, air_seed)
+	await process_frame
+	_check(air_title.contains("空投箱"), "空投箱事件标题正确")
+	var bypass: Button
+	for child in air_event.get_children():
+		if child is Button and child.text == "直接绕过":
+			bypass = child
+			break
+	_check(bypass != null, "空投箱提供直接绕过选项")
+	var deck_before_bypass := player.get_deck_size()
+	if bypass != null:
+		bypass.pressed.emit()
+		await process_frame
+	_check(air_event.resolved, "直接绕过事件后已结算")
+	_check(player.get_deck_size() == deck_before_bypass, "直接绕过不改变卡组")
+	air_event.queue_free()
+	await process_frame
+
 	_finish()
 
 
