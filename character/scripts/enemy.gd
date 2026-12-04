@@ -31,7 +31,7 @@ func _ready() -> void:
 	super._ready()
 	if sprite != null:
 		_intent_view = INTENT_VIEW.instantiate() as Label
-		sprite.add_child(_intent_view)
+		sprite.get_parent().add_child(_intent_view)
 		sprite.frame_changed.connect(_refresh_intent)
 		died.connect(_hide_intent)
 	reset_action_state()
@@ -39,11 +39,6 @@ func _ready() -> void:
 
 func reset_action_state() -> void:
 	current_state = initial_state
-
-
-func fit_battle_sprite(target_size: float) -> void:
-	super.fit_battle_sprite(target_size)
-	_refresh_intent()
 
 
 func _refresh_intent() -> void:
@@ -57,11 +52,10 @@ func _refresh_intent() -> void:
 	_intent_view.text = text
 	_intent_view.visible = not text.is_empty()
 	_intent_view.reset_size()
-	var bounds := _sprite_bounds()
-	_intent_view.scale = Vector2.ONE / sprite.scale
+	var bounds := sprite.transform * _sprite_bounds()
 	_intent_view.position = Vector2(
-		bounds.get_center().x - _intent_view.size.x * _intent_view.scale.x * 0.5,
-		bounds.position.y - (_intent_view.size.y + 8.0) * _intent_view.scale.y
+		bounds.get_center().x - _intent_view.size.x * 0.5,
+		bounds.position.y - _intent_view.size.y - 8.0
 	)
 
 

@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://cdaxiib5yhv56" path="res://public/art/watch/blade-yard.png" id="Backdrop"]
 [ext_resource type="PackedScene" path="res://character/templates/mobs/mimic_insect.tscn" id="mimic_insect"]
 [ext_resource type="PackedScene" path="res://character/templates/mobs/slime_mold.tscn" id="slime_mold"]
-[ext_resource type="PackedScene" path="res://character/templates/mobs/spearfoot.tscn" id="spearfoot"]
+[ext_resource type="PackedScene" uid="uid://bg2usjxg7wspr" path="res://character/templates/mobs/spearfoot.tscn" id="spearfoot"]
 
 [node name="BaseFight" type="Node2D" unique_id=1541558387 node_paths=PackedStringArray("card_manager", "player_character", "enemies", "fight_ui", "enemy_pos", "player_pos")]
 script = ExtResource("1_685ei")

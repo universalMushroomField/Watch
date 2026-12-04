@@ -1,14 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bg2usjxg7wspr"]
 
-[ext_resource type="Script" path="res://character/templates/mobs/patrol_mob.gd" id="mob"]
-[ext_resource type="Texture2D" path="res://public/sprites/enemies/spearfoot.png" id="art"]
+[ext_resource type="SpriteFrames" uid="uid://cdj8f4hdysn7w" path="res://public/sprites/enemies/normal/spearfoot.tres" id="frames"]
+[ext_resource type="Script" uid="uid://bhs6jlhd56yst" path="res://character/templates/mobs/patrol_mob.gd" id="mob"]
 
-[sub_resource type="SpriteFrames" id="frames"]
-animations = [{"frames": [{"duration": 1.0, "texture": ExtResource("art")}], "loop": true, "name": &"idle", "speed": 1.0},
-{"frames": [{"duration": 1.0, "texture": ExtResource("art")}], "loop": true, "name": &"attack", "speed": 1.0},
-{"frames": [{"duration": 1.0, "texture": ExtResource("art")}], "loop": true, "name": &"guard", "speed": 1.0}]
-
-[node name="spearfoot" type="Node" node_paths=PackedStringArray("sprite")]
+[node name="spearfoot" type="Node2D" unique_id=1800701544 node_paths=PackedStringArray("sprite")]
 script = ExtResource("mob")
 style = 2
 character_id = "spearfoot"
@@ -16,6 +11,9 @@ character_name = "尖足体"
 health = 8
 sprite = NodePath("Sprite")
 
-[node name="Sprite" type="AnimatedSprite2D" parent="."]
-sprite_frames = SubResource("frames")
-animation = &"idle"
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=949239248]
+scale = Vector2(-1, 1)
+sprite_frames = ExtResource("frames")
+animation = &"normal"
+autoplay = "normal"
+frame_progress = 0.39268473

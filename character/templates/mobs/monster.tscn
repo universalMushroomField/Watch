@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://character/templates/mobs/patrol_mob.gd" id="mob"]
+[ext_resource type="SpriteFrames" path="res://public/sprites/enemies/normal/monster.tres" id="frames"]
+
+[node name="monster" type="Node2D" node_paths=PackedStringArray("sprite")]
+script = ExtResource("mob")
+style = 5
+use_encounter_budget = false
+base_attack = 5
+base_guard = 2
+character_id = "monster"
+character_name = "兽化体"
+health = 20
+sprite = NodePath("Sprite")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("frames")
+animation = &"normal"
+autoplay = "normal"

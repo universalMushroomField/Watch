@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://vajg2q0g7rru"]
+
+[ext_resource type="Shader" uid="uid://crdr0pvwu0msj" path="res://public/shaders/postprocess/color_dither.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="dither"]
+shader = ExtResource("shader")
+shader_parameter/color_levels = 12
+shader_parameter/cell_pixels = 2
+shader_parameter/strength = 0.499999988824
+
+[node name="ViewFilter" type="CanvasLayer" unique_id=1860691827]
+layer = 500
+
+[node name="FinalViewportCopy" type="BackBufferCopy" parent="." unique_id=1428327691]
+copy_mode = 2
+
+[node name="ColorDither" type="ColorRect" parent="." unique_id=928396028]
+material = SubResource("dither")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

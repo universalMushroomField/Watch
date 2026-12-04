@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://bffkkoks4odyo" path="res://effect/effect.gd" id="3"]
 [ext_resource type="Script" uid="uid://cmuto234tnna5" path="res://effect/damage_effect.gd" id="4"]
 [ext_resource type="Script" uid="uid://bp2abdjtxv0ra" path="res://effect/armor_effect.gd" id="5"]
-[ext_resource type="Texture2D" uid="uid://bp5riably1qnm" path="res://public/ui/icon.svg" id="6_qhgh8"]
+[ext_resource type="SpriteFrames" path="res://public/sprites/placeholder_frames.tres" id="frames"]
 
 [sub_resource type="Resource" id="Damage"]
 script = ExtResource("4")
@@ -26,22 +26,7 @@ script = ExtResource("2")
 intent_text = "防御 · 1 点护甲"
 effects = Array[ExtResource("3")]([SubResource("Armor")])
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_fuhfg"]
-atlas = ExtResource("6_qhgh8")
-region = Rect2(0, 0, 128, 128)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_6vd2c"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_fuhfg")
-}],
-"loop": 1,
-"name": &"default",
-"speed": 5.0
-}]
-
-[node name="TestEnemy" type="Node" unique_id=1144898570 node_paths=PackedStringArray("sprite")]
+[node name="TestEnemy" type="Node2D" unique_id=1144898570 node_paths=PackedStringArray("sprite")]
 script = ExtResource("1")
 action_states = Array[ExtResource("2")]([SubResource("AttackState"), SubResource("DefenseState")])
 use_encounter_budget = true
@@ -51,4 +36,4 @@ health = 1
 sprite = NodePath("AnimatedSprite2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2009500848]
-sprite_frames = SubResource("SpriteFrames_6vd2c")
+sprite_frames = ExtResource("frames")

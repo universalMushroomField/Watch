@@ -31,7 +31,10 @@ func _ready() -> void:
 	if sprite == null:
 		return
 	_health_bar = HEALTH_BAR.instantiate() as ProgressBar
-	sprite.add_child(_health_bar)
+	if self is Enemy:
+		sprite.get_parent().add_child(_health_bar)
+	else:
+		sprite.add_child(_health_bar)
 	sprite.frame_changed.connect(_refresh_health_bar)
 	_refresh_health_bar()
 
@@ -49,6 +52,10 @@ func _refresh_health_bar() -> void:
 	if persistent_armor > 0:
 		armor_text.text += " · 持续甲 %d" % persistent_armor
 	var bounds := _sprite_bounds()
+	if self is Enemy:
+		bounds = sprite.transform * bounds
+		_health_bar.position = Vector2(bounds.get_center().x - _health_bar.size.x * 0.5, bounds.end.y + 8.0)
+		return
 	_health_bar.scale = Vector2.ONE / sprite.scale
 	_health_bar.position = Vector2(bounds.get_center().x - _health_bar.size.x * _health_bar.scale.x * 0.5, bounds.end.y + 8.0 / sprite.scale.y)
 

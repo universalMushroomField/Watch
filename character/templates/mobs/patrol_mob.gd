@@ -1,6 +1,6 @@
 extends Enemy
 
-enum Style { MOLD, MIMIC, SPEAR, STORAGE }
+enum Style { MOLD, MIMIC, SPEAR, STORAGE, SPINED, BEAST }
 @export var style: Style
 @export var base_attack := 5
 @export var base_guard := 4
@@ -29,6 +29,10 @@ func configure_patrol(attack: int, guard: int, opening_state: int) -> void:
 		Style.STORAGE:
 			_add_action("储护", 0, guard, 1)
 			_add_action("攻击", attack, 0, 0)
+		Style.SPINED, Style.BEAST:
+			_add_action("攻击", attack, 0, 1)
+			_add_action("防御", 0, guard, 2)
+			_add_action("重击", attack + 3, 0, 0)
 	initial_state = opening_state
 
 func _add_action(title: String, damage: int, armor_amount: int, successor: int) -> void:
@@ -46,12 +50,3 @@ func _add_action(title: String, damage: int, armor_amount: int, successor: int) 
 		action.intent_text += " · 甲 %d" % armor_amount
 	action.next_state = successor
 	action_states.append(action)
-
-func _refresh_intent() -> void:
-	super._refresh_intent()
-	if sprite != null and current_state >= 0 and current_state < action_states.size():
-		var next_animation := &"guard"
-		for effect in action_states[current_state].effects:
-			if effect is DamageEffect:
-				next_animation = &"attack"
-		sprite.play(next_animation)

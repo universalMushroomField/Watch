@@ -98,9 +98,9 @@ func prepare() -> void:
 		var enemy := enemies[index]
 		if not is_instance_valid(enemy) or not is_instance_valid(enemy.sprite):
 			continue
-		enemy.fit_battle_sprite(minf(256.0, spacing - 16.0))
 		var offset := Vector2((index - enemies.size() + 1) * spacing, 0.0)
-		enemy.sprite.global_position = enemy_pos.to_global(offset)
+		var slot := enemy.sprite.get_parent() as Node2D
+		slot.global_position = enemy_pos.to_global(offset)
 
 
 func _refresh_hand() -> void:
