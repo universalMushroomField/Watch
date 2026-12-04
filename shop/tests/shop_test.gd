@@ -50,13 +50,13 @@ func _run() -> void:
 	var gold_before := player.gold
 	refresh.pressed.emit()
 	await process_frame
-	_check(player.gold == gold_before - 15, "刷新扣除活性晶珀")
+	_check(player.gold == gold_before - 12, "刷新扣除活性晶珀")
 	_check(refresh.disabled, "刷新只能用一次")
 
 	cards_row = shop.get_node("%CardsRow")
 	var deck_size := player.get_deck_size()
 	var card_buy := cards_row.get_child(0).get_child(0) as Button
-	_check(cards_row.get_child(0).get_child(1).text == "45", "卡牌下方只显示价格")
+	_check(cards_row.get_child(0).get_child(1).text == "40", "卡牌下方只显示价格")
 	gold_before = player.gold
 	card_buy.pressed.emit()
 	get_first_node_in_group("acquisition_details").find_child("Cancel", true, false).pressed.emit()
@@ -67,20 +67,20 @@ func _run() -> void:
 	get_first_node_in_group("acquisition_details").find_child("Confirm", true, false).pressed.emit()
 	await process_frame
 	_check(player.get_deck_size() == deck_size + 1, "购买卡牌加入卡组")
-	_check(player.gold == gold_before - 45, "购买卡牌扣费")
+	_check(player.gold == gold_before - 40, "购买卡牌扣费")
 	_check(card_buy.disabled, "已售出的卡牌不可重复购买")
 
 	collectibles_row = shop.get_node("%CollectiblesRow")
 	var items_before := bag.items.size()
 	var item_buy := collectibles_row.get_child(0).get_child(0) as Button
-	_check(collectibles_row.get_child(0).get_child(1).text == "55", "收藏品下方只显示价格")
+	_check(collectibles_row.get_child(0).get_child(1).text == "50", "收藏品下方只显示价格")
 	gold_before = player.gold
 	item_buy.pressed.emit()
 	_check(player.gold == gold_before, "查看详情不扣费")
 	get_first_node_in_group("acquisition_details").find_child("Confirm", true, false).pressed.emit()
 	await process_frame
 	_check(bag.items.size() == items_before + 1, "购买收藏品进入背包")
-	_check(player.gold == gold_before - 55, "购买收藏品扣费")
+	_check(player.gold == gold_before - 50, "购买收藏品扣费")
 
 	player.health = 10
 	gold_before = player.gold
@@ -88,7 +88,7 @@ func _run() -> void:
 	heal.pressed.emit()
 	await process_frame
 	_check(player.health == 30, "恢复服务回复生命")
-	_check(player.gold == gold_before - 30, "恢复服务扣费")
+	_check(player.gold == gold_before - 25, "恢复服务扣费")
 	_check(player.shop_heal_tier == 1, "恢复服务涨到下一档")
 	_check(heal.disabled, "恢复服务每店限一次")
 
@@ -115,7 +115,7 @@ func _run() -> void:
 		slot.pressed.emit()
 		await process_frame
 	_check(player.get_deck_size() == deck_before - 1, "销毁后卡组少一张")
-	_check(player.gold == gold_before - 25, "销毁扣费")
+	_check(player.gold == gold_before - 20, "销毁扣费")
 	_check(player.shop_destroy_tier == 1, "销毁服务涨到下一档")
 	_check(not is_instance_valid(popup), "销毁后弹窗关闭")
 
@@ -130,8 +130,8 @@ func _run() -> void:
 	await process_frame
 	next_shop.present(player, pool)
 	await process_frame
-	_check((next_shop.get_node("%HealButton") as Button).text.contains("45"), "下次恢复使用第二档价格")
-	_check((next_shop.get_node("%DestroyButton") as Button).text.contains("40"), "下次销毁使用第二档价格")
+	_check((next_shop.get_node("%HealButton") as Button).text.contains("40"), "下次恢复使用第二档价格")
+	_check((next_shop.get_node("%DestroyButton") as Button).text.contains("35"), "下次销毁使用第二档价格")
 
 	var restored := RunPlayerState.from_dict(player.to_dict())
 	_check(restored.shop_heal_tier == 1 and restored.shop_destroy_tier == 1, "价格档位写入存档")

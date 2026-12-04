@@ -6,9 +6,9 @@
 script = ExtResource("1_config")
 card_slots = 3
 collectible_slots = 2
-card_price = 45
-collectible_price = 55
-refresh_price = 15
-heal_amount = 20
-heal_prices = PackedInt32Array(30, 45, 65)
-destroy_prices = PackedInt32Array(25, 40, 60)
+card_price = 40
+collectible_price = 50
+refresh_price = 12
+heal_amount = 25
+heal_prices = PackedInt32Array(25, 40, 55)
+destroy_prices = PackedInt32Array(20, 35, 50)
