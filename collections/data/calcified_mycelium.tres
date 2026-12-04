@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="2_ya3q3"]
 [ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="3_xs0dq"]
 [ext_resource type="Script" uid="uid://drla6w6ymhq3i" path="res://collections/scripts/collectible.gd" id="4_qjuda"]
-[ext_resource type="PackedScene" path="res://collections/templates/calcified_mycelium.tscn" id="appearance"]
+[ext_resource type="PackedScene" uid="uid://crv8uvnhwivpb" path="res://collections/templates/calcified_mycelium.tscn" id="appearance"]
 
 [sub_resource type="Resource" id="Resource_mpqkk"]
 script = ExtResource("1_uiloi")

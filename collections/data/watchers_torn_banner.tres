@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://bffkkoks4odyo" path="res://effect/effect.gd" id="4_wksa4"]
 [ext_resource type="Script" uid="uid://bp2abdjtxv0ra" path="res://effect/armor_effect.gd" id="5_p1kag"]
 [ext_resource type="Script" uid="uid://drla6w6ymhq3i" path="res://collections/scripts/collectible.gd" id="6_gx0ve"]
-[ext_resource type="PackedScene" path="res://collections/templates/watchers_torn_banner.tscn" id="appearance"]
+[ext_resource type="PackedScene" uid="uid://dk2nhxqjc5nab" path="res://collections/templates/watchers_torn_banner.tscn" id="appearance"]
 
 [sub_resource type="Resource" id="Resource_cegvd"]
 script = ExtResource("5_p1kag")

@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="2_siib3"]
 [ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="3_ivamb"]
 [ext_resource type="Script" uid="uid://drla6w6ymhq3i" path="res://collections/scripts/collectible.gd" id="4_a01pf"]
-[ext_resource type="PackedScene" path="res://collections/templates/guerrilla_helmet.tscn" id="appearance"]
+[ext_resource type="PackedScene" uid="uid://tws4b54g17cw" path="res://collections/templates/guerrilla_helmet.tscn" id="appearance"]
 
 [sub_resource type="Resource" id="Resource_os7bg"]
 script = ExtResource("1_uu4k1")
