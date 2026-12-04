@@ -6,6 +6,7 @@ extends Control
 signal shop_changed
 signal closed
 
+const ProductButton := preload("res://shop/scripts/product_button.gd")
 const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card.tscn")
 const SHOP_CONFIG := preload("res://shop/res/shop_config.tres")
 
@@ -43,7 +44,7 @@ func _ready() -> void:
 
 
 ## 绑定本局玩家与全局收藏品池，然后刷新货架。
-func present(state: RunPlayerState, pool: CollectionPool, shop_state: Dictionary = {}) -> void:
+func present(state: RunPlayerState, pool: CollectionPool, shop_state: Dictionary = {}, resume := false) -> void:
 	_shop_state = shop_state
 	player = state
 	collection_pool = pool
@@ -55,14 +56,22 @@ func present(state: RunPlayerState, pool: CollectionPool, shop_state: Dictionary
 	_destroyed = _shop_state.get("destroyed", false)
 	_sold_cards.clear()
 	_sold_collectibles.clear()
+	if not resume:
+		_shop_state.erase("visit")
+	var visit: Dictionary = _shop_state.get("visit", {})
+	_refreshed = visit.get("refreshed", false)
+	for path in visit.get("sold_cards", []):
+		_sold_cards[load(path)] = true
+	for path in visit.get("sold_items", []):
+		_sold_collectibles[load(path)] = true
 	if _shop_state.has("cards"):
 		_card_stock.clear()
 		_collectible_stock.clear()
-		for path in _shop_state.cards:
+		for path in visit.get("cards", _shop_state.cards):
 			var card := load(path) as CardData
 			if card:
 				_card_stock.append(card)
-		for path in _shop_state.collectibles:
+		for path in visit.get("items", _shop_state.collectibles):
 			var item := load(path) as Collectible
 			if item:
 				_collectible_stock.append(item)
@@ -145,86 +154,69 @@ func _empty_label(text: String) -> Label:
 
 
 func _make_card_slot(card: CardData) -> VBoxContainer:
-	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(200, 242)
-	box.add_theme_constant_override("separation", 6)
-
-	var holder := Control.new()
-	holder.custom_minimum_size = Vector2(200, 200)
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var view := CARD_VIEW.instantiate() as CardView
 	view.show_card(card)
-	view.set_process(false)
-	view.position = (holder.custom_minimum_size - view.custom_minimum_size) * 0.5
 	_ignore_mouse(view)
-	holder.add_child(view)
-	box.add_child(holder)
-
-	var buy := Button.new()
-	buy.custom_minimum_size = Vector2(0, 36)
-	buy.text = _buy_text(config.card_price)
+	var buy := ProductButton.new()
+	buy.setup(view, 1.0, card.display_name)
+	if _sold_cards.has(card):
+		buy.mark_unavailable("已售出")
 	buy.pressed.connect(_buy_card.bind(card, buy))
-	box.add_child(buy)
-	return box
+	return _priced_slot(buy, config.card_price)
 
 
 func _make_collectible_slot(item: Collectible) -> VBoxContainer:
-	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(200, 202)
-	box.add_theme_constant_override("separation", 6)
-
-	var holder := Control.new()
-	holder.custom_minimum_size = Vector2(200, 160)
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var visual: Control
 	if item.card_scene != null:
-		var visual := item.card_scene.instantiate()
-		if visual is CollectibleCard:
-			visual.item = item
-		if visual is Control:
-			var card_scale := 0.75
-			visual.scale = Vector2(card_scale, card_scale)
-			visual.position = (holder.custom_minimum_size - visual.custom_minimum_size * card_scale) * 0.5
-			_ignore_mouse(visual)
-			holder.add_child(visual)
+		var instance := item.card_scene.instantiate()
+		if instance is Control:
+			visual = instance
+			if visual is CollectibleCard:
+				visual.item = item
 		else:
-			visual.free()
-	if holder.get_child_count() == 0:
-		var label := _empty_label(item.display_name)
-		label.custom_minimum_size = Vector2(200, 160)
-		holder.add_child(label)
-	box.add_child(holder)
-
-	var buy := Button.new()
-	buy.custom_minimum_size = Vector2(0, 36)
-	buy.text = _buy_text(config.collectible_price)
+			instance.free()
+	if visual == null:
+		visual = _empty_label(item.display_name)
+	_ignore_mouse(visual)
+	var buy := ProductButton.new()
+	buy.setup(visual, 0.75, item.display_name)
 	if collection_pool.backpack.items.has(item):
-		buy.disabled = true
-		buy.text = "已拥有"
+		buy.mark_unavailable("已拥有")
 	buy.pressed.connect(_buy_collectible.bind(item, buy))
+	return _priced_slot(buy, config.collectible_price)
+
+
+func _priced_slot(buy: Button, price: int) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.custom_minimum_size.x = 200
+	box.add_theme_constant_override("separation", 8)
 	box.add_child(buy)
+	var label := Label.new()
+	label.text = str(price)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(label)
 	return box
 
 
-func _buy_card(card: CardData, button: Button) -> void:
-	if not _spend(config.card_price):
+func _buy_card(card: CardData, button: ProductButton) -> void:
+	if button.disabled or not _spend(config.card_price):
 		return
 	if player.add_card(card):
 		_sold_cards[card] = true
-		button.text = "已售出"
-		button.disabled = true
+		button.mark_unavailable("已售出")
 		_status("已获得「%s」。" % card.display_name)
 	else:
 		player.add_gold(config.card_price)
 		_status("无法加入卡组。")
 
 
-func _buy_collectible(item: Collectible, button: Button) -> void:
-	if not _spend(config.collectible_price):
+func _buy_collectible(item: Collectible, button: ProductButton) -> void:
+	if button.disabled or not _spend(config.collectible_price):
 		return
 	if collection_pool != null and collection_pool.backpack != null and collection_pool.claim(item):
 		_sold_collectibles[item] = true
-		button.text = "已售出"
-		button.disabled = true
+		button.mark_unavailable("已售出")
 		_status("已获得收藏品「%s」。" % item.display_name)
 	else:
 		player.add_gold(config.collectible_price)
@@ -336,20 +328,17 @@ func _open_destroy_picker(price: int) -> void:
 
 	for index in player.deck.cards.size():
 		var card := player.deck.cards[index]
-		var slot := Button.new()
-		slot.custom_minimum_size = Vector2(170, 230)
-		slot.flat = true
-		slot.add_to_group("shop_destroy_card")
-		slot.pressed.connect(_choose_destroy.bind(index, price, layer))
+		var slot := ProductButton.new()
 		var view := CARD_VIEW.instantiate() as CardView
 		view.show_card(card)
-		view.set_process(false)
-		var view_scale := 0.9
-		view.scale = Vector2(view_scale, view_scale)
-		view.position = (slot.custom_minimum_size - view.custom_minimum_size * view_scale) * 0.5
 		_ignore_mouse(view)
-		slot.add_child(view)
-		grid.add_child(slot)
+		slot.setup(view, 0.9, card.display_name)
+		slot.add_to_group("shop_destroy_card")
+		slot.pressed.connect(_choose_destroy.bind(index, price, layer))
+		var cell := CenterContainer.new()
+		cell.custom_minimum_size = Vector2(170, 230)
+		cell.add_child(slot)
+		grid.add_child(cell)
 
 	var cancel := Button.new()
 	cancel.custom_minimum_size = Vector2(160, 44)
@@ -417,6 +406,13 @@ func _update_ui() -> void:
 
 
 func _status(text: String) -> void:
+	_shop_state.visit = {
+		"cards": _card_stock.map(func(card: CardData): return card.resource_path),
+		"items": _collectible_stock.map(func(item: Collectible): return item.resource_path),
+		"sold_cards": _sold_cards.keys().map(func(card: CardData): return card.resource_path),
+		"sold_items": _sold_collectibles.keys().map(func(item: Collectible): return item.resource_path),
+		"refreshed": _refreshed,
+	}
 	shop_changed.emit()
 	_status_label.text = text
 	if player != null and config != null:
@@ -425,10 +421,6 @@ func _status(text: String) -> void:
 
 func _currency() -> String:
 	return GameText.shared().currency_name
-
-
-func _buy_text(price: int) -> String:
-	return "购买 · %d %s" % [price, _currency()]
 
 
 func _ignore_mouse(node: Node) -> void:

@@ -33,6 +33,17 @@ func _run() -> void:
 	var collectibles_row: HBoxContainer = shop.get_node("%CollectiblesRow")
 	_check(cards_row.get_child_count() == 3, "商店展示三张卡牌")
 	_check(collectibles_row.get_child_count() == 2, "商店展示两个收藏品")
+	for row in [cards_row, collectibles_row]:
+		var product = row.get_child(0).get_child(0)
+		var move := InputEventMouseMotion.new()
+		move.position = product.get_global_rect().get_center()
+		root.push_input(move, true)
+		await create_timer(0.22).timeout
+		_check(product.glow.modulate.a > 0.95 and product.face.position.y < -4.9, "商品悬停高亮并上移")
+		move.position = Vector2.ZERO
+		root.push_input(move, true)
+		await create_timer(0.22).timeout
+		_check(product.glow.modulate.a < 0.05 and absf(product.face.position.y) < 0.1, "移出后商品复位")
 	var refresh: Button = shop.get_node("%RefreshButton")
 	_check(not refresh.disabled, "刷新按钮初始可用")
 
@@ -44,7 +55,8 @@ func _run() -> void:
 
 	cards_row = shop.get_node("%CardsRow")
 	var deck_size := player.get_deck_size()
-	var card_buy := cards_row.get_child(0).get_child(1) as Button
+	var card_buy := cards_row.get_child(0).get_child(0) as Button
+	_check(cards_row.get_child(0).get_child(1).text == "45", "卡牌下方只显示价格")
 	gold_before = player.gold
 	card_buy.pressed.emit()
 	await process_frame
@@ -54,7 +66,8 @@ func _run() -> void:
 
 	collectibles_row = shop.get_node("%CollectiblesRow")
 	var items_before := bag.items.size()
-	var item_buy := collectibles_row.get_child(0).get_child(1) as Button
+	var item_buy := collectibles_row.get_child(0).get_child(0) as Button
+	_check(collectibles_row.get_child(0).get_child(1).text == "55", "收藏品下方只显示价格")
 	gold_before = player.gold
 	item_buy.pressed.emit()
 	await process_frame
@@ -81,7 +94,17 @@ func _run() -> void:
 	var destroy_choices := get_nodes_in_group("shop_destroy_card")
 	_check(destroy_choices.size() == deck_before, "选牌弹窗展示全部手牌")
 	if not destroy_choices.is_empty():
-		destroy_choices[0].pressed.emit()
+		var slot = destroy_choices[0]
+		var move := InputEventMouseMotion.new()
+		move.position = slot.get_global_rect().get_center()
+		root.push_input(move, true)
+		await create_timer(0.22).timeout
+		_check(slot.face.position.y < -4.9 and slot.glow.modulate.a > 0.95, "销毁选牌悬停上移并发光")
+		move.position = Vector2.ZERO
+		root.push_input(move, true)
+		await create_timer(0.22).timeout
+		_check(absf(slot.face.position.y) < 0.1 and slot.glow.modulate.a < 0.05, "销毁选牌移出后复位")
+		slot.pressed.emit()
 		await process_frame
 	_check(player.get_deck_size() == deck_before - 1, "销毁后卡组少一张")
 	_check(player.gold == gold_before - 25, "销毁扣费")
@@ -92,7 +115,7 @@ func _run() -> void:
 	var restored_node := MapNode.from_dict(node.to_dict())
 	shop.present(player, pool, restored_node.shop_state)
 	_check(shop._card_stock == first_cards and shop._collectible_stock == first_items, "重访恢复初次货单")
-	_check(not cards_row.get_child(0).get_child(1).disabled, "卡牌已补货")
+	_check(not cards_row.get_child(0).get_child(0).disabled, "卡牌已补货")
 	_check(heal.disabled and destroy.disabled, "重访保留已用服务")
 	var next_shop = SHOP.instantiate()
 	root.add_child(next_shop)

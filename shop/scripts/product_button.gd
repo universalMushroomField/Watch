@@ -1,0 +1,53 @@
+extends Button
+
+var face := Control.new()
+var glow := Panel.new()
+var motion := AnimationPlayer.new()
+
+
+func setup(visual: Control, display_scale: float, title: String) -> void:
+	flat = true
+	tooltip_text = title
+	accessibility_name = title
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	custom_minimum_size = visual.get_combined_minimum_size() * display_scale
+	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	face.size = custom_minimum_size
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(face)
+	face.name = "Face"
+	glow.name = "Glow"
+	glow.add_theme_stylebox_override("panel", preload("res://public/ui/shop/hover_outline.tres"))
+	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glow.position = -Vector2.ONE * 2
+	glow.size = face.size + Vector2.ONE * 4
+	glow.modulate.a = 0
+	visual.scale = Vector2.ONE * display_scale
+	face.add_child(visual)
+	face.add_child(glow)
+	motion.add_animation_library(&"", preload("res://public/animations/cards/selection_hover.tres"))
+	add_child(motion)
+	if visual is CardView:
+		visual.ready.connect(visual.set_process.bind(false), CONNECT_ONE_SHOT)
+	mouse_entered.connect(_update_hover)
+	mouse_exited.connect(_update_hover)
+	focus_entered.connect(_update_hover)
+	focus_exited.connect(_update_hover)
+
+
+func _update_hover() -> void:
+	var active := not disabled and (is_hovered() or has_focus())
+	if active:
+		motion.play(&"hover")
+	elif face.position.y < 0.0 or motion.is_playing():
+		motion.play_backwards(&"hover")
+
+
+
+func mark_unavailable(reason: String) -> void:
+	disabled = true
+	tooltip_text = reason
+	face.modulate = Color(0.58, 0.58, 0.58)
+	mouse_default_cursor_shape = Control.CURSOR_ARROW
+	if is_inside_tree():
+		_update_hover()
