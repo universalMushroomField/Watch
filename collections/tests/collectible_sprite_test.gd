@@ -11,9 +11,9 @@ const CENTER_TOLERANCE := 0.02
 const FRAME_SIZE := Vector2i(512, 512)
 
 const SPRITES := [
-	["res://collections/templates/knife.tscn", "刀"],
-	["res://collections/templates/paper.tscn", "纸"],
-	["res://collections/templates/crystal_teacup.tscn", "有红色晶体的茶杯"],
+	["res://collections/templates/rusty_knife.tscn", "锈刀"],
+	["res://collections/templates/bloody_scroll.tscn", "染血卷轴"],
+	["res://collections/templates/surge_amber.tscn", "涌动之珀"],
 ]
 
 var _failures := 0
