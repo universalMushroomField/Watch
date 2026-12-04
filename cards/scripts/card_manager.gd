@@ -15,6 +15,10 @@ var _sequence_carryover: int
 ## 「援助」每场战斗只能触发一次。
 var _assist_used := false
 
+## 教学关用：按 [member CardData.id] 指定开局手牌，顺序即抽牌顺序；取不到的忽略。
+## 为空时照常随机洗牌。
+var forced_opening_hand: Array[StringName] = []
+
 ## 抽牌堆，从数组末尾抽牌。
 var draw_pile: Array[CardInstance] = []
 ## 当前持有的手牌，出牌时使用手牌下标选择。
@@ -54,6 +58,7 @@ func get_deck(deck: CardDeck, player_unit: Character = null) -> void:
 			add_child(instance)
 			draw_pile.append(instance)
 	draw_pile.shuffle()
+	_apply_forced_opening()
 	var opening := draw_pile.slice(maxi(0, draw_pile.size() - _turn_draw_count))
 	if not opening.any(func(item: CardInstance) -> bool: return item.card.sequence_cost.is_empty()):
 		for index in range(draw_pile.size()):
@@ -61,6 +66,24 @@ func get_deck(deck: CardDeck, player_unit: Character = null) -> void:
 				draw_pile.append(draw_pile.pop_at(index))
 				break
 	hand_changed.emit()
+
+
+## 把 [member forced_opening_hand] 里的牌挪到抽牌堆末尾（末尾先抽）。
+##
+## 抽牌是从数组末尾弹出的，所以按顺序倒着追加：先追加的最后被抽到。
+func _apply_forced_opening() -> void:
+	if forced_opening_hand.is_empty():
+		return
+	var picked: Array[CardInstance] = []
+	for card_id in forced_opening_hand:
+		for index in range(draw_pile.size()):
+			var instance := draw_pile[index]
+			if instance.card != null and instance.card.id == card_id:
+				picked.append(instance)
+				draw_pile.remove_at(index)
+				break
+	picked.reverse()
+	draw_pile.append_array(picked)
 
 
 ## 获取手牌数组的副本。

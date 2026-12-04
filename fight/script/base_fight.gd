@@ -72,6 +72,10 @@ func start_fight(player: CharacterSelectable) -> bool:
 	if fight_ui is FightingGui:
 		# 先绑定 UI，再发初始手牌，让卡面按扇形布局并播放抽牌动画。
 		fight_ui.bind_fight(self)
+	# 引导关要能规定开局手牌，否则「打出无费用牌」「用符号出牌」这两步可能没牌可打。
+	var director := get_tree().get_first_node_in_group("tutorial_director")
+	if director != null and director.has_method("apply_opening_hand"):
+		director.call("apply_opening_hand", card_manager)
 	card_manager.get_deck(player.deck, player)
 	for enemy in enemies:
 		if is_instance_valid(enemy):

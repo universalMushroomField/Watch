@@ -32,6 +32,12 @@ const TOTAL_STEPS := 9
 ## 「先看清敌人再动手」这类步骤需要玩家点「继续」。
 const ACK_STEPS := [Step.BATTLE_INTENT]
 
+## 教学两场战斗共用的开局手牌（按 [member CardData.id]，顺序即抽牌顺序）。
+##
+## 必须包含：能直接打的「攻」「守」，和一张「转守」（费用只要一个红符号，
+## 打出一张「攻」之后一定付得起），这样第 3、4 步永远有牌可打。
+const OPENING_HAND: Array[StringName] = [&"attack", &"defense", &"A3", &"attack", &"defense"]
+
 var run_state: RunState
 
 var _overlay: TutorialOverlay
@@ -43,12 +49,12 @@ var _poll := 0.0
 var _free_plays := 0
 var _costed_plays := 0
 var _targeted_plays := 0
-var _round_at_entry := 0
 var _settlement_seen := false
 var _completed := false
 
 
 func _ready() -> void:
+	add_to_group("tutorial_director")
 	if run_state == null:
 		push_warning("引导导演没有绑定单局状态，引导关不会推进。")
 		set_process(false)
@@ -94,9 +100,14 @@ func _is_step_done() -> bool:
 		Step.COST_PLAY:
 			return _costed_plays > 0 or not is_instance_valid(_fight)
 		Step.END_TURN:
-			return not is_instance_valid(_fight) or _fight.round_count > _round_at_entry
-		Step.SETTLEMENT, Step.FINISH:
+			# 结束回合 ≠ 打赢：要等结算界面（=这一场真赢了）出现才往下走，
+			# 否则玩家还没赢就被教「三选一进卡组」，然后永远等不到结算界面。
+			return _settlement_node() != null or not is_instance_valid(_fight)
+		Step.SETTLEMENT:
 			return _settlement_gone()
+		Step.FINISH:
+			# 第二场打赢后结算界面出现过又关掉，或者干脆已经回到地图。
+			return _settlement_gone() or (not is_instance_valid(_fight) and _settlement_node() == null)
 		Step.SECOND_BATTLE:
 			return _targeted_plays > 0 or not is_instance_valid(_fight)
 	return false
@@ -128,7 +139,6 @@ func _enter(step: Step) -> void:
 	_free_plays = 0
 	_costed_plays = 0
 	_targeted_plays = 0
-	_round_at_entry = _fight.round_count if is_instance_valid(_fight) else 0
 	_settlement_seen = _settlement_node() != null
 	_apply_gate()
 	_overlay.show_step(_step + 1, TOTAL_STEPS, _step_text(), _highlights(), _step in ACK_STEPS)
@@ -139,6 +149,13 @@ func _on_continued() -> void:
 		_start_real_run()
 		return
 	_enter(_next_step())
+
+
+## 让 [BaseFight] 在发牌前把开局手牌换成 [constant OPENING_HAND]。
+func apply_opening_hand(manager: CardManager) -> void:
+	if manager == null:
+		return
+	manager.forced_opening_hand = OPENING_HAND.duplicate()
 
 
 ## 讲解文案。文字全部来自 [GameText]，这里只决定「哪一步用哪一条」。
@@ -187,6 +204,7 @@ func _highlights() -> Array[Rect2]:
 			_push_rect(result, _gui_rect(&"sequence"))
 			_push_rect(result, _gui_rect(&"hand"))
 		Step.END_TURN:
+			_push_rect(result, _gui_rect(&"hand"))
 			_push_rect(result, _gui_rect(&"end_turn"))
 		Step.SETTLEMENT, Step.FINISH:
 			var settlement := _settlement_node()

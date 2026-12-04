@@ -62,6 +62,13 @@ func _run() -> void:
 	var gui = run.fight_system.fight_ui
 	_check(gui != null, "战斗界面可用")
 	if gui != null:
+		# 开局手牌是引导规定的，不是随机的：第 3、4 步永远有牌可打。
+		var ids: Array[String] = []
+		for instance in gui.card_manager.hand:
+			ids.append(String(instance.card.id) if instance != null and instance.card != null else "")
+		_check(ids == ["attack", "defense", "A3", "attack", "defense"],
+			"开局手牌是引导规定的五张（实际 %s）" % [ids])
+	if gui != null:
 		_check(gui.play_gate.is_valid(), "这一步限制了能打出的牌")
 		var free_card = null
 		var costed_card = null
@@ -110,13 +117,35 @@ func _run() -> void:
 	_check(director._step == 4, "打出带符号牌后进到「结束回合」（实际 %d）" % director._step)
 
 	# 「结束回合」这一步必须高亮到按钮本身，而不是抽象的出牌区。
-	var holes: Array[Rect2] = overlay._spotlight.get_holes()
 	var end_turn_rect: Rect2 = gui.get_focus_rects().get("end_turn", Rect2())
-	_check(holes.size() == 1, "「结束回合」只高亮一处（实际 %d）" % holes.size())
-	if holes.size() == 1:
-		_check(holes[0].encloses(end_turn_rect) or holes[0].has_point(end_turn_rect.get_center()),
-			"高亮圈住结束回合按钮（洞 %s / 按钮 %s）" % [holes[0], end_turn_rect])
+	_check(_has_hole_at(overlay, end_turn_rect.get_center()), "高亮圈住结束回合按钮（按钮 %s）" % end_turn_rect)
+
+	var end_turn = gui.get_node("OverRoundButton")
+	end_turn.pressed.emit()
+	await _settle(10)
+	_check(director._step == 4, "只结束回合、敌人还活着时不会跳到「结算」（实际 %d）" % director._step)
+
+	# 真打赢之后才进「三选一进卡组」。
+	for enemy in gui._fight.enemies:
+		if is_instance_valid(enemy):
+			enemy.health = 0
+	gui._fight.call("_finish_if_decided")
+	await _settle(24)
+	_check(director._step == 5, "打赢之后进到「三选一进卡组」（实际 %d）" % director._step)
+	var settlement = get_first_node_in_group("settlement")
+	_check(settlement != null, "打赢之后弹出结算界面")
+	if settlement != null:
+		_check(_has_hole_at(overlay, settlement.get_global_rect().get_center()), "「三选一」这一步高亮圈住结算界面")
 	_finish()
+
+
+## 遮罩里有没有一块高亮盖住这个点。
+func _has_hole_at(overlay, point: Vector2) -> bool:
+	var holes: Array[Rect2] = overlay._spotlight.get_holes()
+	for rect in holes:
+		if rect.has_point(point):
+			return true
+	return false
 
 
 func _open_tutorial():
