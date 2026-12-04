@@ -1,6 +1,9 @@
 class_name FightingGui
 extends Control
 
+## 打出一张牌后发出（在牌已经结算之后），引导关用来逐步推进。
+signal card_played(instance: CardInstance)
+
 const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card.tscn")
 const DESATURATE_SPRITE := preload("res://public/shaders/ui/desaturate_sprite.gdshader")
 const DESATURATE_OVERLAY := preload("res://public/shaders/ui/desaturate_overlay.gdshader")
@@ -15,6 +18,8 @@ const HAND_TWEEN_TIME := 0.22
 @export_range(1, 20, 1, "or_greater") var cards_per_row: int = 6
 
 var card_manager: CardManager
+## 引导关的拖放限制：返回 false 时这张牌不能打出；空 [Callable] 表示不限制。
+var play_gate: Callable = Callable()
 var _fight
 var _pending_card: CardInstance
 var _pending_target: Enemy
@@ -40,6 +45,7 @@ var _desat_material: ShaderMaterial
 @onready var _draw_button: Button = %DrawButton
 @onready var _discard_button: Button = %DiscardButton
 @onready var _exhaust_button: Button = %ExhaustButton
+@onready var _end_turn_button: Button = get_node_or_null("OverRoundButton") as Button
 
 @onready var pile_view: Control = $PileView
 @onready var pile_title: Label = $PileView/%PileTitle
@@ -286,6 +292,8 @@ func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
 		return false
 	if not card_manager.hand.has(data):
 		return false
+	if play_gate.is_valid() and not play_gate.call(data):
+		return false
 	var viewport_position := get_global_transform_with_canvas() * at_position
 	if data.card.requires_target():
 		# 需要目标的牌必须落到敌人身上，不再允许先落到空白区再点目标。
@@ -395,6 +403,7 @@ func _select_sequence_position(index: int) -> void:
 func _commit_play(card: CardInstance, target: Enemy, start: int) -> void:
 	if _fight.play_card(card, target, start):
 		_status("")
+		card_played.emit(card)
 	else:
 		_status("无法打出这张牌")
 
@@ -439,3 +448,34 @@ func _refresh_pile_counts() -> void:
 
 func _status(text: String) -> void:
 	_status_label.text = text
+
+
+## 引导关用：暂时禁用「结束回合」。
+func set_end_turn_enabled(enabled: bool) -> void:
+	if not is_instance_valid(_end_turn_button):
+		return
+	# 引导导演每 0.12 秒问一次；值没变就别重写，否则玩家正按着按钮时会被打断。
+	if _end_turn_button.disabled == not enabled:
+		return
+	_end_turn_button.disabled = not enabled
+
+
+## 引导关高亮用：各区域在屏幕上的矩形，不可见时为空矩形。
+func get_focus_rects() -> Dictionary:
+	return {
+		&"hand": _control_rect(_hand_layer),
+		&"play_zone": _control_rect(_play_zone),
+		&"sequence": _control_rect(_sequence),
+		&"sequence_bar": _control_rect(_sequence.get_parent() as Control) if is_instance_valid(_sequence) else Rect2(),
+		&"end_turn": _control_rect(_end_turn_button),
+		&"piles": _control_rect(_draw_button),
+		&"status": _control_rect(_status_label),
+	}
+
+
+func _control_rect(control: Control) -> Rect2:
+	if not is_instance_valid(control) or not control.is_visible_in_tree():
+		return Rect2()
+	# 用 get_global_rect()：get_rect() 里的 position 已经是父节点坐标系里的值，
+	# 再乘一次全局变换会把偏移算两遍，矩形跑到屏幕外面去。
+	return control.get_global_rect()

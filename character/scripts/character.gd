@@ -95,6 +95,13 @@ func has_sprite_at(viewport_position: Vector2) -> bool:
 	return _sprite_bounds().has_point(local)
 
 
+## 精灵在屏幕上占的矩形，引导关高亮「拖到敌人身上」的目标时用。
+func get_sprite_rect() -> Rect2:
+	if not is_instance_valid(sprite) or not sprite.is_visible_in_tree():
+		return Rect2()
+	return sprite.get_global_transform_with_canvas() * _sprite_bounds()
+
+
 func _sprite_bounds() -> Rect2:
 	var bounds := Rect2(sprite.offset, Vector2.ZERO)
 	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(sprite.animation):

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyGroup" format=3]
+
+[ext_resource type="Script" path="res://fight/encounters/group.gd" id="1_group"]
+[ext_resource type="PackedScene" path="res://character/templates/mobs/spearfoot.tscn" id="2_spear"]
+[ext_resource type="PackedScene" path="res://character/templates/mobs/mimic_insect.tscn" id="3_mimic"]
+
+[resource]
+script = ExtResource("1_group")
+attack_budget = 4
+armor_budget = 2
+enemies = Array[PackedScene]([ExtResource("2_spear"), ExtResource("3_mimic")])

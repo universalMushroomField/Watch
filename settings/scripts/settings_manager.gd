@@ -34,6 +34,7 @@ const DEFAULTS := {
 	"display/max_fps": 60,
 	"display/ui_scale": 1.0,
 	"gameplay/autosave": true,
+	"gameplay/tutorial_done": false,
 	"gameplay/camera_sensitivity": 1.0,
 	"gameplay/invert_orbit_x": false,
 	"gameplay/invert_orbit_y": false,

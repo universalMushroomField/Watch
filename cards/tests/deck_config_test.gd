@@ -44,6 +44,19 @@ func _run() -> void:
 		manager.sequence.push(CardSequence.Symbol.RED)
 	_check(manager.sequence.get_symbols().size() == 6, "序列长度被限制在 6（实际 %d）" % manager.sequence.get_symbols().size())
 
+	# 引导关用 forced_opening_hand 规定开局手牌：牌必须按给定顺序先抽到。
+	var tutorial_manager := CardManager.new()
+	tutorial_manager.forced_opening_hand = [&"A3", &"attack", &"defense"]
+	tutorial_manager.get_deck(deck)
+	var opening := tutorial_manager.start_turn()
+	var ids: Array[String] = []
+	for instance in opening:
+		ids.append(String(instance.card.id))
+	_check(ids.slice(0, 3) == ["A3", "attack", "defense"], "指定开局手牌按顺序抽到（实际 %s）" % [ids])
+	_check(ids.size() == 5, "指定开局手牌后仍然抽满 5 张（实际 %d）" % ids.size())
+	_check(tutorial_manager.forced_opening_hand.is_empty(), "规定手牌只生效一次，用完就清空")
+	tutorial_manager.free()
+
 	manager.free()
 	character.free()
 	_finish()

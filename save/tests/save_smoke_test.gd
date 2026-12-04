@@ -19,6 +19,7 @@ func _run() -> void:
 	_test_profile()
 	var restored := _test_run_roundtrip()
 	await _test_save_manager(restored)
+	await _test_clear_progress(restored)
 	_test_settings()
 	await _test_ui_scenes()
 	if restored != null:
@@ -186,6 +187,41 @@ func _test_save_manager(run: RunState) -> void:
 
 	_restore_file(manager.SAVE_PATH, had_save, original)
 	_restore_file(manager.BACKUP_PATH, had_backup, original_backup)
+
+
+## 设置里的「重置游戏进度」：清掉存档后，主菜单的「继续游戏」必须跟着消失。
+func _test_clear_progress(run: RunState) -> void:
+	var manager := root.get_node_or_null("/root/SaveManager")
+	if manager == null or run == null:
+		return
+	var had_save := FileAccess.file_exists(manager.SAVE_PATH)
+	var original := FileAccess.get_file_as_bytes(manager.SAVE_PATH) if had_save else PackedByteArray()
+	var had_backup := FileAccess.file_exists(manager.BACKUP_PATH)
+	var original_backup := FileAccess.get_file_as_bytes(manager.BACKUP_PATH) if had_backup else PackedByteArray()
+
+	_check(manager.save_run(run), "重置前先造一份存档")
+	var menu := load("res://ui/start_menu/start_menu.tscn").instantiate() as Control
+	root.add_child(menu)
+	await process_frame
+	var continue_button: Button = menu.get_node_or_null("%ContinueButton")
+	_check(continue_button != null, "主菜单有「继续游戏」按钮")
+	if continue_button != null:
+		_check(continue_button.visible, "有存档时显示「继续游戏」")
+
+	manager.clear_progress()
+	_check(not manager.has_run(), "重置后内存里没有单局")
+	_check(not FileAccess.file_exists(manager.SAVE_PATH), "重置后存档文件被删掉")
+	_check(not FileAccess.file_exists(manager.BACKUP_PATH), "重置后备份文件被删掉")
+	await process_frame
+	if continue_button != null:
+		_check(not continue_button.visible, "重置后「继续游戏」按钮消失")
+
+	menu.queue_free()
+	await process_frame
+	_restore_file(manager.SAVE_PATH, had_save, original)
+	_restore_file(manager.BACKUP_PATH, had_backup, original_backup)
+	manager._load_from_disk()
+	_check(FileAccess.file_exists(manager.SAVE_PATH) == had_save, "测试结束后恢复原来的存档文件")
 
 
 func _test_settings() -> void:

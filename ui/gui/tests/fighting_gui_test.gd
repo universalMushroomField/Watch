@@ -53,6 +53,38 @@ func _run() -> void:
 	await create_timer(0.35).timeout
 	_check(layer.get_child_count() == 4, "手牌减少后移除对应卡面")
 
+	# 序列条：新符号在最左端冒出来，左端有「新增」提示。
+	var selector := SequenceSelector.new()
+	root.add_child(selector)
+	await process_frame
+	selector.display([], [], 0, -1, 0)
+	_check(selector.get_child_count() == 1, "序列为空时只显示一条提示")
+	selector.display([CardSequence.Symbol.RED], [0], 0, -1, 0)
+	var grow_hint: Label = selector.get_node_or_null("GrowHint")
+	_check(grow_hint != null and grow_hint.get_index() == 0, "「新增」提示在序列最左端")
+	var first: Button = selector.get_child(grow_hint.get_index() + 1) if grow_hint != null else null
+	_check(first != null, "序列里出现符号按钮")
+	if first != null:
+		_check(first.scale != Vector2.ONE, "新符号有冒出动画")
+	selector.display([CardSequence.Symbol.BLUE, CardSequence.Symbol.RED], [0], 0, -1, 0)
+	var top: Button = selector.get_child(grow_hint.get_index() + 1) if grow_hint != null else null
+	_check(top != null and top != first, "新符号插在序列顶（紧挨「新增」提示）")
+	var button_count := 0
+	for child in selector.get_children():
+		if child is Button:
+			button_count += 1
+	_check(button_count == 2, "两个符号两个按钮（实际 %d）" % button_count)
+	selector.queue_free()
+	await process_frame
+
+	# 各区域矩形必须落在画布内，否则高亮会圈到屏幕外。
+	var rects: Dictionary = gui.get_focus_rects()
+	for key in rects:
+		var rect: Rect2 = rects[key]
+		if rect.size.x <= 1.0 and rect.size.y <= 1.0:
+			continue
+		_check(rect.position.x >= -0.5 and rect.position.y >= -0.5, "%s 的矩形没跑到屏幕外（%s）" % [key, rect])
+
 	gui.queue_free()
 	await process_frame
 	for instance in all_instances:

@@ -29,6 +29,8 @@ const SAVE_VERSION := 1
 
 ## 本局种子。为 0 时在初始化阶段从 SeedGenerator 取当前单局种子。
 @export var run_seed: int = 0
+## 为真时这一局是引导关：首幕使用手写教学地图，全程不写档、不计统计。
+@export var tutorial := false
 ## 地图生成参数，留空时使用默认配置。
 @export var map_config: MapConfig = preload("res://map/res/data/map_config.tres")
 const DEFAULT_CHARACTER := preload("res://character/templates/character_a.tscn")
@@ -51,6 +53,17 @@ var player: RunPlayerState
 
 func _ready() -> void:
 	prepare()
+	if tutorial:
+		# 地图由子节点 MapView 在自己的 ready 里创建，等整棵树就绪后再挂引导。
+		_start_tutorial.call_deferred()
+
+
+## 挂上引导关的步骤驱动。
+func _start_tutorial() -> void:
+	var director := TutorialDirector.new()
+	director.name = "TutorialDirector"
+	director.run_state = self
+	add_child(director)
 
 
 ## 子视图先于单局根节点 ready；两种入口均可安全初始化。
@@ -138,7 +151,10 @@ func _generate_act() -> void:
 	map.enemy_pool = POOLS[map_type]
 	if collection_pool != null:
 		collection_pool.current_map_type = int(map_type)
-	map.generate(get_act_seed())
+	if tutorial and act_index == 0:
+		map.load_graph(TutorialMap.build(map.layout), get_act_seed())
+	else:
+		map.generate(get_act_seed())
 	act_started.emit(act_index, map.graph)
 
 

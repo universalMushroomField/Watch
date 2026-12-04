@@ -206,6 +206,16 @@ func _spawn_run() -> RunState:
 	return scene.instantiate() as RunState
 
 
+## 删掉所有存档（含备份）和内存里的进度，用于设置里的「重置游戏进度」。
+## 只动存档文件：设置项和「已看过引导」的标记由调用方自己决定要不要清。
+## 重置游戏进度：删掉单局与局外档案，回到刚安装的状态。
+func clear_progress() -> void:
+	profile = MetaProfileScript.new()
+	delete_save()
+	# 界面靠这个信号重新算「有没有存档」。
+	profile_changed.emit()
+
+
 func _write_disk() -> bool:
 	if profile == null:
 		profile = MetaProfileScript.new()

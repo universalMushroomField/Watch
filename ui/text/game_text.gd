@@ -137,6 +137,9 @@ static var _shared: GameText
 ## 序列为空时的提示。
 @export var sequence_empty_text: String
 
+## 序列条左端的小提示，说明新符号从哪一端加进来。
+@export var sequence_grow_hint: String
+
 
 ## 符号的显示名。没有配置时返回空串并报警告，避免把代码标识符泄露到界面上。
 func symbol_name(symbol: CardSequence.Symbol) -> String:
@@ -160,3 +163,34 @@ static func shared() -> GameText:
 		push_warning("找不到文案资源 %s，界面文字会缺。" % DEFAULT_PATH)
 		_shared = GameText.new()
 	return _shared
+
+
+## ---- 引导关 ----
+## 步骤进度，例如「引导 1/9」。
+@export var tutorial_step_format: String
+@export var tutorial_continue: String
+@export var tutorial_skip: String
+@export var tutorial_dismiss: String
+## 点「跳过引导」后的二次确认。
+@export var tutorial_skip_confirm: String
+@export var tutorial_map_forward: String
+@export var tutorial_battle_intent: String
+@export var tutorial_free_play: String
+@export var tutorial_cost_play: String
+@export var tutorial_end_turn: String
+@export var tutorial_settlement: String
+@export var tutorial_map_second: String
+@export var tutorial_second_battle: String
+@export var tutorial_finish: String
+@export var tutorial_complete_title: String
+@export var tutorial_complete_body: String
+## 单存档里已经有一局时，收尾文案要指向「回主菜单继续」而不是「开新的一局」。
+@export var tutorial_complete_body_saved: String
+@export var tutorial_complete_action_saved: String
+@export var tutorial_complete_action: String
+## 开始菜单上的「重玩引导」。
+@export var tutorial_replay: String
+## 设置里的「重置游戏进度」。
+@export var reset_progress_action: String
+@export var reset_progress_confirm: String
+@export var reset_progress_done: String
