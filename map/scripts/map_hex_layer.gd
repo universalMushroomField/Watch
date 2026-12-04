@@ -43,6 +43,10 @@ var _vertical_trim: MapPath
 var _paths: Array[PackedVector3Array] = []
 ## 悬停节点时额外画出的「走过去」路径。
 var _hover_paths: Array[PackedVector3Array] = []
+var _effect_rng := RandomNumberGenerator.new()
+var _source_ids: Array[int] = []
+var _batch_age := 0.0
+var _batch_duration := 0.0
 var _bob_time := 0.0
 
 func _ready() -> void:
@@ -74,10 +78,13 @@ func make_layout(config: MapConfig) -> HexLayout:
 ## 显示当前幕的顶点网络。
 func show_run(map_run: MapRun) -> void:
 	_clear_tiles()
+	_source_ids.clear()
+	_batch_duration = 0.0
 	run = map_run
 	if run == null or run.graph == null:
 		_update_terrain_regions()
 		return
+	_effect_rng.seed = run.encounter_rng.seed ^ 0x4d23
 	layout = run.layout
 	_board_angle = _camera_board_angle()
 	_compute_board_offset(_available_rect(run.config))
@@ -89,6 +96,8 @@ func show_run(map_run: MapRun) -> void:
 
 ## 按当前进度刷新每个地点的状态，并让玩家所在节点的标签缓缓浮动。
 func _process(delta: float) -> void:
+	if run != null and run.graph != null:
+		_tick_territory_effect(delta)
 	_bob_time += delta
 	_update_label_bob()
 	if run == null or not camera is MapCamera:
@@ -153,6 +162,36 @@ func _update_label_bob() -> void:
 		location.set_label_offset(offset if location == current else 0.0)
 
 ## 按地表附着点划分区域，避免节点悬浮高度影响配色。
+func _tick_territory_effect(delta: float) -> void:
+	var material := terrain.material_override as ShaderMaterial
+	if material == null:
+		return
+	var echo := bool(material.get_shader_parameter("echo_region"))
+	_batch_age += delta
+	if _batch_duration == 0.0 or (echo and _batch_age >= _batch_duration):
+		var candidates: Array[int] = []
+		for node in run.graph.nodes:
+			if not node.visited:
+				candidates.append(node.id)
+		_source_ids.clear()
+		var positions := PackedVector2Array()
+		positions.resize(6)
+		var count := mini(candidates.size(), _effect_rng.randi_range(3, 5) if echo else 6)
+		for index in count:
+			var pick := _effect_rng.randi_range(0, candidates.size() - 1)
+			var id := candidates[pick]
+			candidates.remove_at(pick)
+			_source_ids.append(id)
+			var point := get_location(id).attachment.global_position
+			positions[index] = Vector2(point.x, point.z)
+		material.set_shader_parameter("effect_sources", positions)
+		material.set_shader_parameter("source_count", count)
+		_batch_age = 0.0
+		_batch_duration = _effect_rng.randf_range(6.0, 11.0)
+	material.set_shader_parameter("batch_age", _batch_age)
+	material.set_shader_parameter("batch_duration", _batch_duration)
+
+
 func _update_terrain_regions() -> void:
 	var material := terrain.material_override as ShaderMaterial if terrain != null else null
 	if material == null:
@@ -160,6 +199,11 @@ func _update_terrain_regions() -> void:
 	if run == null or run.graph == null or run.graph.nodes.is_empty():
 		material.set_shader_parameter("region_span_count", 0)
 		return
+	for id in _source_ids:
+		if run.graph.get_node_by_id(id).visited:
+			_batch_duration = 0.0
+			break
+	_tick_territory_effect(0.0)
 	var nodes := run.graph.nodes
 	var spans: Array[Color] = []
 	var metadata: Array[Color] = []

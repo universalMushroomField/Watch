@@ -12,11 +12,11 @@
 [sub_resource type="ShaderMaterial" id="TerrainPixelate"]
 render_priority = -127
 shader = ExtResource("9_pixelate")
-shader_parameter/pixel_size = 1
+shader_parameter/pixel_size = 7
 
 [sub_resource type="Image" id="Image_bsjo1"]
 data = {
-"data": PackedByteArray(18, 28, 40, 255, 36, 55, 75, 255, 68, 100, 129, 255, 114, 149, 164, 255, 178, 205, 208, 255, 24, 43, 48, 255, 44, 72, 76, 255, 82, 114, 117, 255, 136, 164, 160, 255, 195, 209, 191, 255, 20, 23, 31, 255, 37, 36, 45, 255, 48, 51, 59, 255, 73, 66, 74, 255, 101, 100, 106, 255, 37, 36, 45, 255, 73, 66, 74, 255, 113, 98, 106, 255, 161, 141, 138, 255, 205, 187, 170, 255, 43, 32, 46, 255, 55, 30, 42, 255, 83, 51, 71, 255, 101, 40, 56, 255, 133, 82, 100, 255, 43, 32, 46, 255, 55, 30, 42, 255, 83, 51, 71, 255, 101, 40, 56, 255, 133, 82, 100, 255),
+"data": PackedByteArray(18, 28, 40, 255, 36, 55, 75, 255, 68, 100, 129, 255, 114, 149, 164, 255, 178, 205, 208, 255, 24, 43, 48, 255, 44, 72, 76, 255, 82, 114, 117, 255, 136, 164, 160, 255, 195, 209, 191, 255, 20, 23, 31, 255, 37, 36, 45, 255, 48, 51, 59, 255, 73, 66, 74, 255, 101, 100, 106, 255, 37, 36, 45, 255, 73, 66, 74, 255, 113, 98, 106, 255, 161, 141, 138, 255, 205, 187, 170, 255, 43, 31, 46, 255, 55, 30, 42, 255, 83, 51, 71, 255, 101, 40, 56, 255, 133, 82, 100, 255, 43, 31, 46, 255, 55, 30, 42, 255, 83, 51, 71, 255, 101, 40, 56, 255, 133, 82, 100, 255),
 "format": "RGBA8",
 "height": 6,
 "mipmaps": false,
@@ -36,16 +36,37 @@ shader_parameter/region_radius = 1.8
 shader_parameter/root_reach = 12.0
 shader_parameter/root_spacing = 3.8
 shader_parameter/region_span_count = 0
-shader_parameter/breakup_width = 0.03999999910592
+shader_parameter/echo_region = false
+shader_parameter/source_count = 0
+shader_parameter/effect_sources = PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/batch_age = 0.0
+shader_parameter/batch_duration = 8.0
+shader_parameter/breakup_bounds = Vector4(0, 0, 25.6, 25.6)
+shader_parameter/breakup_width = 0.01999999955296
+shader_parameter/corner_radius = 0.16999999620016
 shader_parameter/breakup_strength = 0.85
-shader_parameter/fragment_pixels = 4.0
-shader_parameter/flow_speed = 0.35000000521542
+shader_parameter/fragment_size = 0.15000000223518
+shader_parameter/flow_speed = 0.80000001192096
+shader_parameter/spike_sharpness = 6.80000008642696
+shader_parameter/cluster_density = 3.000000037253
+shader_parameter/cluster_radius = 2.10000002384192
+shader_parameter/cluster_inner_radius = 0.8
+shader_parameter/spike_height = 3.6
+shader_parameter/spike_jitter = 0.24
+shader_parameter/spike_variation = 0.7999999821184
+shader_parameter/base_height = 0.2999999932944
+shader_parameter/spike_warp = 0.20999999530608
+shader_parameter/magnet_speed = 0.9
+shader_parameter/spike_growth_speed = 3.2
+shader_parameter/spike_height_average = 0.68
+shader_parameter/spike_height_swing = 0.28
+shader_parameter/pulse_pixel_size = 0.18
 
 [sub_resource type="ShaderMaterial" id="FogMaterial"]
 render_priority = 0
 shader = ExtResource("7_fog")
 shader_parameter/surface_tint = Color(0.07843137, 0.09019608, 0.12156863, 1)
-shader_parameter/mist_tint = Color(0.69803922, 0.80392157, 0.81568628, 1)
+shader_parameter/mist_tint = Color(0.69803923, 0.8039216, 0.8156863, 1)
 shader_parameter/particle_size = 0.24000000814012
 shader_parameter/pixels_per_particle = 6
 shader_parameter/flow_speed = 0.65
@@ -92,6 +113,7 @@ environment = SubResource("Environment_3g44r")
 
 [node name="MeshInstance3D2" type="MeshInstance3D" parent="." unique_id=2138926087]
 transform = Transform3D(1000, 0, 0, 0, 1000, 0, 0, 0, 1000, 0, -15.441961, 0)
+visible = false
 mesh = SubResource("PlaneMesh_6vd2c")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1035077321]

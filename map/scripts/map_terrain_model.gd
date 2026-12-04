@@ -101,6 +101,12 @@ func _rebuild() -> void:
 		generated = MapVoxelTerrain.build(sampler, voxel_size, erosion_strength, terrain_seed,
 				intact_depth, cluster_size)
 	mesh = generated if generated != null else source_mesh
+	var material := material_override as ShaderMaterial
+	if material != null and source_mesh != null:
+		var bounds := source_mesh.get_aabb()
+		var center := bounds.get_center()
+		material.set_shader_parameter("breakup_bounds", Vector4(
+			center.x, center.z, bounds.size.x * 0.5, bounds.size.z * 0.5))
 	# 旧场景曾把白模的所有渲染层清空，只显示粒子雾。
 	if mesh != null and layers == 0:
 		set_layer_mask_value(1, true)
@@ -118,6 +124,7 @@ func apply_region_palette(marsh := false) -> void:
 	var terrain_material := material_override as ShaderMaterial
 	if terrain_material == null:
 		return
+	terrain_material.set_shader_parameter("echo_region", marsh)
 	var regions := SHARED_RAMPS + (MOUTHPIECE_RAMPS if marsh else EXECUTIONER_RAMPS)
 	var ramps := Image.create_empty(5, regions.size(), false, Image.FORMAT_RGBA8)
 	for row in range(regions.size()):
