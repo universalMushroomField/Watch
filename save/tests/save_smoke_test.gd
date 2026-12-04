@@ -116,6 +116,8 @@ func _test_run_roundtrip() -> RunState:
 	_check(restored.get_act_seed() == act_seed, "幕种子可复现")
 	_check(restored.map != null and restored.map.current_id == current_id, "地图当前位置往返")
 	_check(restored.map.get_visited_count() == visited, "已探索节点往返")
+	_check(restored.map.get_current_node() != null and restored.map.get_current_node().visited, "读档当前节点标记为已访问")
+	_check(restored.map.get_current_node().type == run.get_current_node().type, "读档保留当前节点类型")
 	_check(restored.map.graph.get_node_count() == node_count, "地图节点数往返")
 	_check(restored.map.graph.layout.columns == run.graph.layout.columns, "地图布局列数往返")
 	_check(restored.player.health == session.player.health, "生命往返")

@@ -284,7 +284,11 @@ static func from_dict(data: Dictionary) -> MapRun:
 	run._hub_support_used = bool(data.get("hub_support_used", false))
 	run._visited_ids.clear()
 	for node_id in data.get("visited_ids", []):
-		run._visited_ids[int(node_id)] = true
+		var visited_id := int(node_id)
+		run._visited_ids[visited_id] = true
+		var visited_node := graph.get_node_by_id(visited_id)
+		if visited_node != null:
+			visited_node.visited = true
 	if not data.has("location_pending") and run._hub_support_used:
 		for id in run._visited_ids:
 			var old_node := graph.get_node_by_id(id)

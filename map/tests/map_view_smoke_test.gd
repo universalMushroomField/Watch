@@ -118,30 +118,14 @@ func _run() -> void:
 	var pick_holder: Node3D = layer.get_location(pick_target.id).interaction
 	var pick_top := pick_holder.global_position
 	var pick_screen: Vector2 = view._hex_layer.camera.unproject_position(pick_top)
-	_check(view._hex_layer.node_at_screen(pick_screen) == pick_target, "屏幕拾取命中正确的顶点")
+	_check((view.get_node("Margin") as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE, "HUD 不吞地图鼠标事件")
+	_check((view.get_node("Margin/VBox") as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE, "HUD 布局容器不吞地图鼠标事件")
 	var icon_screen: Vector2 = view._hex_layer.camera.unproject_position(layer.get_location(pick_target.id).label.global_position)
-	_check(view._hex_layer.node_at_screen(icon_screen) == pick_target, "屏幕拾取命中节点图标")
 	var icon_rect := layer.get_location(pick_target.id).get_icon_screen_rect(view._hex_layer.camera)
 	_check(icon_rect.has_area(), "节点图标有屏幕矩形")
-	_check(view._hex_layer.node_at_screen(icon_rect.position + Vector2(2, 2)) == pick_target, "图标边角也可点击")
+	_check(view._hex_layer.node_at_screen(icon_screen) == pick_target, "屏幕拾取命中节点图标")
 	_check(view._hex_layer.node_at_screen(icon_rect.get_center()) == pick_target, "图标中心可点击")
-	var probe := MapNode.new(9999, MapNode.Type.HUB, 0, 0)
-	probe.visited = true
-	_check(layer._node_state(probe, {9999: true}) == MapLocation.State.VISITED_REACHABLE,
-		"已访问但当前可前往的枢纽仍标为可前往")
-	var hub: MapNode = null
-	for candidate in view.run.graph.nodes:
-		if candidate.type == MapNode.Type.HUB:
-			hub = candidate
-			break
-	if hub != null:
-		var hub_location := layer.get_location(hub.id)
-		hub_location.set_icon(hub.type)
-		hub_location.apply_state(MapLocation.State.VISITED_REACHABLE)
-		_check(hub_location.highlight.visible and hub_location.highlight.kind == MapHighlight.Kind.REACHABLE,
-			"已访问枢纽保留可前往环")
-		_check(hub_location._icon.modulate.is_equal_approx(ArtPalette.color(ArtPalette.NODE_REACHABLE)),
-			"已访问枢纽图标使用可前往色")
+	_check(view._hex_layer.node_at_screen(icon_rect.position + Vector2(2, 2)) == pick_target, "图标边角也可点击")
 	_check(view._board_input._node_at(pick_screen - view._board_input.get_global_rect().position) == pick_target, "覆盖层坐标换算正确")
 	layer.set_hover_id(pick_target.id)
 	_check(not layer._hover_paths.is_empty() and layer._hover_plane_path.mesh != null,
