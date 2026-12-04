@@ -43,6 +43,9 @@ const SHOP_PANEL_SIZE := Vector2(1280, 820)
 var run: MapRun
 var _status_tween: Tween
 var _panel_open := false
+## 获得的一次性藏品，等当前面板关闭后统一处理。
+var _pending_collectibles: Array[Collectible] = []
+const CALCIUM_STACK_CAP := 5
 var _inspector_button: Button
 var _battle_layer: CanvasLayer
 
@@ -62,6 +65,8 @@ func _ready() -> void:
 		run = run_state.create_map(_hex_layer.make_layout(run_state.map_config))
 
 	run_state.act_started.connect(_on_act_started)
+	if run_state.backpack != null:
+		run_state.backpack.acquired.connect(_on_collectible_acquired)
 	run.node_entered.connect(_on_node_entered)
 	run.node_travel_rejected.connect(_on_node_travel_rejected)
 	_board_input.node_pressed.connect(_on_node_pressed)
@@ -110,6 +115,12 @@ func _on_act_started(_act_index: int, _graph: MapGraph) -> void:
 
 
 func _on_node_entered(node: MapNode) -> void:
+	if node.type not in [MapNode.Type.BATTLE, MapNode.Type.ELITE, MapNode.Type.BOSS]:
+		var calcium := run_state.player.calcium_damage_per_non_battle
+		if calcium > 0:
+			run_state.player.next_battle_damage_bonus = mini(
+				CALCIUM_STACK_CAP,
+				run_state.player.next_battle_damage_bonus + calcium)
 	run_state.battle_pending = node.enemy_group != null
 	_refresh()
 	SaveManager.autosave_run(run_state)
@@ -117,6 +128,85 @@ func _on_node_entered(node: MapNode) -> void:
 		_show_stage_notice(_enter_content.bind(node))
 		return
 	_enter_content(node)
+
+
+func _on_collectible_acquired(item: Collectible) -> void:
+	if item != null and item.one_shot and not _pending_collectibles.has(item):
+		_pending_collectibles.append(item)
+
+
+## 关闭当前地点面板后处理一次性藏品。
+func _resolve_pending_collectibles() -> void:
+	if _panel_open or _battle_layer != null or run == null:
+		return
+	while not _pending_collectibles.is_empty():
+		var item: Collectible = _pending_collectibles.pop_front()
+		if item == null or run_state.backpack.is_used(item):
+			continue
+		match item.use_action:
+			&"random_battle":
+				_use_random_battle(item)
+				if _battle_layer != null:
+					return
+			&"supply_list":
+				_use_supply_list(item)
+			_:
+				run_state.backpack.mark_used(item)
+
+
+func _use_random_battle(item: Collectible) -> void:
+	var candidates: Array[MapNode] = []
+	for node in run.graph.nodes:
+		if not node.visited and node.type in [MapNode.Type.BATTLE, MapNode.Type.ELITE]:
+			candidates.append(node)
+	if candidates.is_empty():
+		run_state.backpack.mark_used(item)
+		_show_status("没有可移动到的战斗节点。")
+		return
+	var target: MapNode = candidates[run.encounter_rng.randi_range(0, candidates.size() - 1)]
+	run_state.backpack.mark_used(item)
+	run.debug_free_move = true
+	var moved := run.travel_to(target.id)
+	run.debug_free_move = false
+	if not moved:
+		_show_status("随机移动失败。")
+		return
+	SaveManager.autosave_run(run_state)
+	if _battle_layer != null:
+		return
+
+
+func _use_supply_list(item: Collectible) -> void:
+	var pool: Array[CardData] = []
+	for card in run_state.player.deck.reward_pool:
+		if card != null and card.level == 2 and not pool.has(card):
+			pool.append(card)
+	if pool.is_empty():
+		for card in run_state.player.deck.reward_pool:
+			if card != null and not pool.has(card):
+				pool.append(card)
+	if pool.is_empty():
+		run_state.backpack.mark_used(item)
+		return
+	var cards: Array[CardData] = []
+	while cards.size() < 3 and not pool.is_empty():
+		var index := run.encounter_rng.randi_range(0, pool.size() - 1)
+		cards.append(pool[index])
+		pool.remove_at(index)
+	var popup := preload("res://ui/rewards/card_choice_popup.tscn").instantiate() as CardChoicePopup
+	add_child(popup)
+	popup.canceled.connect(func() -> void:
+		run_state.backpack.mark_used(item)
+		SaveManager.autosave_run(run_state))
+	popup.chosen.connect(func(card: CardData) -> void:
+		var chosen := card.duplicate() as CardData
+		chosen.set_meta(&"assist", true)
+		chosen.description += "\n援助：每场战斗第一次打出时，生命上限 +1。"
+		run_state.player.add_card(chosen)
+		run_state.backpack.mark_used(item)
+		SaveManager.autosave_run(run_state)
+		_refresh())
+	popup.present(cards, "补给清单：选择一张 2 级牌")
 
 
 func debug_can_advance_stage() -> bool:
@@ -199,6 +289,7 @@ func _finish_location() -> void:
 	run.get_current_node().finish_exploration()
 	_close_panel()
 	SaveManager.autosave_run(run_state)
+	_resolve_pending_collectibles()
 
 
 func _start_battle() -> void:
@@ -245,6 +336,7 @@ func _leave_settlement() -> void:
 			_add_action(GameText.shared().menu_action, func(): get_tree().change_scene_to_file("res://ui/start_menu/start_menu.tscn"))
 	if not finished:
 		SaveManager.autosave_run(run_state)
+		_resolve_pending_collectibles()
 
 
 func _return_to_map() -> void:
