@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://collectibles/yao_ping/yao_ping.fbx" id="1_r418o"]
+
+[ext_resource type="Script" path="res://collections/scripts/frame_model.gd" id="fit"]
+
+[sub_resource type="Environment" id="Environment_ambient"]
+ambient_light_source = 2
+ambient_light_color = Color(0.69803923, 0.8039216, 0.8156863, 1)
+ambient_light_energy = 0.45
+
+[node name="ModelView" type="Node3D" unique_id=1745929391]
+
+script = ExtResource("fit")
+
+[node name="Model" parent="." unique_id=2041147247 instance=ExtResource("1_r418o")]
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1260616548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
+projection = 1
+current = true
+size = 3.61
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=503721302]
+environment = SubResource("Environment_ambient")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="." unique_id=1962827644]
+transform = Transform3D(0.819152, 0, 0.573576, 0.368688, 0.766044, -0.526541, -0.439385, 0.642788, 0.627507, 0, 0, 0)
+light_energy = 0.95
+
+[node name="FillLight" type="DirectionalLight3D" parent="." unique_id=138648897]
+transform = Transform3D(-0.939693, 0, 0.34202, 0.0885213, 0.965926, 0.24321, -0.330366, 0.258819, -0.907673, 0, 0, 0)
+light_color = Color(0.69803923, 0.8039216, 0.8156863, 1)
+light_energy = 0.45

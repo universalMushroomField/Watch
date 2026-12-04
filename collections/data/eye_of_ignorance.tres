@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Collectible" format=3 uid="uid://bkwpca8t6prg8"]
 
+[ext_resource type="PackedScene" path="res://collections/templates/eye_of_ignorance.tscn" id="appearance"]
 [ext_resource type="Script" uid="uid://c6vjs7qwluf7g" path="res://collections/scripts/bonus.gd" id="1_8gmpi"]
 [ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="2_wywbv"]
 [ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="3_5qpiu"]
@@ -19,6 +20,8 @@ effects = Array[ExtResource("4_fpe0g")]([SubResource("Resource_88sww")])
 
 [resource]
 script = ExtResource("6_bbsur")
+lore = "无知的人们，也曾可悲地被一句口号，一条横幅，一行标语去鼓动冲突。\n但现在，寄群深处的视线用更多的谎言与欺诈封闭了我们的故土。\n唯有万众一心..."
+sprite_scene = ExtResource("appearance")
 card_scene = ExtResource("2_wywbv")
 display_name = "无知之眼"
 description = "仅在喉舌地图出现。每 2 个回合，对当前意图伤害最高的敌人施加「混乱」。"

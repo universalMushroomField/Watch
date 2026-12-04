@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Collectible" format=3 uid="uid://bstla0k0vufr3"]
 
+[ext_resource type="PackedScene" path="res://collections/templates/calcified_mycelium.tscn" id="appearance"]
 [ext_resource type="Script" uid="uid://c6vjs7qwluf7g" path="res://collections/scripts/bonus.gd" id="1_uiloi"]
 [ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="2_ya3q3"]
 [ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="3_xs0dq"]
@@ -11,6 +12,8 @@ calcium_damage_per_non_battle = 1
 
 [resource]
 script = ExtResource("4_qjuda")
+lore = "\"这个菌体已经钙化了，看来它们到的时间比我们想象的要早\" 一个游击队员在燃烧瓶轰炸后的寄群区域中说，随行的所有人都知道，这里比他们想象的更危险。"
+sprite_scene = ExtResource("appearance")
 card_scene = ExtResource("2_ya3q3")
 display_name = "钙化菌体"
 description = "每移动到一个非战斗节点，下一场战斗中卡牌伤害 +1（最多累积 5 点，战斗后清空）。"

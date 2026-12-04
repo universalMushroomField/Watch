@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Collectible" format=3 uid="uid://clgn0t1xl51af"]
 
+[ext_resource type="Texture2D" path="res://public/sprites/collectibles/crystal_limb.png" id="appearance"]
 [ext_resource type="Script" uid="uid://c6vjs7qwluf7g" path="res://collections/scripts/bonus.gd" id="1_ngpg0"]
 [ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="2_o5535"]
 [ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="3_r8627"]
@@ -11,6 +12,8 @@ armored_damage_bonus = 2
 
 [resource]
 script = ExtResource("4_jhsfx")
+lore = "“以敌之矛”"
+icon = ExtResource("appearance")
 card_scene = ExtResource("2_o5535")
 display_name = "结晶尖肢"
 description = "攻击带有护甲或持续甲的敌人时，额外造成 2 点伤害。"

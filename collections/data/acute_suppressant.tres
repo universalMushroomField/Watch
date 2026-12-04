@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Collectible" format=3 uid="uid://bpx6um2100sn6"]
 
+[ext_resource type="PackedScene" path="res://collections/templates/acute_suppressant.tscn" id="appearance"]
 [ext_resource type="Script" uid="uid://c6vjs7qwluf7g" path="res://collections/scripts/bonus.gd" id="1_lc5o6"]
 [ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="2_7dp0o"]
 [ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="3_natdc"]
@@ -11,6 +12,8 @@ post_battle_heal = 3
 
 [resource]
 script = ExtResource("4_k3gmn")
+lore = "服下它，不然我会亲自动手"
+sprite_scene = ExtResource("appearance")
 card_scene = ExtResource("2_7dp0o")
 display_name = "急性抑制药"
 description = "每完成一场战斗，回复 3 点生命。"

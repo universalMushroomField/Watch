@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Collectible" format=3 uid="uid://ds5d2a7r4gha2"]
 
+[ext_resource type="PackedScene" path="res://collections/templates/rusty_knife.tscn" id="appearance"]
 [ext_resource type="Script" uid="uid://c6vjs7qwluf7g" path="res://collections/scripts/bonus.gd" id="1_0sm6o"]
 [ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="2_1ynqq"]
 [ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="3_225s8"]
@@ -11,6 +12,8 @@ mark_attack_cards = 2
 
 [resource]
 script = ExtResource("4_xrqgr")
+lore = "它以前是用来切什么的，都不重要了，现在必须用它去切出一条生路"
+sprite_scene = ExtResource("appearance")
 card_scene = ExtResource("2_1ynqq")
 display_name = "锈刀具"
 description = "获得时为 2 张未标记的牌附加「攻」标记：打出后向序列加入 1 个攻。"

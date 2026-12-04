@@ -29,8 +29,8 @@ func _run() -> void:
 			root.add_child(card)
 			await process_frame
 			_check(
-				(card.get_node("Text") as Label).text.contains(item.display_name),
-				"卡面显示收藏品名称"
+				card.picture is Sprite2D and card.picture.texture != null,
+				"卡面显示收藏品精灵"
 			)
 			card.queue_free()
 

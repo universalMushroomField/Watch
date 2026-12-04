@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Collectible" format=3 uid="uid://b8gd2wsvrs7t6"]
 
+[ext_resource type="PackedScene" path="res://collections/templates/shrapnel_shell.tscn" id="appearance"]
 [ext_resource type="Script" uid="uid://c6vjs7qwluf7g" path="res://collections/scripts/bonus.gd" id="1_3lsc1"]
 [ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="2_kmesb"]
 [ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="3_lolhl"]
@@ -11,6 +12,8 @@ battle_power_delta = 1
 
 [resource]
 script = ExtResource("4_o0mve")
+lore = "这个口径现在连它们的甲壳都穿不透。"
+sprite_scene = ExtResource("appearance")
 card_scene = ExtResource("2_kmesb")
 display_name = "碎弹壳"
 description = "永久获得 1 点战斗能力：每次造成伤害时伤害 +1。"

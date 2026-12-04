@@ -2,10 +2,13 @@
 
 [ext_resource type="PackedScene" uid="uid://b8cqpv0x0g64l" path="res://collections/templates/surge_amber_sc.tscn" id="1_0n5di"]
 
+[ext_resource type="ShaderMaterial" path="res://public/shaders/postprocess/sprite_pixelate.tres" id="pixelate"]
+
 [sub_resource type="ViewportTexture" id="ViewportTexture_teacup"]
 viewport_path = NodePath("SubViewport")
 
 [node name="CrystalTeacup" type="Sprite2D" unique_id=704137407]
+material = ExtResource("pixelate")
 texture = SubResource("ViewportTexture_teacup")
 
 [node name="SubViewport" type="SubViewport" parent="." unique_id=764682298]

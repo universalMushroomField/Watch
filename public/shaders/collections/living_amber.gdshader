@@ -3,28 +3,28 @@
 // 结构参考 Giancarlo Niccolai 的 Refractive_Transparent（MIT）：
 // 保留其“透明度 + Fresnel 边缘 + 内部深度色 + 折射感”的组织方式，
 // 但去掉了本图标用不到的 triplanar/贴图依赖，改为世界空间噪声与
-// 低多边形法线驱动的琥珀色折射，避免在透明 SubViewport 中读取屏幕纹理。
+// 低多边形法线驱动的绯红色折射，避免在透明 SubViewport 中读取屏幕纹理。
 shader_type spatial;
 render_mode blend_mix, depth_draw_always, cull_disabled, diffuse_lambert, specular_schlick_ggx;
 
 #include "res://public/shaders/include/noise_3d.gdshaderinc"
 
 group_uniforms Amber;
-uniform vec4 amber_color : source_color = vec4(0.72, 0.24, 0.055, 1.0);
-uniform vec4 amber_light : source_color = vec4(1.0, 0.64, 0.21, 1.0);
-uniform vec4 amber_deep : source_color = vec4(0.20, 0.025, 0.008, 1.0);
+uniform vec4 amber_color : source_color = vec4(0.68, 0.055, 0.12, 1.0);
+uniform vec4 amber_light : source_color = vec4(0.96, 0.19, 0.24, 1.0);
+uniform vec4 amber_deep : source_color = vec4(0.19, 0.018, 0.055, 1.0);
 uniform float opacity : hint_range(0.0, 1.0) = 0.66;
 uniform float metallic : hint_range(0.0, 1.0) = 0.0;
 uniform float smoothness : hint_range(0.0, 1.0) = 0.94;
 
 group_uniforms Internal;
-uniform vec4 vein_color : source_color = vec4(1.0, 0.73, 0.28, 1.0);
+uniform vec4 vein_color : source_color = vec4(1.0, 0.29, 0.33, 1.0);
 uniform float vein_scale = 3.2;
 uniform float vein_strength : hint_range(0.0, 1.0) = 0.42;
 uniform float inner_glow : hint_range(0.0, 4.0) = 0.62;
 
 group_uniforms Fresnel;
-uniform vec4 fresnel_color : source_color = vec4(1.0, 0.73, 0.30, 1.0);
+uniform vec4 fresnel_color : source_color = vec4(1.0, 0.46, 0.49, 1.0);
 uniform float fresnel_border = 3.0;
 uniform float fresnel_power = 0.55;
 
@@ -50,18 +50,18 @@ void fragment() {
 	color += vein_color.rgb * vein * vein_strength;
 	color += vein_color.rgb * vein_core * vein_strength * 0.45;
 
-	// 低多边形切面上的锐利反光与零星闪点，避免整体只是一团橙色透明体。
+	// 低多边形切面上的锐利反光与零星闪点，避免整体只是一团红色透明体。
 	vec3 key_dir = normalize(vec3(-0.42, 0.82, 0.48));
 	float facet_light = pow(max(dot(world_normal, key_dir), 0.0), 22.0);
-	color += vec3(1.0, 0.82, 0.48) * facet_light * 0.58;
+	color += fresnel_color.rgb * facet_light * 0.58;
 
-	// 宝石边缘的 Fresnel 高光，中心保持深琥珀色。
+	// 宝石边缘的 Fresnel 高光，中心保持深绯红色。
 	float edge = pow(rim, fresnel_power);
 	color = mix(color, fresnel_color.rgb, edge * 0.72);
 	float glow = inner_glow * (0.35 + 0.65 * vein);
 	vec3 emission = color * glow + fresnel_color.rgb * edge * 0.55
 			+ vein_color.rgb * vein_core * inner_glow * 0.55
-			+ vec3(1.0, 0.82, 0.48) * facet_light * 0.5;
+			+ fresnel_color.rgb * facet_light * 0.5;
 
 	ALBEDO = color;
 	ALPHA = clamp(opacity + edge * 0.24 + vein * 0.04, 0.0, 0.97);

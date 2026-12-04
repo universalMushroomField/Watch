@@ -2,15 +2,9 @@
 
 [ext_resource type="Script" uid="uid://ctl7xug5c2o8u" path="res://collections/scripts/collectible_card.gd" id="1_bw0dh"]
 
-[node name="CollectibleCard" type="PanelContainer" unique_id=1296288663]
+[node name="CollectibleCard" type="Control" unique_id=1296288663]
 custom_minimum_size = Vector2(192, 192)
 offset_right = 192.0
 offset_bottom = 192.0
 mouse_filter = 2
 script = ExtResource("1_bw0dh")
-
-[node name="Text" type="Label" parent="." unique_id=2076529793]
-layout_mode = 2
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3

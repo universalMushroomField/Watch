@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Collectible" format=3 uid="uid://du5yrhwnq1j8u"]
 
+[ext_resource type="PackedScene" path="res://collections/templates/bloody_scroll.tscn" id="appearance"]
 [ext_resource type="Script" uid="uid://c6vjs7qwluf7g" path="res://collections/scripts/bonus.gd" id="1_ck4lp"]
 [ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="2_0jdib"]
 [ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="3_br2ub"]
@@ -7,6 +8,8 @@
 
 [resource]
 script = ExtResource("4_r3yid")
+lore = "卷轴上的字迹难以辨识……如果你真的认为那是字迹的话。尽管如此，一切看到这张卷轴的人似乎都能理解它的含义。\n它传递一种渴望，一种源自本能的重压。"
+sprite_scene = ExtResource("appearance")
 card_scene = ExtResource("2_0jdib")
 display_name = "染血卷轴"
 description = "一次性：随机移动到一个尚未探索的战斗或精英节点。"

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Collectible" format=3 uid="uid://eenx8ei0uwl4"]
 
+[ext_resource type="Texture2D" path="res://public/sprites/collectibles/swarm_survey.png" id="appearance"]
 [ext_resource type="Script" uid="uid://c6vjs7qwluf7g" path="res://collections/scripts/bonus.gd" id="1_tuw0g"]
 [ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="2_mywk1"]
 [ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="3_5av43"]
@@ -12,6 +13,8 @@ intent_armor_delta = -1
 
 [resource]
 script = ExtResource("4_ubd4f")
+lore = "这本书的作者有72个，在里面记录了大量寄群生物的习性，他们至今仍然投身寄群生物研究，尽管这代表着还存活的作者还会从17下降到...."
+icon = ExtResource("appearance")
 card_scene = ExtResource("2_mywk1")
 display_name = "《寄群生物调查》"
 description = "敌方攻击意图造成的伤害 -1，防御意图产生的护甲 -1。"

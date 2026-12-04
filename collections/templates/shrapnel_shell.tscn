@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://collections/templates/shrapnel_shell_sc.tscn" id="1_rf6gw"]
+
+[ext_resource type="ShaderMaterial" path="res://public/shaders/postprocess/sprite_pixelate.tres" id="pixelate"]
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_knife"]
+viewport_path = NodePath("SubViewport")
+
+[node name="ItemSprite" type="Sprite2D" unique_id=120646245]
+material = ExtResource("pixelate")
+texture = SubResource("ViewportTexture_knife")
+
+[node name="SubViewport" type="SubViewport" parent="." unique_id=1278133082]
+own_world_3d = true
+transparent_bg = true
+size_2d_override_stretch = true
+
+[node name="KnifeSc" parent="SubViewport" unique_id=114505915 instance=ExtResource("1_rf6gw")]

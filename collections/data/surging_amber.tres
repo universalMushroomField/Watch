@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Collectible" format=3 uid="uid://d22ujt4wslusa"]
 
+[ext_resource type="PackedScene" path="res://collections/templates/surge_amber.tscn" id="appearance"]
 [ext_resource type="Script" uid="uid://c6vjs7qwluf7g" path="res://collections/scripts/bonus.gd" id="1_qwtjh"]
 [ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="2_11mnt"]
 [ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="3_0s7ob"]
@@ -22,6 +23,8 @@ effects = Array[ExtResource("4_bqydv")]([SubResource("Resource_jvs3j")])
 
 [resource]
 script = ExtResource("6_k6o8l")
+lore = "“忍耐已经结束……我们将让他们尽数偿还。”杯中的“血液”已被凝固定型为结晶状，但这杯“结晶”并没有丧失其流动性，它似乎正在为战争而涌动，贪婪地注视着杯外的空间……"
+sprite_scene = ExtResource("appearance")
 card_scene = ExtResource("2_11mnt")
 display_name = "涌动之珀"
 description = "仅在百人斩地图出现。每 2 个回合获得 1 点临时战斗能力；每 2 场胜利永久获得 1 点战斗能力。"

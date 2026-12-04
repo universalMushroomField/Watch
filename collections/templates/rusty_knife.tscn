@@ -2,10 +2,13 @@
 
 [ext_resource type="PackedScene" uid="uid://cjw7hx2rkqfnp" path="res://collections/templates/rusty_knife_sc.tscn" id="1_rf6gw"]
 
+[ext_resource type="ShaderMaterial" path="res://public/shaders/postprocess/sprite_pixelate.tres" id="pixelate"]
+
 [sub_resource type="ViewportTexture" id="ViewportTexture_knife"]
 viewport_path = NodePath("SubViewport")
 
 [node name="Knife" type="Sprite2D" unique_id=120646245]
+material = ExtResource("pixelate")
 texture = SubResource("ViewportTexture_knife")
 
 [node name="SubViewport" type="SubViewport" parent="." unique_id=1278133082]

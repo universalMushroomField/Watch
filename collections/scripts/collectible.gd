@@ -3,6 +3,9 @@ extends Resource
 
 ## 卡面场景的根节点应继承 CollectibleCard。
 @export var card_scene: PackedScene
+@export var sprite_scene: PackedScene
+@export var icon: Texture2D
+@export_multiline var lore: String
 @export var display_name: String
 @export_multiline var description: String
 @export_range(1, 10, 1, "or_greater") var level: int = 1

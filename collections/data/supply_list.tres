@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Collectible" format=3 uid="uid://bcoleepbp1uy4"]
 
+[ext_resource type="Texture2D" path="res://public/sprites/collectibles/supply_list.png" id="appearance"]
 [ext_resource type="Script" uid="uid://c6vjs7qwluf7g" path="res://collections/scripts/bonus.gd" id="1_5gti3"]
 [ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="2_j3o3c"]
 [ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="3_y76ja"]
@@ -7,6 +8,8 @@
 
 [resource]
 script = ExtResource("4_lbnm5")
+lore = "如果那天我再为他随便划点什么..."
+icon = ExtResource("appearance")
 card_scene = ExtResource("2_j3o3c")
 display_name = "补给清单"
 description = "一次性：从三张随机 2 级卡牌中选择一张加入卡组，并赋予「援助」。"

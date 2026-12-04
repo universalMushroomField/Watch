@@ -2,10 +2,13 @@
 
 [ext_resource type="PackedScene" uid="uid://cx8kmr2vbgn0q" path="res://collections/templates/bloody_scroll_sc.tscn" id="1_snudw"]
 
+[ext_resource type="ShaderMaterial" path="res://public/shaders/postprocess/sprite_pixelate.tres" id="pixelate"]
+
 [sub_resource type="ViewportTexture" id="ViewportTexture_paper"]
 viewport_path = NodePath("SubViewport")
 
 [node name="Paper" type="Sprite2D" unique_id=1399902477]
+material = ExtResource("pixelate")
 texture = SubResource("ViewportTexture_paper")
 
 [node name="SubViewport" type="SubViewport" parent="." unique_id=920303182]
