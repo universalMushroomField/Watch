@@ -1,8 +1,6 @@
 [gd_scene format=3 uid="uid://b0dpxkq3rn2ms"]
 
-[ext_resource type="PackedScene" uid="uid://cx8kmr2vbgn0q" path="res://collections/templates/bloody_scroll_sc.tscn" id="1_snudw"]
-
-[ext_resource type="ShaderMaterial" path="res://public/shaders/postprocess/sprite_pixelate.tres" id="pixelate"]
+[ext_resource type="Material" path="res://public/shaders/postprocess/sprite_pixelate.tres" id="pixelate"]
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_paper"]
 viewport_path = NodePath("SubViewport")
@@ -15,5 +13,3 @@ texture = SubResource("ViewportTexture_paper")
 own_world_3d = true
 transparent_bg = true
 size_2d_override_stretch = true
-
-[node name="PaperSc" parent="SubViewport" unique_id=779766648 instance=ExtResource("1_snudw")]

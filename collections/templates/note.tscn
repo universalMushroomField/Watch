@@ -4,6 +4,8 @@
 
 [node name="CollectibleCard" type="Control" unique_id=1296288663]
 custom_minimum_size = Vector2(192, 192)
+layout_mode = 3
+anchors_preset = 0
 offset_right = 192.0
 offset_bottom = 192.0
 mouse_filter = 2

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Collectible" format=3 uid="uid://d37l2kgknfmir"]
 
-[ext_resource type="Texture2D" path="res://public/sprites/collectibles/field_notes.png" id="appearance"]
 [ext_resource type="Script" uid="uid://bffkkoks4odyo" path="res://effect/effect.gd" id="3_tf0ph"]
+[ext_resource type="Texture2D" uid="uid://bnc8tmacuuw8v" path="res://public/sprites/collectibles/field_notes.png" id="appearance"]
 [ext_resource type="Script" uid="uid://bp2abdjtxv0ra" path="res://effect/armor_effect.gd" id="Armor"]
 [ext_resource type="Script" uid="uid://c6vjs7qwluf7g" path="res://collections/scripts/bonus.gd" id="Bonus"]
 [ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="CardScene"]
@@ -22,8 +22,8 @@ effects = Array[ExtResource("3_tf0ph")]([SubResource("Guard")])
 
 [resource]
 script = ExtResource("Item")
-icon = ExtResource("appearance")
 card_scene = ExtResource("CardScene")
+icon = ExtResource("appearance")
 display_name = "哨所手记"
 description = "生命上限 +2。每场战斗开始时获得 3 点护甲。"
 bonuses = Array[ExtResource("Bonus")]([SubResource("Vitality")])

@@ -1,8 +1,7 @@
 [gd_scene format=3 uid="uid://dqq1voienxij7"]
 
 [ext_resource type="PackedScene" uid="uid://c58n0d317rdow" path="res://collections/templates/living_amber_sc.tscn" id="1_k8yqh"]
-
-[ext_resource type="ShaderMaterial" path="res://public/shaders/postprocess/sprite_pixelate.tres" id="pixelate"]
+[ext_resource type="Material" path="res://public/shaders/postprocess/sprite_pixelate.tres" id="pixelate"]
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_ujkg3"]
 viewport_path = NodePath("SubViewport")

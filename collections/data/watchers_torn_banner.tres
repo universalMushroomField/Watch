@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="Collectible" format=3 uid="uid://cqd1hnfn2mwgv"]
 
-[ext_resource type="Texture2D" path="res://public/sprites/collectibles/watchers_torn_banner.png" id="appearance"]
 [ext_resource type="Script" uid="uid://c6vjs7qwluf7g" path="res://collections/scripts/bonus.gd" id="1_7anl3"]
 [ext_resource type="PackedScene" uid="uid://5xms351qmaij" path="res://collections/templates/note.tscn" id="2_lsqlt"]
 [ext_resource type="Script" uid="uid://dmdosgfbhcvo6" path="res://collections/scripts/trigger.gd" id="3_6r6es"]
 [ext_resource type="Script" uid="uid://bffkkoks4odyo" path="res://effect/effect.gd" id="4_wksa4"]
 [ext_resource type="Script" uid="uid://bp2abdjtxv0ra" path="res://effect/armor_effect.gd" id="5_p1kag"]
 [ext_resource type="Script" uid="uid://drla6w6ymhq3i" path="res://collections/scripts/collectible.gd" id="6_gx0ve"]
+[ext_resource type="Texture2D" uid="uid://cxhw4u0v1u74k" path="res://public/sprites/collectibles/watchers_torn_banner.png" id="appearance"]
 
 [sub_resource type="Resource" id="Resource_cegvd"]
 script = ExtResource("5_p1kag")
@@ -22,9 +22,10 @@ effects = Array[ExtResource("4_wksa4")]([SubResource("Resource_cegvd")])
 
 [resource]
 script = ExtResource("6_gx0ve")
-lore = "”在清理完成的废墟中，插着一杆暗红的破布，我们所有人都知道那是什么，我们所有人都为此敬礼“集团军士兵米哈伊尔于日记上写下。\n“只要旗帜还没倒下，这里就没有陷落”"
-icon = ExtResource("appearance")
 card_scene = ExtResource("2_lsqlt")
+icon = ExtResource("appearance")
+lore = "”在清理完成的废墟中，插着一杆暗红的破布，我们所有人都知道那是什么，我们所有人都为此敬礼“集团军士兵米哈伊尔于日记上写下。
+“只要旗帜还没倒下，这里就没有陷落”"
 display_name = "守望者的碎旗"
 description = "每 2 个回合获得 3 点护甲；本场战斗中每次触发后，该效果减少 1 点，最低为 0。"
 level = 3

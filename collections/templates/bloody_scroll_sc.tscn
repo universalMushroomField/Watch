@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://cx8kmr2vbgn0q"]
 
-[ext_resource type="PackedScene" uid="uid://cmbnfe088je2e" path="res://collectibles/paper/paper.fbx" id="1_flvlb"]
-[ext_resource type="Script" path="res://collections/scripts/frame_model.gd" id="fit"]
+[ext_resource type="Script" uid="uid://dgnw0gunb8igb" path="res://collections/scripts/frame_model.gd" id="fit"]
 
 [sub_resource type="Environment" id="Environment_ambient"]
 ambient_light_source = 2
@@ -10,9 +9,6 @@ ambient_light_energy = 0.45
 
 [node name="PaperSc" type="Node3D" unique_id=1973961383]
 script = ExtResource("fit")
-
-[node name="Model" parent="." unique_id=667034242 instance=ExtResource("1_flvlb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022, 0, 0)
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=2121615879]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)

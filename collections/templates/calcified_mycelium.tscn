@@ -1,8 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://crv8uvnhwivpb"]
 
-[ext_resource type="PackedScene" path="res://collections/templates/calcified_mycelium_sc.tscn" id="1_rf6gw"]
-
-[ext_resource type="ShaderMaterial" path="res://public/shaders/postprocess/sprite_pixelate.tres" id="pixelate"]
+[ext_resource type="Material" path="res://public/shaders/postprocess/sprite_pixelate.tres" id="pixelate"]
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_knife"]
 viewport_path = NodePath("SubViewport")
@@ -15,5 +13,3 @@ texture = SubResource("ViewportTexture_knife")
 own_world_3d = true
 transparent_bg = true
 size_2d_override_stretch = true
-
-[node name="KnifeSc" parent="SubViewport" unique_id=114505915 instance=ExtResource("1_rf6gw")]

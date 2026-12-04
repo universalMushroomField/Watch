@@ -1,16 +1,11 @@
 [gd_scene format=3 uid="uid://cjw7hx2rkqfnp"]
 
-[ext_resource type="PackedScene" uid="uid://dsyea7ooucxt4" path="res://collectibles/dao/dao.fbx" id="1_r418o"]
-
 [sub_resource type="Environment" id="Environment_ambient"]
 ambient_light_source = 2
 ambient_light_color = Color(0.69803923, 0.8039216, 0.8156863, 1)
 ambient_light_energy = 0.45
 
 [node name="KnifeSc" type="Node3D" unique_id=1745929391]
-
-[node name="Model" parent="." unique_id=2041147247 instance=ExtResource("1_r418o")]
-transform = Transform3D(0.442367, 0, 0, 0, 0.442367, 0, 0, 0, 0.442367, 0, -0.212388, 0)
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1260616548]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
