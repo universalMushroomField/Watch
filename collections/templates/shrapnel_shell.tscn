@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://c475cenalibgr"]
 
+[ext_resource type="PackedScene" path="res://collections/templates/shrapnel_shell_sc.tscn" id="scene"]
 [ext_resource type="Material" path="res://public/shaders/postprocess/sprite_pixelate.tres" id="pixelate"]
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_knife"]
@@ -13,3 +14,5 @@ texture = SubResource("ViewportTexture_knife")
 own_world_3d = true
 transparent_bg = true
 size_2d_override_stretch = true
+
+[node name="ModelScene" parent="SubViewport" instance=ExtResource("scene")]
