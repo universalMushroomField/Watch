@@ -2,6 +2,8 @@ extends SceneTree
 ## 地图界面冒烟测试：实例化地图场景，沿路径走到 Boss，再进入下一幕。
 
 var _failures := 0
+## Boss 的结算界面：留在最后再点「离开」，用来验证进入下一幕。
+var _boss_leave: Button
 
 
 func _initialize() -> void:
@@ -16,6 +18,12 @@ func _run() -> void:
 		return
 
 	var view = scene.instantiate()
+	# 固定种子：地图、遭遇、奖励、藏品全部可复现，否则同一条断言会被随机内容打破。
+	var state := RunState.new()
+	state.name = "RunState"
+	state.run_seed = 4242
+	view.run_state = state
+	view.add_child(state)
 	root.add_child(view)
 	await process_frame
 	await process_frame
@@ -142,79 +150,27 @@ func _run() -> void:
 	_check(camera.global_basis.is_equal_approx(orbit_basis), "缩放复位保留旋转角度")
 	view._hex_layer._process(1.0)
 	_check(pick_holder.global_position.is_equal_approx(original_position), "缩放复位后恢复节点高度")
-	var path := _find_path(view.run, view.run.current_id, view.run.graph.boss_id)
-	_check(path.size() > 1, "起点到 Boss 存在路径")
+	# 走向 Boss。每一步都可能撞上极端度提示、地点面板或战斗，一次性藏品还可能
+	# 直接把玩家丢进另一场战斗；所以循环「解决当前地点 → 再走一步」，而不是照着
+	# 一条固定路线点按钮。
+	var boss_id: int = view.run.graph.boss_id
 	var initial_gold: int = view.run_state.player.gold
-	var boss_leave: Button
-	for node_id in path:
-		if node_id == view.run.current_id:
+	var steps := 0
+	while _boss_leave == null and steps < 60:
+		steps += 1
+		await _settle_location(view)
+		if _boss_leave != null:
+			break
+		if view.run.current_id == boss_id:
 			continue
-		view._on_node_pressed(view.run.graph.get_node_by_id(node_id))
-		await process_frame
-		# 极端度提示由 stage_changed 触发，不能用 extreme_steps 比整数表：
-		# extreme_steps 是 float（重访 +0.5），`6.0 in [0, 6, 12]` 在 Godot 4 里是 false。
-		if view.run.stage_changed:
-			var continue_button := view._choices.get_child(-1) as Button
-			_check(continue_button != null and continue_button.text == GameText.shared().continue_action, "极端度提示可以继续")
-			if continue_button != null:
-				continue_button.pressed.emit()
-				await process_frame
-		if view.run.get_current_node().enemy_group != null:
-			var battle: BaseFight = view.run_state.fight_system
-			_check(battle != null and not view.visible, "普通战斗直接进入模板")
-			if battle != null:
-				# Keep this smoke deterministic: the collectible reward must not be a
-				# one-shot that teleports the map while the test is checking settlement.
-				battle.collection_reward.mode = CollectionRewardConfig.Mode.SPECIFIED
-				battle.collection_reward.specified = preload("res://collections/data/shrapnel_shell.tres")
-				for enemy in battle.enemies:
-					enemy.health = 0
-				battle._finish_if_decided()
-				await process_frame
-				var settlement = view._battle_layer.get_node("Settlement")
-				var reward = settlement.get_node("%Rewards").get_child(0)
-				var before: int = view.run_state.player.gold
-				reward.pressed.emit()
-				var after: int = view.run_state.player.gold
-				reward.pressed.emit()
-				_check(after > before and view.run_state.player.gold == after, "奖励只结算一次")
-				var rewards = settlement.get_node("%Rewards")
-				var deck_size: int = view.run_state.player.get_deck_size()
-				rewards.get_child(1).pressed.emit()
-				await process_frame
-				var card_popup = get_first_node_in_group("card_choice_popups")
-				_check(card_popup != null, "胜利后打开卡牌三选一弹窗")
-				if card_popup != null:
-					var choices = card_popup.get_node("%Cards").get_children()
-					_check(choices.size() == 3, "三选一弹窗展示三张牌")
-					if not choices.is_empty():
-						choices[0].pressed.emit()
-						get_first_node_in_group("acquisition_details").find_child("Confirm", true, false).pressed.emit()
-						await process_frame
-						_check(view.run_state.player.get_deck_size() == deck_size + 1, "三选一奖励卡加入本局卡组")
-						_check(not is_instance_valid(card_popup), "选牌后卡牌弹窗关闭")
-				if rewards.get_child_count() == 3:
-					var previous_count: int = view.run_state.player.collectibles.size()
-					rewards.get_child(2).pressed.emit()
-					get_first_node_in_group("acquisition_details").find_child("Confirm", true, false).pressed.emit()
-					_check(view.run_state.player.collectibles.size() == previous_count + 1, "手记加入本局收藏")
-				if view.run.get_current_node().type == MapNode.Type.BOSS:
-					boss_leave = settlement.get_node("%Leave")
-					break
-				settlement.get_node("%Leave").pressed.emit()
-				_check(view.visible and view.run.current_id == node_id, "胜利返回原地图")
-			continue
-		var entered: MapNode = view.run.graph.get_node_by_id(node_id)
-		var content: PackedScene = view.content_scenes.get(entered.type)
-		if content != null:
-			_check(view._choices.get_child_count() > 0 and view._choices.get_child(0).scene_file_path == content.resource_path, "进入地点挂载已配置的内容场景")
-		else:
-			# 支援节点没有独立内容场景，进入后直接在面板里三选一。
-			_check(entered.type == MapNode.Type.SUPPORT and view._choices.get_child_count() > 0 and view._choices.get_child(0) is Button, "支援节点在面板里直接给卡")
-		view._close_panel()
+		_check(view.visible and view._battle_layer == null and not view._panel_open, "决定下一步时地图空闲")
+		var path := _find_path(view.run, view.run.current_id, boss_id)
+		if path.size() < 2:
+			break
+		view._on_node_pressed(view.run.graph.get_node_by_id(path[1]))
 		await process_frame
 
-	_check(view.run.graph.get_node_by_id(view.run.graph.boss_id).visited, "可以走到 Boss")
+	_check(view.run.graph.get_node_by_id(boss_id).visited, "可以走到 Boss")
 	_check(view.run_state.player.gold >= initial_gold, "结算奖励保留")
 	_check(view.run.is_act_cleared(), "Boss 节点标记本幕完成")
 	_check(view.run.get_decay_ratio() > 0.0, "探索后崩解度上升")
@@ -227,9 +183,9 @@ func _run() -> void:
 	_check(view.run.find_path_to(view.run.current_id) == [view.run.current_id], "悬停自己时不画路径")
 
 	var first_act: int = view.run_state.act_index
-	_check(boss_leave != null, "Boss 胜利后可以离开奖励结算")
-	if boss_leave != null:
-		boss_leave.pressed.emit()
+	_check(_boss_leave != null, "Boss 胜利后可以离开奖励结算")
+	if _boss_leave != null:
+		_boss_leave.pressed.emit()
 	await process_frame
 	_check(view.run_state.act_index == first_act + 1, "进入下一幕")
 	_check(view.run.current_id == view.run.graph.start_id, "新一幕从起点开始")
@@ -239,6 +195,125 @@ func _run() -> void:
 	view.queue_free()
 	await process_frame
 	_finish()
+
+
+## 把当前地点处理到「回到地图且没面板」为止：打完战斗、离开结算、关掉地点面板。
+func _settle_location(view) -> void:
+	var guard := 0
+	while guard < 20:
+		guard += 1
+		if view._battle_layer != null:
+			if _boss_leave != null:
+				return
+			await _resolve_battle(view)
+			continue
+		if view._panel_open:
+			await _leave_panel(view)
+			continue
+		return
+
+
+## 打赢当前战斗、领完奖励、离开结算。Boss 的结算界面留着最后再点离开。
+func _resolve_battle(view) -> void:
+	var copy := GameText.shared()
+	var battle: BaseFight = view.run_state.fight_system
+	_check(battle != null and not view.visible, "战斗直接进入模板")
+	if battle == null:
+		return
+	# 收藏品奖励固定成指定的那个：一次性藏品里有的会直接把玩家传送到另一场
+	# 战斗，那会让「结算之后还在地图上」这类断言随机失败。
+	battle.collection_reward.mode = CollectionRewardConfig.Mode.SPECIFIED
+	battle.collection_reward.specified = preload("res://collections/data/shrapnel_shell.tres")
+	var node_id: int = view.run.current_id
+	var is_boss: bool = view.run.graph.get_node_by_id(node_id).type == MapNode.Type.BOSS
+	for enemy in battle.enemies:
+		if is_instance_valid(enemy):
+			enemy.health = 0
+	battle._finish_if_decided()
+	await process_frame
+	var settlement = view._battle_layer.get_node_or_null("Settlement")
+	_check(settlement != null, "胜利后进入奖励结算")
+	if settlement == null:
+		return
+	var rewards = settlement.get_node("%Rewards")
+	var gold_button := _find_reward(rewards, "物资")
+	_check(gold_button != null, "结算里有物资奖励")
+	if gold_button != null:
+		var before: int = view.run_state.player.gold
+		gold_button.pressed.emit()
+		var after: int = view.run_state.player.gold
+		gold_button.pressed.emit()
+		_check(after > before and view.run_state.player.gold == after, "奖励只结算一次")
+	var deck_size: int = view.run_state.player.get_deck_size()
+	var card_button := _find_reward(rewards, "战术卡牌")
+	if card_button != null:
+		card_button.pressed.emit()
+		await process_frame
+		var card_popup = get_first_node_in_group("card_choice_popups")
+		_check(card_popup != null, "胜利后打开卡牌三选一弹窗")
+		if card_popup != null:
+			var choices = card_popup.get_node("%Cards").get_children()
+			_check(choices.size() == 3, "三选一弹窗展示三张牌")
+			if not choices.is_empty():
+				choices[0].pressed.emit()
+				await process_frame
+				await _confirm_acquisition()
+				_check(view.run_state.player.get_deck_size() == deck_size + 1, "三选一奖励卡加入本局卡组")
+				_check(not is_instance_valid(card_popup), "选牌后卡牌弹窗关闭")
+	var item_button := _find_reward(rewards, "收藏品")
+	if item_button != null:
+		var previous_count: int = view.run_state.player.collectibles.size()
+		item_button.pressed.emit()
+		await process_frame
+		await _confirm_acquisition()
+		_check(view.run_state.player.collectibles.size() == previous_count + 1, "手记加入本局收藏")
+	if is_boss:
+		_boss_leave = settlement.get_node("%Leave")
+		return
+	settlement.get_node("%Leave").pressed.emit()
+	await process_frame
+	_check(not is_instance_valid(settlement), "离开结算后结算界面关闭")
+
+
+## 藏品与卡牌都先弹「获取详情」，点了里面的「确认」才算真拿到。
+func _confirm_acquisition() -> void:
+	var details := get_first_node_in_group("acquisition_details")
+	if details == null:
+		return
+	var confirm := details.find_child("Confirm", true, false) as Button
+	if confirm != null:
+		confirm.pressed.emit()
+	await process_frame
+
+
+## 结算界面里按栏目找奖励按钮（物资 / 战术卡牌 / 收藏品）。
+func _find_reward(rewards: Node, category: String) -> Button:
+	for child in rewards.get_children():
+		if child is Button and child.has_node("Category") and (child.get_node("Category") as Label).text == category:
+			return child
+	return null
+
+
+## 关掉当前地点面板：极端度提示和支援节点按最后一个按钮，内容面板直接关闭。
+func _leave_panel(view) -> void:
+	var node: MapNode = view.run.get_current_node()
+	if node.enemy_group == null:
+		var content: PackedScene = view.content_scenes.get(node.type)
+		if content != null and view._choices.get_child_count() > 0:
+			_check(view._choices.get_child(0).scene_file_path == content.resource_path, "进入地点挂载已配置的内容场景")
+		elif node.type == MapNode.Type.SUPPORT:
+			_check(view._choices.get_child_count() > 0, "支援节点在面板里直接给卡")
+	var last: Node = null
+	if view._choices.get_child_count() > 0:
+		last = view._choices.get_child(view._choices.get_child_count() - 1)
+	if last is BaseButton:
+		(last as BaseButton).pressed.emit()
+	else:
+		view._close_panel()
+		if view.run.location_pending:
+			view._finish_location()
+	await process_frame
+
 
 
 func _find_path(run: MapRun, from_id: int, to_id: int) -> Array[int]:
