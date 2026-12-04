@@ -142,7 +142,9 @@ func _enter(step: Step) -> void:
 	_free_plays = 0
 	_costed_plays = 0
 	_targeted_plays = 0
-	_settlement_seen = _settlement_node() != null
+	# 「结算界面出现过」这个标记在进结算这一步时直接当成真：玩家手快、
+	# 轮询还没跑到就把界面关掉的话，[method _settlement_gone] 会永远返回 false，引导就卡死。
+	_settlement_seen = true if step == Step.SETTLEMENT else _settlement_node() != null
 	_apply_gate()
 	_overlay.show_step(
 		_step + 1,
@@ -272,7 +274,12 @@ func _map_highlights() -> Array[Rect2]:
 	var layer: Variant = _map_view.call("get_hex_layer")
 	if layer == null or not layer.has_method("get_node_screen_rect"):
 		return result
+	# 只指前面的地点：地图是连通的，站过的地方也能走回去，
+	# 把「来路」也点亮的话玩家会来回横跳，以为走不动。
+	var current: MapNode = run_state.map.get_current_node()
 	for node in run_state.map.get_reachable_nodes():
+		if current != null and node.column <= current.column:
+			continue
 		var rect: Rect2 = layer.call("get_node_screen_rect", node.id)
 		if rect.size.x > 1.0:
 			_push_rect(result, rect)

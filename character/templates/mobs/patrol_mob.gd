@@ -1,6 +1,6 @@
 extends Enemy
 
-enum Style { MOLD, MIMIC, SPEAR, STORAGE, SPINED, BEAST }
+enum Style { MOLD, MIMIC, SPEAR, STORAGE, SPINED, BEAST, BUD }
 @export var style: Style
 @export var base_attack := 5
 @export var base_guard := 4
@@ -29,6 +29,9 @@ func configure_patrol(attack: int, guard: int, opening_state: int) -> void:
 		Style.STORAGE:
 			_add_action("储护", 0, guard, 1)
 			_add_action("攻击", attack, 0, 0)
+		Style.BUD:
+			# 只会一直轻轻撞一下：引导关用它，让玩家专心看序列，不用猜敌人的花样。
+			_add_action("轻撞", attack, 0, 0)
 		Style.SPINED, Style.BEAST:
 			_add_action("攻击", attack, 0, 1)
 			_add_action("防御", 0, guard, 2)

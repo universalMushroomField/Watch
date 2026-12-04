@@ -11,9 +11,10 @@ const FIRST_GROUP := preload("res://tutorial/encounters/first_battle.tres")
 ## 第 2 场：两个敌人。用来教目标选择和护甲。
 const SECOND_GROUP := preload("res://tutorial/encounters/second_battle.tres")
 
-## 相邻两个地点的顶点横向间距。顶点坐标每 2 个单位对应一个六边形半径，
-## 取 4 时整条线的跨度接近正式地图一盘的总宽度，不会缩在棋盘正中间。
-const VERTEX_STEP := 4
+## 相邻两个地点的顶点横向间距。顶点坐标每 2 个单位对应一个六边形半径。
+## 一个单位约 193 像素宽，取 2 时三个地点分别落在屏幕横向 1/4、1/2、3/4 附近，
+## 全都在 1920 的视野里；取 4 会把第三个地点推到屏幕外（实测 x≈2033）。
+const VERTEX_STEP := 2
 
 
 ## 生成引导关地图：起点 → 第一战 → 第二战。

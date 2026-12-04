@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://character/templates/mobs/patrol_mob.gd" id="mob"]
+[ext_resource type="SpriteFrames" path="res://public/sprites/enemies/normal/puff_cap.tres" id="frames"]
+
+[node name="puff_cap" type="Node2D" node_paths=PackedStringArray("sprite")]
+script = ExtResource("mob")
+style = 6
+character_id = "puff_cap"
+character_name = "伞菌体"
+health = 8
+sprite = NodePath("Sprite")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("frames")
+animation = &"normal"
+autoplay = "normal"

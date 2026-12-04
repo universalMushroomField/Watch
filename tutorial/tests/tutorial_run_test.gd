@@ -140,6 +140,28 @@ func _run() -> void:
 	_check(settlement != null, "打赢之后弹出结算界面")
 	if settlement != null:
 		_check(_has_hole_at(overlay, settlement.get_global_rect().get_center()), "「三选一」这一步高亮圈住结算界面")
+		# 离开结算后回到地图：这一步只能点亮「往前的」地点，否则玩家会被指回起点来回横跳。
+		settlement.departed.emit()
+	await _settle(40)
+	_check(director._step == 6, "离开结算后进到「继续前进」（实际 %d）" % director._step)
+
+	var layer = run.get_node("UI/MapView").call("get_hex_layer")
+	var view_width: float = root.get_visible_rect().size.x
+	var off_screen: Array[int] = []
+	for node in run.map.graph.nodes:
+		var rect: Rect2 = layer.call("get_node_screen_rect", node.id)
+		if rect.end.x > view_width or rect.position.x < 0.0:
+			off_screen.append(node.id)
+	_check(off_screen.is_empty(), "教学图三个地点都在屏幕内（出屏的：%s）" % [off_screen])
+	var forward: MapNode = null
+	for node in run.map.get_reachable_nodes():
+		if node.column > run.map.get_current_node().column:
+			forward = node
+	_check(forward != null, "回到地图后前面还有一场战斗")
+	if forward != null:
+		var holes: Array[Rect2] = overlay._spotlight.get_holes()
+		_check(holes.size() == 1 and holes[0].has_point(layer.call("get_node_screen_rect", forward.id).get_center()),
+			"「继续前进」只点亮往前的那个地点（高亮 %s）" % [holes])
 	_finish()
 
 

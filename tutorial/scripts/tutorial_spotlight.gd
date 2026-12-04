@@ -17,6 +17,9 @@ const OUTLINE := Color(1.0, 0.84, 0.35, 0.5)
 const OUTLINE_WIDTH := 2.0
 ## 高亮外扩的像素，让边框不贴死在控件边上。
 const PADDING := 4.0
+## 高亮区里铺一层极淡的金色。各区域的底色并不一样（手牌是青绿面板、序列条压在近黑
+## 战场上），只压暗周边的话两块高亮看起来是两种颜色；铺同一层淡色，它们才像同一种标记。
+const TINT := Color(1.0, 0.84, 0.35, 0.1)
 
 var _holes: Array[Rect2] = []
 var _outlines: Array[Rect2] = []
@@ -112,6 +115,7 @@ func _draw() -> void:
 	for rect in get_dim_rects():
 		draw_rect(rect, DIM)
 	for rect in _clipped_holes():
+		draw_rect(rect, TINT)
 		draw_rect(rect, BORDER, false, BORDER_WIDTH)
 	for rect in get_outlines():
 		draw_rect(rect, OUTLINE, false, OUTLINE_WIDTH)
