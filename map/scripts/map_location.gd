@@ -13,7 +13,7 @@ enum State {
 	REACHABLE,
 	## 已经走过，本类型色让位给统一的「走过了」色。
 	VISITED,
-	## 玩家此刻所在的位置，色板里唯一的高饱和红，外加旋转虚线环。
+	## 玩家此刻所在的位置，色板里唯一的高饱和红，上方有指向节点的箭头。
 	CURRENT,
 }
 
@@ -131,12 +131,7 @@ func _apply_highlight(next_state: State, hovered: bool) -> void:
 	if highlight == null:
 		return
 	if next_state == State.CURRENT:
-		# 红底上的环用标签的近白色，否则红环套红字会糊成一片。
-		highlight.apply(
-			MapHighlight.Kind.CURRENT,
-			ArtPalette.color(ArtPalette.NODE_CURRENT),
-			ArtPalette.color(ArtPalette.NODE_CURRENT_LABEL)
-		)
+		highlight.apply(MapHighlight.Kind.CURRENT, ArtPalette.color(ArtPalette.NODE_CURRENT_LABEL))
 		return
 	if next_state == State.REACHABLE:
 		if hovered:

@@ -1,7 +1,3 @@
-## 节点标记：一块始终朝向相机的贴片，由 [code]node_highlight.gdshader[/code] 画环。
-##
-## 三种形态：可前往的细环、悬停的粗环、玩家所在节点的实心圆底 + 旋转虚线环。形态参数集中在
-## [constant KIND_STYLE]，颜色由 [MapLocation] 按节点状态传入；呼吸脉冲与虚线旋转在着色器里用 TIME 算。
 class_name MapHighlight
 extends MeshInstance3D
 
@@ -11,7 +7,7 @@ enum Kind {
 	REACHABLE,
 	## 鼠标指向的节点：更粗、更亮的环。
 	HOVER,
-	## 玩家所在节点：实心圆底 + 旋转虚线圈，标签换成白色压在上面。
+	## 玩家所在节点：节点上方的向下箭头。
 	CURRENT,
 }
 
@@ -44,19 +40,7 @@ const KIND_STYLE := {
 		"pulse_amount": 0.05,
 		"pulse_alpha": 0.3,
 	},
-	Kind.CURRENT: {
-		"ring_radius": 0.508,
-		"ring_width": 0.042,
-		"inner_ring_radius": 0.0,
-		"inner_ring_width": 0.0,
-		"disc_radius": 0.4375,
-		"disc_feather": 0.02,
-		"dash_count": 8.0,
-		"dash_speed": 0.16,
-		"pulse_speed": 3.0,
-		"pulse_amount": 0.03,
-		"pulse_alpha": 0.25,
-	},
+
 }
 
 ## 当前形态。
@@ -74,7 +58,8 @@ func apply(next_kind: Kind, color: Color, stroke_color: Color = Color.TRANSPAREN
 	if material == null:
 		return
 	kind = next_kind
-	var style: Dictionary = KIND_STYLE[next_kind]
+	material.set_shader_parameter("current_arrow", next_kind == Kind.CURRENT)
+	var style: Dictionary = KIND_STYLE.get(next_kind, {})
 	for uniform in style:
 		material.set_shader_parameter(uniform, style[uniform])
 	material.set_shader_parameter("fill_color", color if stroke_color.a <= 0.0 else stroke_color)
