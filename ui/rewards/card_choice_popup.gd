@@ -18,6 +18,7 @@ const CARD_SCALE := 1.5
 
 var _buttons: Array[Button] = []
 var _preview_acquisition := true
+var _cancellable := true
 var _locked := false
 var _previous_focus: Control
 
@@ -32,14 +33,17 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel") and _cancellable:
 		_cancel_choice()
 		get_viewport().set_input_as_handled()
 
 
 ## 展示 [param cards]；[param title] 为弹窗标题。重复调用会清空上一批卡牌。
-func present(cards: Array[CardData], title := "选择一张牌", preview_acquisition := true) -> void:
+## [param cancellable] 为 false 时隐藏返回按钮并禁用 Esc/点暗幕取消，必须选择一张。
+func present(cards: Array[CardData], title := "选择一张牌", preview_acquisition := true, cancellable := true) -> void:
 	_preview_acquisition = preview_acquisition
+	_cancellable = cancellable
+	_cancel_button.visible = cancellable
 	_previous_focus = get_viewport().gui_get_focus_owner()
 	_locked = false
 	_title.text = title
@@ -84,13 +88,13 @@ func _on_card_pressed(card: CardData) -> void:
 
 
 func _on_dim_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+	if _cancellable and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		_dim.accept_event()
 		_cancel_choice()
 
 
 func _cancel_choice() -> void:
-	if _locked:
+	if _locked or not _cancellable:
 		return
 	_locked = true
 	canceled.emit()

@@ -3,8 +3,6 @@ extends VBoxContainer
 signal closed
 enum Kind { REMOVE, UPGRADE, THORNS, AIRDROP, SUPPLY, BLOOD }
 const EVENTS := preload("res://map/res/data/events/proposal_events.json")
-const GOOD_DROP := preload("res://cards/templates/character_a/card_tres/A1.tres")
-const BAD_DROP := preload("res://map/res/data/events/crystal_residue.tres")
 const CARD_CHOICE := preload("res://ui/rewards/card_choice_popup.tscn")
 
 var player: RunPlayerState
@@ -12,7 +10,6 @@ var rng := RandomNumberGenerator.new()
 var entry: Dictionary
 var resolved := false
 var _choice_open := false
-var _drop_card: CardData
 
 func present(state: RunPlayerState, encounter_seed: int) -> String:
 	player = state
@@ -29,7 +26,7 @@ func present(state: RunPlayerState, encounter_seed: int) -> String:
 		Kind.THORNS:
 			_action("穿过荆棘（失去 1 生命，最低保留 1）", _thorns)
 		Kind.AIRDROP:
-			_action("打开空投箱（75% 物资，25% 污染）", _airdrop)
+			_action("打开空投箱（随机 2 级牌）", _airdrop)
 			_action("直接绕过", _finish.bind("你们没有碰空投箱，继续前进。"))
 		Kind.BLOOD:
 			var accept := _action("接受交易（获得 12 晶珀，50% 失去 2 生命）", _blood)
@@ -143,18 +140,33 @@ func _thorns() -> void:
 	_finish("穿过荆棘，失去 %d 生命。" % lost)
 
 func _airdrop() -> void:
-	if _drop_card == null:
-		_drop_card = GOOD_DROP if rng.randf() < 0.75 else BAD_DROP
-	preload("res://ui/rewards/acquisition_detail.gd").present(self, _drop_card, _take_drop)
+	if _choice_open:
+		return
+	var pool: Array[CardData] = []
+	for card in player.deck.reward_pool:
+		if card != null and card.level == 2 and not pool.has(card):
+			pool.append(card)
+	if pool.is_empty():
+		_finish("空投箱里没有可用的 2 级牌。")
+		return
+	var cards: Array[CardData] = []
+	while cards.size() < mini(3, pool.size()):
+		var index := rng.randi_range(0, pool.size() - 1)
+		cards.append(pool[index])
+		pool.remove_at(index)
+	var popup := CARD_CHOICE.instantiate()
+	var tree := get_tree()
+	var host: Node = tree.current_scene if tree.current_scene != null else tree.root
+	host.add_child(popup)
+	_choice_open = true
+	popup.canceled.connect(func() -> void: _choice_open = false)
+	popup.chosen.connect(func(card: CardData) -> void:
+		_choice_open = false
+		player.add_card(card)
+		_finish("你们从空投箱里找到了「%s」，加入牌组。" % card.display_name))
+	# 打开箱子就是领取决定：不提供返回按钮，点击卡牌直接领取。
+	popup.present(cards, "空投箱：选择一张 2 级牌", false, false)
 
-
-func _take_drop() -> void:
-	var card := _drop_card
-	var good := card == GOOD_DROP
-	player.add_card(card)
-	var parts := str(entry.branch).split("坏结果：")
-	var story := parts[0].trim_prefix("好结果：") if good else parts[1]
-	_finish("%s\n加入牌组：%s。" % [story, card.display_name])
 
 func _blood() -> void:
 	var loss := player.lose_health(2) if rng.randf() < 0.5 else 0

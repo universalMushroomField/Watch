@@ -98,6 +98,27 @@ func _run() -> void:
 	air_event.queue_free()
 	await process_frame
 
+
+	var air_drop_event = EVENT_SCENE.instantiate()
+	root.add_child(air_drop_event)
+	air_drop_event.player = player
+	var before_air := player.get_deck_size()
+	air_drop_event._airdrop()
+	await process_frame
+	var air_popup = get_first_node_in_group("card_choice_popups")
+	_check(air_popup != null, "空投箱打开 2 级牌选择")
+	if air_popup != null:
+		_check(not (air_popup.get_node("%Cancel") as Button).visible, "空投箱选择不能返回")
+		var air_cards = air_popup.get_node("%Cards").get_children()
+		_check(air_cards.size() > 0, "空投箱提供 2 级牌")
+		if not air_cards.is_empty():
+			air_cards[0].pressed.emit()
+			await process_frame
+	_check(player.get_deck_size() == before_air + 1, "空投箱领取一张牌")
+	_check(air_drop_event.resolved, "空投箱领取后完成")
+	air_drop_event.queue_free()
+	await process_frame
+
 	_finish()
 
 
