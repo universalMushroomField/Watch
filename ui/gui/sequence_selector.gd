@@ -142,21 +142,12 @@ func _symbol_icon(symbol: CardSequence.Symbol) -> AtlasTexture:
 
 
 func _outline(button: Button, color: Color) -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = ArtPalette.color(31)
-	style.border_color = color
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(5)
-	# focus 也要盖：默认的焦点框会把描边颜色吃掉。
-	for name in ["normal", "hover", "pressed", "disabled", "focus"]:
-		button.add_theme_stylebox_override(name, style)
-	button.add_theme_color_override("font_disabled_color", color)
+	# 不再画方形描边框；只用一个轻量色偏提示选中/可用的符号。
+	button.modulate = color
 
 
 func _clear_outline(button: Button) -> void:
-	for name in ["normal", "hover", "pressed", "disabled", "focus"]:
-		button.remove_theme_stylebox_override(name)
-	button.remove_theme_color_override("font_disabled_color")
+	button.modulate = Color.WHITE
 
 
 ## 「序列为空」的提示不留在树里：留在树里会占掉按钮的位置。

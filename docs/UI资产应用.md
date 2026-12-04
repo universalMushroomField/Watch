@@ -27,6 +27,10 @@
 | `toggle.png` | 设置开关 | 生成 `ui_small/toggle_small.png`（88×23，两态）用于 CheckButton |
 | `checkbox.png` | 设置复选框 | 生成 `ui_small/checkbox_small.png`（36×18，两态）用于 CheckBox |
 
+## 选中与悬停
+
+全局 Button 的 `focus` 样式已清空，不再绘制黄色方形焦点框；商店/奖励/藏品的 hover glow 资源也改为空 StyleBox，只保留内容抬升/色偏。序列符号不再画方形描边，只用颜色提示选中与可用。引导遮罩只保留压暗和高亮洞，不画黄色框或金色覆盖层。
+
 ## 地图图标映射
 
 `map_icons.png` 八格顺序固定，`MapLocation._icon_index()` 按下表映射：
