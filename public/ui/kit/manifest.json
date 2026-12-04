@@ -1,0 +1,325 @@
+[
+ {
+  "file": "btn_primary.png",
+  "size": [
+   1336,
+   116
+  ],
+  "cells": 4,
+  "cell": [
+   334,
+   116
+  ],
+  "mode": "states"
+ },
+ {
+  "file": "btn_secondary.png",
+  "size": [
+   1340,
+   126
+  ],
+  "cells": 4,
+  "cell": [
+   335,
+   126
+  ],
+  "mode": "states"
+ },
+ {
+  "file": "btn_danger.png",
+  "size": [
+   948,
+   109
+  ],
+  "cells": 4,
+  "cell": [
+   237,
+   109
+  ],
+  "mode": "states"
+ },
+ {
+  "file": "btn_ghost.png",
+  "size": [
+   1176,
+   100
+  ],
+  "cells": 4,
+  "cell": [
+   294,
+   100
+  ],
+  "mode": "states"
+ },
+ {
+  "file": "btn_endturn.png",
+  "size": [
+   960,
+   121
+  ],
+  "cells": 4,
+  "cell": [
+   240,
+   121
+  ],
+  "mode": "states"
+ },
+ {
+  "file": "ic_close.png",
+  "size": [
+   1228,
+   316
+  ],
+  "cells": 4,
+  "cell": [
+   307,
+   316
+  ],
+  "mode": "states"
+ },
+ {
+  "file": "ic_back.png",
+  "size": [
+   940,
+   237
+  ],
+  "cells": 4,
+  "cell": [
+   235,
+   237
+  ],
+  "mode": "states"
+ },
+ {
+  "file": "ic_settings.png",
+  "size": [
+   972,
+   246
+  ],
+  "cells": 4,
+  "cell": [
+   243,
+   246
+  ],
+  "mode": "states"
+ },
+ {
+  "file": "ic_piles.png",
+  "size": [
+   963,
+   347
+  ],
+  "cells": 3,
+  "cell": [
+   321,
+   347
+  ],
+  "mode": "states"
+ },
+ {
+  "file": "toggle.png",
+  "size": [
+   892,
+   232
+  ],
+  "cells": 2,
+  "cell": [
+   446,
+   232
+  ],
+  "mode": "states"
+ },
+ {
+  "file": "checkbox.png",
+  "size": [
+   756,
+   378
+  ],
+  "cells": 2,
+  "cell": [
+   378,
+   378
+  ],
+  "mode": "states"
+ },
+ {
+  "file": "tab.png",
+  "size": [
+   954,
+   188
+  ],
+  "cells": 2,
+  "cell": [
+   477,
+   188
+  ],
+  "mode": "states"
+ },
+ {
+  "file": "seq_symbols.png",
+  "size": [
+   924,
+   328
+  ],
+  "cells": 4,
+  "cell": [
+   231,
+   328
+  ],
+  "mode": "states"
+ },
+ {
+  "file": "map_icons.png",
+  "size": [
+   1880,
+   260
+  ],
+  "cells": 8,
+  "cell": [
+   235,
+   260
+  ],
+  "mode": "states"
+ },
+ {
+  "file": "seq_bar.png",
+  "size": [
+   1386,
+   269
+  ],
+  "mode": "nine"
+ },
+ {
+  "file": "cardslot.png",
+  "size": [
+   860,
+   1140
+  ],
+  "mode": "nine"
+ },
+ {
+  "file": "stage_bar.png",
+  "size": [
+   1007,
+   112
+  ],
+  "mode": "nine"
+ },
+ {
+  "file": "result_stamp.png",
+  "size": [
+   450,
+   464
+  ],
+  "mode": "nine"
+ },
+ {
+  "file": "result_panel.png",
+  "size": [
+   952,
+   358
+  ],
+  "mode": "nine"
+ },
+ {
+  "file": "hp.png",
+  "size": [
+   960,
+   149
+  ],
+  "mode": "single"
+ },
+ {
+  "file": "ap.png",
+  "size": [
+   960,
+   149
+  ],
+  "mode": "single"
+ },
+ {
+  "file": "slider_track.png",
+  "size": [
+   1086,
+   108
+  ],
+  "mode": "single"
+ },
+ {
+  "file": "slider_knob.png",
+  "size": [
+   186,
+   185
+  ],
+  "mode": "single"
+ },
+ {
+  "file": "guide_corners.png",
+  "size": [
+   700,
+   170
+  ],
+  "cells": 4,
+  "cell": [
+   175,
+   170
+  ],
+  "mode": "states"
+ },
+ {
+  "file": "guide_arrow.png",
+  "size": [
+   200,
+   234
+  ],
+  "mode": "single"
+ },
+ {
+  "file": "cursor_1.png",
+  "size": [
+   39,
+   66
+  ],
+  "mode": "single"
+ },
+ {
+  "file": "cursor_2.png",
+  "size": [
+   44,
+   71
+  ],
+  "mode": "single"
+ },
+ {
+  "file": "panel_main.png",
+  "size": [
+   901,
+   905
+  ],
+  "mode": "nine"
+ },
+ {
+  "file": "panel_sub.png",
+  "size": [
+   802,
+   802
+  ],
+  "mode": "nine"
+ },
+ {
+  "file": "dialog.png",
+  "size": [
+   940,
+   671
+  ],
+  "mode": "nine"
+ },
+ {
+  "file": "toast.png",
+  "size": [
+   1394,
+   296
+  ],
+  "mode": "nine"
+ }
+]
