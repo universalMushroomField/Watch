@@ -9,6 +9,30 @@ signal drag_ended
 const UP := &"card_animation/card_up_move"
 const DOWN := &"card_animation/card_down_move"
 
+const CARD_ART := {
+	&"attack": preload("res://cards/art/ill_attack.png"),
+	&"defense": preload("res://cards/art/ill_defend.png"),
+	&"A1": preload("res://cards/art/ill_break.png"),
+	&"A1p": preload("res://cards/art/ill_sweep.png"),
+	&"A2": preload("res://cards/art/ill_guard.png"),
+	&"A2p": preload("res://cards/art/ill_parry.png"),
+	&"A3": preload("res://cards/art/ill_convert.png"),
+	&"A4": preload("res://cards/art/ill_prep.png"),
+	&"A5": preload("res://cards/art/ill_flex.png"),
+	&"crystal_residue": preload("res://cards/art/ill_empty.png"),
+}
+const CARD_FRAMES := {
+	"common": preload("res://cards/art/frame_common.png"),
+	"uncommon": preload("res://cards/art/frame_uncommon.png"),
+	"rare": preload("res://cards/art/frame_rare.png"),
+	"curse": preload("res://cards/art/frame_curse.png"),
+}
+const CARD_GEMS := {
+	"attack": preload("res://cards/art/gem_attack.png"),
+	"defend": preload("res://cards/art/gem_defend.png"),
+	"special": preload("res://cards/art/gem_special.png"),
+}
+
 @onready var artwork: Control = $Artwork
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 
@@ -68,17 +92,41 @@ func show_card(card: CardData) -> void:
 		$Artwork/ArtFrame/ArtTexture.texture = null
 		$Artwork/ArtFrame/ArtTexture.hide()
 		$Artwork/ArtFrame/ArtGlyph.text = ""
+		$Artwork/CardFrame.texture = CARD_FRAMES["common"]
+		$Artwork/CardGem.texture = CARD_GEMS["special"]
 		tooltip_text = ""
 		return
 	$Artwork/CardName.text = card.display_name
 	$Artwork/Description.text = card.description
-	$Artwork/ArtFrame/ArtTexture.texture = card.art
-	$Artwork/ArtFrame/ArtTexture.visible = card.art != null
-	$Artwork/ArtFrame/ArtGlyph.visible = card.art == null
+	var art: Texture2D = card.art if card.art != null else CARD_ART.get(card.id)
+	$Artwork/ArtFrame/ArtTexture.texture = art
+	$Artwork/ArtFrame/ArtTexture.visible = art != null
+	$Artwork/ArtFrame/ArtGlyph.visible = art == null
 	$Artwork/ArtFrame/ArtGlyph.text = _kind_glyph(card.kind)
 	$Artwork/ArtFrame/ArtGlyph.add_theme_color_override("font_color", _kind_color(card.kind))
+	$Artwork/CardFrame.texture = _frame_for(card)
+	$Artwork/CardGem.texture = _gem_for(card.kind)
 	tooltip_text = card.display_name + "\n" + card.description
 	mouse_filter = Control.MOUSE_FILTER_PASS
+
+
+func _frame_for(card: CardData) -> Texture2D:
+	if String(card.id) == "crystal_residue":
+		return CARD_FRAMES["curse"]
+	if card.level >= 3:
+		return CARD_FRAMES["rare"]
+	if card.level == 2:
+		return CARD_FRAMES["uncommon"]
+	return CARD_FRAMES["common"]
+
+
+func _gem_for(kind: CardData.Kind) -> Texture2D:
+	match kind:
+		CardData.Kind.RED:
+			return CARD_GEMS["attack"]
+		CardData.Kind.BLUE:
+			return CARD_GEMS["defend"]
+	return CARD_GEMS["special"]
 
 
 func _kind_glyph(kind: CardData.Kind) -> String:

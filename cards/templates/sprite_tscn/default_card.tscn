@@ -5,6 +5,10 @@
 [ext_resource type="AnimationLibrary" path="res://public/animations/cards/card_reset_library.tres" id="AnimationLibrary_j5bbo"]
 [ext_resource type="StyleBox" path="res://public/ui/cards/art_frame.tres" id="ArtFrameStyle"]
 [ext_resource type="StyleBox" path="res://public/ui/cards/card_face.tres" id="CardFace"]
+[ext_resource type="Texture2D" path="res://cards/art/frame_common.png" id="CardFrame"]
+[ext_resource type="Texture2D" path="res://cards/art/gem_special.png" id="CardGem"]
+
+[sub_resource type="StyleBoxEmpty" id="EmptyPanel"]
 
 [node name="DefaultCardSprite" type="Control" unique_id=473818863]
 z_index = 1
@@ -21,7 +25,20 @@ layout_mode = 1
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("CardFace")
+theme_override_styles/panel = SubResource("EmptyPanel")
+
+[node name="CardFrame" type="TextureRect" parent="Artwork" unique_id=1963742864]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("CardFrame")
+expand_mode = 1
+stretch_mode = 0
+texture_filter = 1
 
 [node name="CardName" type="Label" parent="Artwork" unique_id=1814081258]
 layout_mode = 1
@@ -55,6 +72,18 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
+
+[node name="CardGem" type="TextureRect" parent="Artwork" unique_id=1103472582]
+layout_mode = 1
+anchor_left = 0.78125
+anchor_top = 0.583333
+anchor_right = 0.90625
+anchor_bottom = 0.666667
+mouse_filter = 2
+texture = ExtResource("CardGem")
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 1
 
 [node name="ArtGlyph" type="Label" parent="Artwork/ArtFrame" unique_id=1537192894]
 layout_mode = 1
