@@ -12,7 +12,14 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var cards: Array[CardData] = [_card("破阵", "造成 5 点伤害。"), _card("固守", "获得 5 点护甲。"), _card("整备", "抽两张牌。")]
+	var cards: Array[CardData] = [
+		_card("破阵", "造成 5 点伤害。"),
+		_card("固守", "获得 5 点护甲。"),
+		_card("整备", "抽两张牌。"),
+		_card("横扫", "对所有敌人造成 2 点伤害。"),
+		_card("卸力", "抵消下一次伤害。"),
+		_card("灵活", "生成一个易符号。"),
+	]
 	var popup = POPUP.instantiate()
 	root.add_child(popup)
 	popup.present(cards, "选择一张牌")
@@ -21,9 +28,13 @@ func _run() -> void:
 	_check(popup.visible, "弹窗显示")
 	_check((popup.get_node("%Title") as Label).text == "选择一张牌", "弹窗标题正确")
 	var choices = popup.get_node("%Cards").get_children()
-	_check(choices.size() == 3, "弹窗展示三张牌")
+	_check(choices.size() == 6, "弹窗展示六张牌")
+	var viewport_width: float = popup.get_viewport().get_visible_rect().size.x
+	var last_rect: Rect2 = choices[5].get_global_rect()
+	_check(last_rect.end.x <= viewport_width, "六张牌全部落在屏幕内")
 	await create_timer(0.4).timeout
-	_check(choices[0].has_focus() and choices[0].glow.modulate.a > 0.95, "焦点卡牌显示发光边框")
+	_check(not choices[0].has_focus(), "不默认选中第一张")
+	_check((popup.get_node("%Cancel") as Button).has_focus(), "默认聚焦取消而不是第一张卡")
 	var move := InputEventMouseMotion.new()
 	move.position = choices[1].get_global_rect().get_center()
 	root.push_input(move, true)
