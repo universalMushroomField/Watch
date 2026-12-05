@@ -1,8 +1,12 @@
-[gd_resource type="Resource" format=3]
-[ext_resource type="Script" path="res://cards/scripts/card_data.gd" id="card"]
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://dxijnyjlq310d"]
+
+[ext_resource type="Script" uid="uid://bffkkoks4odyo" path="res://effect/effect.gd" id="1_2083k"]
+[ext_resource type="Script" uid="uid://sspp6hiu7tk5" path="res://cards/scripts/card_data.gd" id="card"]
+
 [resource]
 script = ExtResource("card")
 id = &"crystal_residue"
+level = 1
 display_name = "污染结晶"
-display_note = "占用一张手牌与一次抽牌；没有效果，打出后本场除外。"
+description = "占用一次抽牌。打出后本场除外。"
 exhaust_on_play = true

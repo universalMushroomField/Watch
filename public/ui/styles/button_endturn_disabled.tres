@@ -1,6 +1,6 @@
-[gd_resource type="StyleBoxTexture" format=3]
+[gd_resource type="StyleBoxTexture" format=3 uid="uid://dgxgltc33hvj8"]
 
-[ext_resource type="Texture2D" path="res://public/ui/kit/btn_endturn_fix.png" id="tex"]
+[ext_resource type="Texture2D" uid="uid://cggbfn0eddv53" path="res://public/ui/kit/btn_endturn_fix.png" id="tex"]
 
 [resource]
 content_margin_left = 12.0

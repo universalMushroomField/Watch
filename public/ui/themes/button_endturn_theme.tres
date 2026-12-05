@@ -1,14 +1,14 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://ddxudvsl8hbff"]
 
-[ext_resource type="StyleBox" path="res://public/ui/styles/button_endturn_normal.tres" id="normal"]
-[ext_resource type="StyleBox" path="res://public/ui/styles/button_endturn_hover.tres" id="hover"]
-[ext_resource type="StyleBox" path="res://public/ui/styles/button_endturn_pressed.tres" id="pressed"]
-[ext_resource type="StyleBox" path="res://public/ui/styles/button_endturn_disabled.tres" id="disabled"]
-[ext_resource type="StyleBox" path="res://public/ui/styles/button_endturn_focus.tres" id="focus"]
+[ext_resource type="StyleBox" uid="uid://dgxgltc33hvj8" path="res://public/ui/styles/button_endturn_disabled.tres" id="disabled"]
+[ext_resource type="StyleBox" uid="uid://ceefxyph33t8k" path="res://public/ui/styles/button_endturn_focus.tres" id="focus"]
+[ext_resource type="StyleBox" uid="uid://ddcfh43nobcb1" path="res://public/ui/styles/button_endturn_hover.tres" id="hover"]
+[ext_resource type="StyleBox" uid="uid://c2fxap88j4mbu" path="res://public/ui/styles/button_endturn_normal.tres" id="normal"]
+[ext_resource type="StyleBox" uid="uid://lnk6ole07rei" path="res://public/ui/styles/button_endturn_pressed.tres" id="pressed"]
 
 [resource]
-Button/styles/normal = ExtResource("normal")
-Button/styles/hover = ExtResource("hover")
-Button/styles/pressed = ExtResource("pressed")
 Button/styles/disabled = ExtResource("disabled")
 Button/styles/focus = ExtResource("focus")
+Button/styles/hover = ExtResource("hover")
+Button/styles/normal = ExtResource("normal")
+Button/styles/pressed = ExtResource("pressed")

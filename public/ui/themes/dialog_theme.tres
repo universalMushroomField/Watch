@@ -1,6 +1,6 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://02mnmflmin75"]
 
-[ext_resource type="StyleBox" path="res://public/ui/styles/dialog.tres" id="dialog"]
+[ext_resource type="StyleBox" uid="uid://bg4gioga82u4s" path="res://public/ui/styles/dialog.tres" id="dialog"]
 
 [resource]
 PanelContainer/styles/panel = ExtResource("dialog")
