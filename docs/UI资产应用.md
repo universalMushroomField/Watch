@@ -1,63 +1,79 @@
 # UI 资产应用
 
-> 资产来源：`public/ui/kit/`，由 `3def21f art: 新增 UI 套件 31 项` 引入。
-> 切割表、九宫格边距和多态格位置见 `public/ui/kit/README.md` 与 `manifest.json`。
-> 相关：`docs/地图系统.md`、`docs/收藏品设计.md`、`docs/战斗系统.md`
+> 资产来源：`public/ui/kit/` 的 fix 版本。旧版 UI 贴图已移除，代码只引用 `*_fix` 资源。
+> fix 资产为低分辨率像素图，统一使用最近邻过滤，不烘焙 mipmap。
 
 ## 已接入
 
-| 资产 | 应用位置 | 用法 |
+| 资产 | 尺寸/切法 | 应用位置 |
 | --- | --- | --- |
-| `btn_primary.png` | 全局主题 | `main_theme.tres` 的 Button 四态 StyleBoxTexture |
-| `btn_secondary.png` | 取消 / 返回类按钮 | `SecondaryButton` 主题变体 |
-| `btn_danger.png` | 退出、返回主菜单 | `DangerButton` 主题变体 |
-| `btn_ghost.png` | 关闭牌堆等轻量按钮 | `GhostButton` 主题变体 |
-| `btn_endturn.png` | 战斗「结束回合」 | `fighting_gui.tscn` 三态 StyleBoxTexture |
-| `panel_main.png` | 全局 PanelContainer | 主题面板 StyleBoxTexture；不覆盖普通 Panel/卡面 |
-| `dialog.png` | 藏品/卡牌详情弹窗 | `acquisition_detail.gd` 动态 StyleBoxTexture |
-| `cardslot.png` | 战斗奖励卡位 | `reward_button.tscn` 背景 |
-| `map_icons.png` | 地图节点类型图标 | `map_location.gd` 的 AtlasTexture + Sprite3D；替换原单字 Label3D |
-| `seq_symbols.png` | 战斗序列符号 | `sequence_selector.gd` 的 AtlasTexture 按钮图标 |
-| `ic_close.png` | 牌堆关闭按钮 | `fighting_gui.gd` 动态 AtlasTexture |
-| `ic_back.png` | 弹窗返回按钮 | `acquisition_detail.gd` 动态 AtlasTexture |
-| `ic_piles.png` | 抽牌堆 / 弃牌堆 / 除外区 | `fighting_gui.gd` 动态 AtlasTexture |
-| `ic_settings.png` | 主菜单、暂停菜单「设置」 | 两个菜单脚本动态 AtlasTexture |
-| `slider_track.png` | 设置滑条轨道 | 全局主题 HSlider StyleBoxTexture |
-| `slider_knob.png` | 设置滑条手柄 | 生成 `ui_small/slider_knob_small.png`（18×18）用于 HSlider 图标 |
-| `toggle.png` | 设置开关 | 生成 `ui_small/toggle_small.png`（88×23，两态）用于 CheckButton |
-| `checkbox.png` | 设置复选框 | 生成 `ui_small/checkbox_small.png`（36×18，两态）用于 CheckBox |
+| `btn_primary_fix.png` | 128×16，4 态 ×32×16 | 全局主按钮；`main_theme.tres` |
+| `btn_secondary_fix.png` | 128×16，4 态 ×32×16 | 取消/返回按钮 |
+| `btn_danger_fix.png` | 128×16，4 态 ×32×16 | 退出/返回主菜单 |
+| `btn_ghost_fix.png` | 128×16，4 态 ×32×16 | 轻量关闭按钮 |
+| `btn_endturn_fix.png` | 128×16，4 态 ×32×16 | 战斗「结束回合」 |
+| `panel_main_fix.png` | 640×640 | 全局 PanelContainer |
+| `dialog_fix.png` | 64×48 | 藏品/卡牌详情弹窗 |
+| `cardslot_fix.png` | 32×48 | 战斗奖励卡位 |
+| `hp_fix.png` | 64×16 | 生命条外框 |
+| `map_icons_fix.png` | 1280×160，8 格 ×160×160 | 地图节点类型图标 |
+| `seq_symbols_fix.png` | 64×16，4 格 ×16×16 | 序列符号 |
+| `seq_bar_fix_3_frame.png` | 120×40，3 格 ×40×40 | 序列左端 / 中间 / 右端底图 |
+| `single_seq_container_fix.png` | 32×32 | 单个序列符号容器 |
+| `guide_corners_fix.png` | 576×48，12 帧 ×48×48 | 可前往节点的动态四角指引 |
+| `cursors_fix.png` | 32×16，2 帧 ×16×16 | 全局两帧像素光标 |
+| `ic-back_fix.png` | 640×160，4 态 ×160×160 | 弹窗返回 |
+| `ic-close_fix.png` | 640×160，4 态 ×160×160 | 牌堆关闭 |
+| `ic-piles_fix.png` | 640×160，3 格 ×160×160 | 抽牌堆 / 弃牌堆 / 除外区 |
+| `slider_track_fix.png` | 128×16 | 设置滑条轨道 |
+| `slider_knob_fix.png` | 16×16 | 设置滑条手柄 |
+| `toggle_fix.png` | 64×16，2 格 ×32×16 | 设置开关 |
+| `checkbox_fix.png` | 32×16，2 格 ×16×16 | 设置复选框 |
+| `ic-settings_fix.png` | 972×246，4 态 ×243×246 | 设置按钮 |
 
-## 地图图标映射
+## 地图八格顺序
 
-`map_icons.png` 八格顺序固定，`MapLocation._icon_index()` 按下表映射：
+`map_icons_fix.png` 的格子顺序是：
 
-| 格 | 类型 | MapNode.Type |
-| --- | --- | --- |
-| 0 | 战斗 | BATTLE |
-| 1 | 首领 | BOSS |
-| 2 | 精英 | ELITE |
-| 3 | 事件 | EVENT |
-| 4 | 枢纽 | HUB |
-| 5 | 休息 | REST |
-| 6 | 商店 | SHOP |
-| 7 | 起点 | START |
+| 格 | 类型 |
+| --- | --- |
+| 0 | 战斗 |
+| 1 | 枢纽 |
+| 2 | 首领 |
+| 3 | 休息 |
+| 4 | 精英 |
+| 5 | 商店 |
+| 6 | 事件 |
+| 7 | 起点 |
 
-图标用 `Sprite3D` billboard 朝向相机，`no_depth_test`、最近邻过滤；节点状态色仍通过
-`modulate` 叠加，所以「可前往 / 已访问 / 当前」的颜色规则不变。
+`MapLocation._icon_index()` 按此顺序映射；图标使用 `Sprite3D` billboard、最近邻和状态色。
+图标点击范围来自 `MapLocation.get_icon_screen_rect()` 的 AABB 投影矩形。
 
-## 暂未接入
+## 序列
 
-以下资产已导入但还没有对应控件，留给后续界面：
+`SequenceSelector` 不再把整张多态条当作按钮背景，而是拆成：
 
-- `ap.png`：护甲条；
-- `hp.png`：当前生命条只有 88×20，九宫格会压坏 960×149 的边框，暂用纯色 StyleBox，待放大生命条后接入；
-- `cursor_1.png` / `cursor_2.png`：自定义光标；
-- `guide_arrow.png` / `guide_corners.png`：引导高亮；
-- `panel_sub.png`：次级面板 / 卡槽；
-- `result_panel.png` / `result_stamp.png`：结算面板与评级印章；
-- `seq_bar.png`：序列底板（当前序列用 HBox + 符号图标，避免拉伸后六格错位）；
-- `stage_bar.png`：极端度六格条；
-- `tab.png`：页签；
-- `toast.png`：提示条。
+- 每个符号一个 `TextureRect` 底板：第一个用左端帧，最后一个用右端帧，中间用中间帧；
+- 一个 `single_seq_container_fix.png` 容器叠加；
+- 一个 `seq_symbols_fix.png` 符号叠加。
 
-新增控件接入时优先复用 `public/ui/main_theme.tres` 的四态 StyleBoxTexture，不要在每个场景重复写边距。
+符号本身仍由 `Button` 承担点击和键盘焦点。
+
+## 引导角框
+
+`GuideCorners` 是地图上的全屏 Control 层。对每个 `get_reachable_nodes()` 返回且**尚未访问**的节点：
+
+- 用 `MapLocation.get_icon_screen_rect()` 找到图标矩形；
+- 在其外画 12 帧 `guide_corners_fix.png` 动画；
+- 相机旋转、缩放或刷新地图时更新位置。
+
+## 尚未使用
+
+以下 fix 资产已导入但暂无界面：
+
+- `ap_fix.png`：护甲条；
+- `guide_arrow_fix.png`：引导箭头；
+- `panel_sub_fix.png`：次级面板；
+- `result_panel_fix.png` / `result_stamp_fix.png`：结算面板与印章；
+- `tab_fix.png`：页签；
+- `toast_fix.png`：提示条。

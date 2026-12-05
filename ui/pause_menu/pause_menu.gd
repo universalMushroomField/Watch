@@ -4,7 +4,7 @@
 ## 不再提供手动存档；单局只在进入新节点前自动保存。
 extends CanvasLayer
 
-const ICON_SETTINGS := preload("res://public/ui/kit/ic_settings.png")
+const ICON_SETTINGS := preload("res://public/ui/kit/ic-settings_fix.png")
 
 const SETTINGS_MENU_SCENE := preload("res://ui/setting_menu/setting_menu.tscn")
 const CONFIRM_DIALOG_SCENE := preload("res://ui/confirm_dialog/confirm_dialog.tscn")

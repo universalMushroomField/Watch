@@ -1,6 +1,6 @@
 extends Control
 
-const ICON_SETTINGS := preload("res://public/ui/kit/ic_settings.png")
+const ICON_SETTINGS := preload("res://public/ui/kit/ic-settings_fix.png")
 ## 开始菜单。
 ##
 ## 只有一个单局存档：有存档时只允许继续，开始新游戏按钮禁用；

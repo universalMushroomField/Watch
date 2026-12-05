@@ -1,14 +1,21 @@
 [gd_scene format=3]
 
-[sub_resource type="StyleBoxFlat" id="Background"]
-bg_color = Color(0.07058824, 0.10980392, 0.15686274, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
+[ext_resource type="Texture2D" path="res://public/ui/kit/hp_fix.png" id="tex_hp"]
+
+[sub_resource type="StyleBoxTexture" id="Background"]
+texture = ExtResource("tex_hp")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
 
 [sub_resource type="StyleBoxFlat" id="Fill"]
 bg_color = Color(0.63921569, 0.6745098, 0.44705882, 1)
+anti_aliasing = false
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_left = 4
@@ -28,7 +35,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 theme_override_colors/font_outline_color = Color(0.07058824, 0.10980392, 0.15686274, 1)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -42,6 +49,6 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.94901961, 0.90588235, 0.8, 1)
 theme_override_colors/font_outline_color = Color(0.07058824, 0.10980392, 0.15686274, 1)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "甲 0"
 vertical_alignment = 1

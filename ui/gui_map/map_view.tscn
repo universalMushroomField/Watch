@@ -8,9 +8,6 @@
 [ext_resource type="PackedScene" path="res://ui/gui/collection_bar.tscn" id="CollectionBarScene"]
 [ext_resource type="PackedScene" path="res://ui/gui/pile_view.tscn" id="PileScene"]
 
-[sub_resource type="ViewportTexture" id="ViewportTexture_yqbsg"]
-viewport_path = NodePath("SubViewport")
-
 [node name="MapView" type="Control" unique_id=806389364]
 texture_filter = 1
 layout_mode = 3
@@ -74,14 +71,24 @@ hex_layer = NodePath("../SubViewportContainer/SubViewport/MapLayer0")
 viewport_container = NodePath("../SubViewportContainer")
 sub_viewport = NodePath("../SubViewportContainer/SubViewport")
 
-[node name="Margin" type="MarginContainer" parent="." unique_id=2058827322]
+[node name="GuideCorners" type="Control" parent="." unique_id=2011723555]
+unique_name_in_owner = true
 layout_mode = 1
-mouse_filter = 2
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=2058827322]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 theme_override_constants/margin_left = 24
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 24
@@ -100,14 +107,12 @@ theme_override_constants/separation = 18
 [node name="ActLabel" type="Label" parent="Margin/VBox/Header" unique_id=2116224809]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "区域 1"
 
 [node name="HealthLabel" type="Label" parent="Margin/VBox/Header" unique_id=606567986]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
 text = "生命 70/70"
 
 [node name="Currency" type="HBoxContainer" parent="Margin/VBox/Header" unique_id=1876610143]
@@ -118,26 +123,23 @@ theme_override_constants/separation = 6
 [node name="CurrencyIcon" type="Control" parent="Margin/VBox/Header/Currency" unique_id=1876610144]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(25, 25)
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
 [node name="LivingAmber" parent="Margin/VBox/Header/Currency/CurrencyIcon" unique_id=408729774 instance=ExtResource("4_icon")]
-position = Vector2(13.000004, 12)
-scale = Vector2(0.07226564, 0.072265625)
-texture = SubResource("ViewportTexture_yqbsg")
+position = Vector2(12, 12)
+scale = Vector2(0.0625, 0.0625)
 
 [node name="GoldLabel" type="Label" parent="Margin/VBox/Header/Currency" unique_id=1876610145]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
 text = "活性晶珀 50"
 
 [node name="DeckLabel" type="Label" parent="Margin/VBox/Header" unique_id=1256438593]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
 text = "卡组 16 张"
 
 [node name="DeckButton" type="Button" parent="Margin/VBox/Header/DeckLabel" unique_id=1172703003]
@@ -156,7 +158,6 @@ flat = true
 [node name="SeedLabel" type="Label" parent="Margin/VBox/Header" unique_id=1256438594]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
 text = "种子 0000-0000"
 
 [node name="CopySeedButton" type="Button" parent="Margin/VBox/Header/SeedLabel" unique_id=1256438595]
@@ -180,7 +181,6 @@ size_flags_horizontal = 3
 [node name="DecayLabel" type="Label" parent="Margin/VBox/Header" unique_id=39256396]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
 text = "崩解度 0%（0/0）"
 
 [node name="StageButton" type="Button" parent="Margin/VBox/Header/DecayLabel" unique_id=2048393523]
@@ -217,7 +217,6 @@ mouse_filter = 2
 [node name="StatusLabel" type="Label" parent="Margin/VBox" unique_id=2142624686]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
 text = "点击任意已探索节点的未探索邻居前进。"
 horizontal_alignment = 1
 
@@ -269,7 +268,7 @@ theme_override_constants/separation = 16
 [node name="PanelTitle" type="Label" parent="Overlay/Panel/PanelMargin/PanelVBox" unique_id=1904248434]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 24
 text = "节点"
 
 [node name="Choices" type="VBoxContainer" parent="Overlay/Panel/PanelMargin/PanelVBox" unique_id=637160462]

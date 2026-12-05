@@ -5,8 +5,8 @@
 class_name MapLocation
 extends Node3D
 
-const MAP_ICONS := preload("res://public/ui/kit/map_icons.png")
-const ICON_CELL := Vector2(235, 260)
+const MAP_ICONS := preload("res://public/ui/kit/map_icons_fix.png")
+const ICON_CELL := Vector2(160, 160)
 
 ## 节点在刷新时的呈现状态。
 enum State {
@@ -137,20 +137,21 @@ func get_icon_screen_rect(camera: Camera3D) -> Rect2:
 
 
 func _icon_index(node_type: int) -> int:
+	# fix 图集顺序：战斗、枢纽、首领、休息、精英、商店、事件、起点。
 	match node_type:
 		MapNode.Type.BATTLE:
 			return 0
-		MapNode.Type.BOSS:
-			return 1
-		MapNode.Type.ELITE:
-			return 2
-		MapNode.Type.EVENT:
-			return 3
 		MapNode.Type.HUB:
-			return 4
+			return 1
+		MapNode.Type.BOSS:
+			return 2
 		MapNode.Type.REST:
-			return 5
+			return 3
+		MapNode.Type.ELITE:
+			return 4
 		MapNode.Type.SHOP:
+			return 5
+		MapNode.Type.EVENT:
 			return 6
 		_:
 			return 7
@@ -163,7 +164,7 @@ func _create_icon() -> void:
 	_icon.no_depth_test = true
 	_icon.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	_icon.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	_icon.pixel_size = 0.0045
+	_icon.pixel_size = 0.0085
 	_icon.render_priority = 2
 	_icon.position = label.position
 	interaction.add_child(_icon)

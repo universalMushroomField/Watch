@@ -24,6 +24,7 @@ DebugPanel="*res://ui/debug/debug_panel.tscn"
 SaveManager="*res://save/scripts/save_manager.gd"
 PauseMenu="*res://ui/pause_menu/pause_menu.tscn"
 ViewFilter="*res://components/view_filter.tscn"
+UICursor="*res://components/ui_cursor.gd"
 
 [display]
 

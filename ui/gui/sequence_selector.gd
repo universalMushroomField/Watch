@@ -4,25 +4,28 @@ extends HBoxContainer
 ## 玩家点了序列里的某个符号。
 signal position_selected(index: int)
 
-const SEQ_SYMBOLS := preload("res://public/ui/kit/seq_symbols.png")
-const SYMBOL_CELL := Vector2(231, 328)
-## 描边不改按钮样式，而是单独挂在按钮上：按钮的四态贴图要留着，
-## 否则悬停、按下的反馈会和选中效果一起被抹掉。
+const SEQ_SYMBOLS := preload("res://public/ui/kit/seq_symbols_fix.png")
+const SYMBOL_CELL := Vector2(16, 16)
+const SEQ_BASE := preload("res://public/ui/kit/seq_bar_fix_3_frame.png")
+const BASE_CELL := Vector2(40, 40)
+const SEQ_CONTAINER := preload("res://public/ui/kit/single_seq_container_fix.png")
+## 描边层不改按钮主题：按钮的 fix 四态贴图需要保留。
 const SELECTED_OUTLINE := preload("res://public/ui/shop/hover_outline.tres")
 const CANDIDATE_OUTLINE := preload("res://public/ui/gui/sequence_candidate_outline.tres")
 const BUTTON_SIZE := 52.0
 ## 新符号冒出来的时间：短到不打断操作，又足够让人看见「这里多了一个」。
 const POP_TIME := 0.18
-const POP_COLOR := Color(1.0, 0.93, 0.55)
+const POP_COLOR := Color("#f6d997")
 ## 符号被消耗时整个序列闪一下，提示「这里少了东西」。
-const BURST_COLOR := Color(1.0, 0.62, 0.55)
+const BURST_COLOR := Color("#f3a68a")
 const BURST_TIME := 0.28
 const HINT_ALPHA := 0.42
 
 ## 上一次显示的符号，用来和这次的对比，找出新增/被消耗的符号。
 var _shown: Array[CardSequence.Symbol] = []
 var _buttons: Array[Button] = []
-## 和 [member _buttons] 一一对应的描边层。
+var _bases: Array[TextureRect] = []
+var _symbols: Array[TextureRect] = []
 var _outlines: Array[Panel] = []
 var _empty_label: Label
 var _grow_hint: Label
@@ -37,9 +40,7 @@ var _hint_tween: Tween
 var _burst_tween: Tween
 
 
-func display(
-	symbols: Array[CardSequence.Symbol], starts: Array[int], cost: int, start: int, selected: int
-) -> void:
+func display(symbols: Array[CardSequence.Symbol], starts: Array[int], cost: int, start: int, selected: int) -> void:
 	var added: Array[int] = _added_indices(_shown, symbols) if _primed else ([] as Array[int])
 	var consumed := _primed and symbols.size() < _shown.size()
 	_primed = true
@@ -73,6 +74,8 @@ func _rebuild(added: Array[int]) -> void:
 		remove_child(button)
 		button.queue_free()
 	_buttons.clear()
+	_bases.clear()
+	_symbols.clear()
 	_outlines.clear()
 	if _shown.is_empty():
 		_ensure_empty_label()
@@ -82,9 +85,34 @@ func _rebuild(added: Array[int]) -> void:
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(BUTTON_SIZE, BUTTON_SIZE)
 		button.pivot_offset = Vector2(BUTTON_SIZE, BUTTON_SIZE) * 0.5
+		button.flat = true
+		button.text = ""
 		button.pressed.connect(_on_button_pressed.bind(index))
 		add_child(button)
 		_buttons.append(button)
+		var base := TextureRect.new()
+		base.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		base.position = Vector2(6, 6)
+		base.size = BASE_CELL
+		button.add_child(base)
+		_bases.append(base)
+		var frame := TextureRect.new()
+		frame.texture = SEQ_CONTAINER
+		frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.position = Vector2(10, 10)
+		frame.size = Vector2(32, 32)
+		button.add_child(frame)
+		var symbol := TextureRect.new()
+		symbol.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		symbol.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		symbol.position = Vector2(10, 10)
+		symbol.size = Vector2(32, 32)
+		symbol.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		symbol.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		button.add_child(symbol)
+		_symbols.append(symbol)
 		_outlines.append(_make_outline(button))
 		if index in added:
 			_pop_in(button)
@@ -100,12 +128,11 @@ func _pop_in(button: Button) -> void:
 	button.scale = Vector2(0.4, 0.4)
 	button.modulate = Color(POP_COLOR.r, POP_COLOR.g, POP_COLOR.b, 0.0)
 	var tween := button.create_tween().set_parallel()
-	tween.tween_property(button, "scale", Vector2.ONE, POP_TIME).set_trans(Tween.TRANS_BACK) \
-		.set_ease(Tween.EASE_OUT)
+	tween.tween_property(button, "scale", Vector2.ONE, POP_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(button, "modulate", Color.WHITE, POP_TIME + 0.12)
 	if _grow_hint == null:
 		return
-	_grow_hint.modulate = Color(1.0, 0.95, 0.7, 1.0)
+	_grow_hint.modulate = POP_COLOR
 	if _hint_tween != null and _hint_tween.is_valid():
 		_hint_tween.kill()
 	# 透明度只由 font_color 的 alpha 决定：这里收回到白，否则两层 alpha 相乘会暗到看不见。
@@ -129,12 +156,15 @@ func _apply_states(starts: Array[int], cost: int, start: int, selected: int) -> 
 			outlined[index] = true
 	for index in _buttons.size():
 		var button := _buttons[index]
-		button.text = ""
 		button.tooltip_text = GameText.shared().symbol_name(_shown[index])
 		button.accessibility_name = button.tooltip_text
-		button.icon = _symbol_icon(_shown[index])
-		button.expand_icon = false
-		button.add_theme_constant_override("icon_max_width", 36)
+		if index < _bases.size():
+			var frame := 1
+			if _shown.size() > 1:
+				frame = 0 if index == 0 else (2 if index == _shown.size() - 1 else 1)
+			_bases[index].texture = _base_icon(frame)
+		if index < _symbols.size():
+			_symbols[index].texture = _symbol_icon(_shown[index])
 		button.disabled = not (index in starts if start < 0 else index == start + selected)
 		var chosen := start >= 0 and index >= start and index < start + selected
 		var candidate := (
@@ -151,6 +181,13 @@ func _symbol_icon(symbol: CardSequence.Symbol) -> AtlasTexture:
 	var atlas := AtlasTexture.new()
 	atlas.atlas = SEQ_SYMBOLS
 	atlas.region = Rect2(int(symbol) * SYMBOL_CELL.x, 0, SYMBOL_CELL.x, SYMBOL_CELL.y)
+	return atlas
+
+
+func _base_icon(frame: int) -> AtlasTexture:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = SEQ_BASE
+	atlas.region = Rect2(frame * BASE_CELL.x, 0, BASE_CELL.x, BASE_CELL.y)
 	return atlas
 
 
