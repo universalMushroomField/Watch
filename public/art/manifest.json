@@ -1,0 +1,140 @@
+[
+ {
+  "file": "cards/art/ill_attack.png",
+  "w": 100,
+  "h": 100,
+  "from": "攻断带.png"
+ },
+ {
+  "file": "cards/art/ill_break.png",
+  "w": 100,
+  "h": 100,
+  "from": "破阵，碎壁.png"
+ },
+ {
+  "file": "cards/art/ill_sweep.png",
+  "w": 100,
+  "h": 100,
+  "from": "横扫破囊.png"
+ },
+ {
+  "file": "cards/art/ill_defend.png",
+  "w": 100,
+  "h": 100,
+  "from": "守，叠甲.png"
+ },
+ {
+  "file": "cards/art/ill_parry.png",
+  "w": 100,
+  "h": 100,
+  "from": "卸力偏转.png"
+ },
+ {
+  "file": "cards/art/ill_convert.png",
+  "w": 100,
+  "h": 100,
+  "from": "转守换结.png"
+ },
+ {
+  "file": "cards/art/ill_guard.png",
+  "w": 100,
+  "h": 100,
+  "from": "固收合拢.png"
+ },
+ {
+  "file": "cards/art/ill_prep.png",
+  "w": 100,
+  "h": 100,
+  "from": "整备补给点 (1).png"
+ },
+ {
+  "file": "cards/art/ill_flex.png",
+  "w": 100,
+  "h": 100,
+  "from": "灵活换色.png"
+ },
+ {
+  "file": "cards/art/ill_empty.png",
+  "w": 100,
+  "h": 100,
+  "from": "空位空槽.png"
+ },
+ {
+  "file": "cards/art/frame_common.png",
+  "w": 128,
+  "h": 192,
+  "from": "普通卡框.png"
+ },
+ {
+  "file": "cards/art/frame_uncommon.png",
+  "w": 128,
+  "h": 192,
+  "from": "罕见卡框.png"
+ },
+ {
+  "file": "cards/art/frame_rare.png",
+  "w": 128,
+  "h": 192,
+  "from": "稀有卡框.png"
+ },
+ {
+  "file": "cards/art/frame_curse.png",
+  "w": 128,
+  "h": 192,
+  "from": "负面卡框.png"
+ },
+ {
+  "file": "cards/art/gem_attack.png",
+  "w": 16,
+  "h": 16,
+  "from": "类型宝石攻.png"
+ },
+ {
+  "file": "cards/art/gem_defend.png",
+  "w": 16,
+  "h": 16,
+  "from": "类型宝石（守）.png"
+ },
+ {
+  "file": "cards/art/gem_special.png",
+  "w": 16,
+  "h": 16,
+  "from": "类型宝石特殊.png"
+ },
+ {
+  "file": "public/art/watch/bg_village_burn.png",
+  "w": 704,
+  "h": 384,
+  "from": "背景，焚毁村庄，巷口.png"
+ },
+ {
+  "file": "public/art/watch/bg_snow_tower.png",
+  "w": 704,
+  "h": 384,
+  "from": "雪原哨塔.png"
+ },
+ {
+  "file": "public/art/watch/bg_ward.png",
+  "w": 704,
+  "h": 384,
+  "from": "检疫所病房.png"
+ },
+ {
+  "file": "public/art/watch/bg_collapsed_street.png",
+  "w": 704,
+  "h": 384,
+  "from": "塌陷街区.png"
+ },
+ {
+  "file": "public/art/watch/bg_nest_core.png",
+  "w": 704,
+  "h": 384,
+  "from": "菌核腔体.png"
+ },
+ {
+  "file": "public/art/watch/bg_nest_gate.png",
+  "w": 704,
+  "h": 384,
+  "from": "巢心入口.png"
+ }
+]
