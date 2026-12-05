@@ -29,6 +29,8 @@ var layout: HexLayout
 
 var _locations: Dictionary[int, MapLocation] = {}
 var _hover_id := -1
+## 选点模式下唯一能被拾取、被点亮的节点编号；为空表示普通的「只能走去相邻节点」模式。
+var _pick_ids: Array[int] = []
 var _surface := MapSurfaceSampler.new()
 var _board_offset := Vector2.ZERO
 var _board_angle := 0.0
@@ -160,7 +162,7 @@ func refresh() -> void:
 			continue
 		location.set_icon(node.type)
 		location.set_special_marker(node.special_marker)
-		location.apply_state(_node_state(node, reachable), node.id == _hover_id)
+		location.apply_state(_node_state(node, reachable), node.id == _hover_id, _pick_ids.has(node.id))
 
 
 ## 节点此刻的状态，优先级：玩家所在 > 可前往（已访问仍可回去）> 已访问 > 还没连过来。
@@ -308,6 +310,19 @@ func get_hover_id() -> int:
 	return _hover_id
 
 
+## 进入/退出选点模式。[param ids] 是本次可选的地点，传空数组回到普通模式。
+func set_pick_ids(ids: Array[int]) -> void:
+	_pick_ids = ids.duplicate()
+	_hover_id = -1
+	_rebuild_hover_path()
+	refresh()
+
+
+## 选点模式下的候选地点，没有在选点时为空。
+func get_pick_ids() -> Array[int]:
+	return _pick_ids.duplicate()
+
+
 ## 底图在相机参考平面上的中心。
 func get_map_center() -> Vector3:
 	if terrain == null or terrain.mesh == null:
@@ -336,8 +351,12 @@ func node_at_screen(screen_position: Vector2) -> MapNode:
 		var location := get_location(node.id)
 		if location == null:
 			continue
-		# 只有当前实际可前往的节点参与拾取，避免不可前往的图标抢走点击。
-		if node.id != run.current_id and not run.can_travel_to(node.id):
+		# 普通模式只让当前实际可前往的节点参与拾取，避免不可前往的图标抢走点击；
+		# 选点模式则反过来，只认本次的候选，其余节点一律点不到。
+		if _pick_ids.is_empty():
+			if node.id != run.current_id and not run.can_travel_to(node.id):
+				continue
+		elif not _pick_ids.has(node.id):
 			continue
 		var icon_rect := location.get_icon_screen_rect(camera)
 		if icon_rect.has_area():
@@ -575,3 +594,4 @@ func _clear_tiles() -> void:
 	_paths.clear()
 	_hover_paths.clear()
 	_hover_id = -1
+	_pick_ids.clear()

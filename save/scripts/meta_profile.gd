@@ -41,7 +41,7 @@ func unlock_card(card: CardData) -> bool:
 		return false
 	var key := String(card.id)
 	if key.is_empty():
-		key = card.resource_path
+		key = card.origin_path()
 	if key.is_empty() or unlocked_cards.has(key):
 		return false
 	unlocked_cards.append(key)
@@ -53,7 +53,7 @@ func is_card_unlocked(card: CardData) -> bool:
 		return false
 	var key := String(card.id)
 	if key.is_empty():
-		key = card.resource_path
+		key = card.origin_path()
 	return unlocked_cards.has(key)
 
 

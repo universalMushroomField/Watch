@@ -17,7 +17,10 @@ var layout: HexLayout
 ## 玩家当前所在节点编号。
 var current_id: int = -1
 
-const STAGE_STEPS := [0, 6, 12, 18, 24, 32]
+## 每档崩解度的门槛步数，每幕重置。一幕 20 个节点约 7 步，最后一档必须落在
+## 「到 Boss 的最短步数」（实测 5 步）以内，Boss 才能吃满最高档，所以每走一步升一档。
+## 节点数或地图深度再变时要连同这里一起调。
+const STAGE_STEPS := [0, 1, 2, 3, 5, 6]
 const STAGE_NAMES := ["生境扩张", "菌核耐火化", "假性隐生化", "根系耗地化", "侵略性拟态", "自毁性利己"]
 
 signal first_hub_activated(node: MapNode)
@@ -53,6 +56,8 @@ func load_graph(prebuilt: MapGraph, act_seed: int) -> void:
 	if layout != null:
 		graph.layout = layout
 	_visited_ids.clear()
+	extreme_steps = 0.0
+	stage_changed = false
 	location_pending = false
 	_hub_support_used = false
 	current_id = graph.start_id
@@ -163,7 +168,7 @@ func travel_to(node_id: int) -> bool:
 	location_pending = node.type in [MapNode.Type.SHOP, MapNode.Type.HUB, MapNode.Type.SUPPORT]
 	if node.visited:
 		if origin.type != MapNode.Type.HUB or node.type != MapNode.Type.HUB:
-			extreme_steps += 0.5
+			extreme_steps += 0.25
 		stage_changed = previous_stage != get_extreme_stage()
 		decay_changed.emit(get_decay_ratio())
 		return true

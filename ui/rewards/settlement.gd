@@ -52,16 +52,20 @@ func populate(player: RunPlayerState, encounter_seed: int, pool: CollectionPool,
 		if not cards.is_empty():
 			var placeholder := CardData.new()
 			placeholder.display_name = "三选一"
-			placeholder.description = "点击后从三张战术卡牌中选择一张加入卡组。"
+			placeholder.display_note = "点击后从三张战术卡牌中选择一张加入卡组。"
 			_offer("战术卡牌", "三选一", null, _offer_card_choice.bind(cards, player), placeholder)
 	var item := pool.offer(config, rng)
 	if item != null:
-		_offer("收藏品", item.display_name, null, pool.claim.bind(item), null, item)
+		# 一次性藏品的档位在展示时就定下来，奖励卡上能直接看到升到几级。
+		var item_level := pool.roll_use_level(item, rng)
+		var item_title := item.display_name + CardText.level_suffix(item_level)
+		var claim := func() -> bool: return pool.claim(item, null, item_level)
+		_offer("收藏品", item_title, null, claim, null, item)
 	%Leave.pressed.connect(func(): departed.emit(), CONNECT_ONE_SHOT)
 	%Rewards.get_child(0).grab_focus()
 
 
-## 从奖励池中抽取 [param count] 张互不相同的牌。
+## 从奖励池中抽取 [param count] 张互不相同的牌，每一张独立按 55/35/10 定档。
 static func pick_cards(source: Array[CardData], rng: RandomNumberGenerator, count: int) -> Array[CardData]:
 	var candidates: Array[CardData] = []
 	for card in source:
@@ -70,7 +74,7 @@ static func pick_cards(source: Array[CardData], rng: RandomNumberGenerator, coun
 	var result: Array[CardData] = []
 	while result.size() < count and not candidates.is_empty():
 		var index := rng.randi_range(0, candidates.size() - 1)
-		result.append(candidates[index])
+		result.append(LevelTuning.roll_card(candidates[index], rng))
 		candidates.remove_at(index)
 	return result
 

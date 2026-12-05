@@ -84,7 +84,8 @@ func _run() -> void:
 	var locations_valid := true
 	for node in view.run.graph.nodes:
 		var location := layer.get_location(node.id)
-		locations_valid = locations_valid and location != null and location.scene_file_path == layer.LOCATION_SCENE.resource_path and location.palette_index == layer.get_location(view.run.graph.start_id).palette_index and (view.content_scenes.has(node.type) or node.type == MapNode.Type.SUPPORT)
+		locations_valid = locations_valid and location != null and location.scene_file_path == layer.LOCATION_SCENE.resource_path and location.palette_index == layer.get_location(view.run.graph.start_id).palette_index and (view.content_scenes.has(node.type)
+				or node.type in [MapNode.Type.SUPPORT, MapNode.Type.HUB])
 	_check(locations_valid, "所有地点共用模板并统一基础色并按类型加载内容")
 	var attached := true
 	var planar := true
@@ -210,7 +211,10 @@ func _run() -> void:
 	_check(view.run_state.act_index == first_act + 1, "进入下一幕")
 	_check(view.run.current_id == view.run.graph.start_id, "新一幕从起点开始")
 	_check(view.run.get_visited_count() == 1, "新一幕只访问了起点")
-	_check(view.run.extreme_steps > 0, "新一幕继承极端度")
+	# 换幕必须归零；但离场后紧跟的一次性藏品可能立刻把人送进下一场战斗（+1 步），
+	# 或原地重访（+0.25 步），所以只断言没把上一幕的进度带过来。
+	_check(view.run.extreme_steps < 0.5,
+		"新一幕重置极端度（实为 %s 步）" % view.run.extreme_steps)
 
 	view.queue_free()
 	await process_frame
@@ -319,8 +323,11 @@ func _leave_panel(view) -> void:
 	var node: MapNode = view.run.get_current_node()
 	if node.enemy_group == null:
 		var content: PackedScene = view.content_scenes.get(node.type)
-		if content != null and view._choices.get_child_count() > 0:
-			_check(view._choices.get_child(0).scene_file_path == content.resource_path, "进入地点挂载已配置的内容场景")
+		# 崩解度提示会先盖在内容前面（标题是阶段名），此时列表里还没有内容面板。
+		var content_title := node.get_type_label()
+		if content != null and view._panel_title.text == content_title:
+			_check(_has_mounted_scene(view._choices, content.resource_path),
+				"进入地点挂载已配置的内容场景（类型 %d）" % node.type)
 		elif node.type == MapNode.Type.SUPPORT:
 			_check(view._choices.get_child_count() > 0, "支援节点在面板里直接给卡")
 	var last: Node = null
@@ -334,6 +341,16 @@ func _leave_panel(view) -> void:
 			view._finish_location()
 	await process_frame
 
+
+
+## 面板列表里是否挂了指定场景（内容面板可能被包在容器里）。
+func _has_mounted_scene(root: Node, path: String) -> bool:
+	for child in root.get_children():
+		if child.scene_file_path == path:
+			return true
+		if _has_mounted_scene(child, path):
+			return true
+	return false
 
 
 func _find_path(run: MapRun, from_id: int, to_id: int) -> Array[int]:

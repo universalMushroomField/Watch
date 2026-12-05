@@ -16,21 +16,22 @@ extends Resource
 
 
 ## 将卡池中的奖励牌加入卡组，空资源或卡池外的牌会返回 false。
+## 加入的是独立副本，之后升级、标记都不会影响奖励池里的原始资源。
 func add_reward(card: CardData) -> bool:
 	if card == null or not reward_pool.has(card):
 		return false
-	cards.append(card)
+	cards.append(card.duplicate_slot())
 	return true
 
 
-## 序列化为存档字典。卡牌按资源路径保存，读档时重新加载同一份 .tres。
+## 序列化为存档字典。每张牌记录来源路径、等级和标记，读档时重建副本。
 func to_dict() -> Dictionary:
 	return {
 		"turn_draw_count": turn_draw_count,
 		"sequence_limit": sequence_limit,
 		"sequence_carryover": sequence_carryover,
-		"cards": _card_paths(cards),
-		"reward_pool": _card_paths(reward_pool),
+		"cards": _card_states(cards),
+		"reward_pool": _card_states(reward_pool),
 	}
 
 
@@ -44,20 +45,29 @@ static func from_dict(data: Dictionary) -> CardDeck:
 	return deck
 
 
-static func _card_paths(source: Array[CardData]) -> Array[String]:
-	var result: Array[String] = []
+static func _card_states(source: Array[CardData]) -> Array:
+	var result := []
 	for card in source:
-		if card != null and not card.resource_path.is_empty():
-			result.append(card.resource_path)
+		if card == null:
+			continue
+		var state := card.to_storage_dict()
+		if not String(state.get("path", "")).is_empty():
+			result.append(state)
 	return result
 
 
-static func _load_cards(paths: Array) -> Array[CardData]:
+static func _load_cards(entries: Array) -> Array[CardData]:
 	var result: Array[CardData] = []
-	for path in paths:
-		var card := load(String(path)) as CardData
+	for entry in entries:
+		var card: CardData = null
+		if entry is Dictionary:
+			card = CardData.from_storage_dict(entry)
+		elif entry is String:
+			var loaded := load(entry) as CardData
+			if loaded != null:
+				card = loaded.duplicate_slot(1)
 		if card != null:
 			result.append(card)
 		else:
-			push_warning("读档时找不到卡牌资源：%s" % path)
+			push_warning("读档时找不到卡牌资源：%s" % entry)
 	return result

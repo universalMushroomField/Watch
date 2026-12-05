@@ -11,8 +11,8 @@ func setup_card(card: CardData, display_scale: float) -> void:
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for child in view.find_children("*", "Control", true, false):
 		(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	setup(view, display_scale, card.display_name)
-	tooltip_text = card.display_name + "\n" + card.description
+	setup(view, display_scale, card.face_name())
+	tooltip_text = card.face_name() + "\n" + card.description_text()
 
 
 func setup(visual: Control, display_scale: float, title: String) -> void:

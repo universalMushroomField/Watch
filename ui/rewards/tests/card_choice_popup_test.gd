@@ -57,10 +57,10 @@ func _run() -> void:
 	_finish()
 
 
-func _card(card_name: String, description: String) -> CardData:
+func _card(card_name: String, note: String) -> CardData:
 	var card := CardData.new()
 	card.display_name = card_name
-	card.description = description
+	card.display_note = note
 	return card
 
 

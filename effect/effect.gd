@@ -21,6 +21,11 @@ func can_apply(_context: Dictionary) -> bool:
 	return true
 
 
+## 卡面说明里这一句；返回空字符串表示不需要写进说明。
+func describe() -> String:
+	return ""
+
+
 ## 执行效果。子类可读取战斗上下文并修改当前序列。
 func apply(_sequence: CardSequence, _context: Dictionary) -> void:
 	pass

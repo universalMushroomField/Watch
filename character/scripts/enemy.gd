@@ -39,6 +39,7 @@ func _ready() -> void:
 		sprite.get_parent().add_child(_intent_view)
 		sprite.frame_changed.connect(_refresh_intent)
 		died.connect(_hide_intent)
+		died.connect(_disappear)
 	reset_action_state()
 
 
@@ -96,6 +97,18 @@ func _refresh_intent() -> void:
 
 func _hide_intent(_character: Character) -> void:
 	_intent_view.hide()
+
+
+## 死亡后从战场上消失：立绘、血条、意图一起隐藏，避免留下一具还挡在视线里的尸体。
+func _disappear(_character: Character) -> void:
+	if sprite != null:
+		sprite.visible = false
+	if _health_bar != null:
+		_health_bar.visible = false
+	if _intent_view != null:
+		_intent_view.visible = false
+	# 选中的敌人可能在拖牌时就死了，选中环不能留在原地。
+	set_targeted(false)
 
 
 ## 意图标签在屏幕上的矩形，引导关高亮用；没有意图时为空矩形。

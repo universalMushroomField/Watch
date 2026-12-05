@@ -224,7 +224,11 @@ func _highlights() -> Array[Rect2]:
 			# 只留一句「交给你自己」，让玩家从这一步开始真正自主操作。
 			return result
 		Step.COST_PLAY:
-			_push_rect(result, _gui_rect(&"sequence"))
+			# 有牌在等选符号时，直接圈出能点的那几个符号；还没拿起牌就圈整条序列。
+			var candidates := _sequence_candidates()
+			if candidates.is_empty():
+				_push_rect(result, _gui_rect(&"sequence"))
+			result.append_array(candidates)
 			_push_rect(result, _gui_rect(&"hand"))
 		Step.END_TURN:
 			# 这一步要玩家真打赢，中间可能打好几回合：不压暗屏幕，
@@ -238,10 +242,13 @@ func _highlights() -> Array[Rect2]:
 
 
 ## 只画框、不点亮的目标：牌要拖进去的地方。屏幕中部整块点亮就看不出「高亮」了。
+##
+## 第一次教出牌的步骤不给中间这个框：那一步只需要玩家看到「敌人是可以拖上去的目标」，
+## 再框一块空地反而把注意力从敌人身上带走。
 func _outlines() -> Array[Rect2]:
 	var result: Array[Rect2] = []
 	match _step:
-		Step.FREE_PLAY, Step.COST_PLAY:
+		Step.COST_PLAY:
 			_push_rect(result, _play_hint_rect())
 		Step.END_TURN:
 			_push_rect(result, _gui_rect(&"end_turn"))
@@ -305,6 +312,14 @@ func _target_highlights(target: Array[Rect2]) -> void:
 	for enemy in _fight.enemies:
 		if is_instance_valid(enemy) and enemy.health > 0:
 			_push_rect(target, enemy.get_sprite_rect())
+
+
+## 序列里当前能点的符号。玩家还没拿起牌时为空（那时只能圈整条序列）。
+func _sequence_candidates() -> Array[Rect2]:
+	if not is_instance_valid(_gui):
+		var none: Array[Rect2] = []
+		return none
+	return _gui.get_sequence_candidate_rects()
 
 
 func _gui_rect(key: StringName) -> Rect2:

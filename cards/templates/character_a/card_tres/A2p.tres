@@ -1,17 +1,40 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://ugss6os7q7d8"]
 
-[ext_resource type="Script" uid="uid://sspp6hiu7tk5" path="res://cards/scripts/card_data.gd" id="1"]
-[ext_resource type="Script" uid="uid://bffkkoks4odyo" path="res://effect/effect.gd" id="1_qvrjy"]
-[ext_resource type="Script" uid="uid://d2bd2jym8s0th" path="res://effect/block_next_damage_effect.gd" id="2_7ekpp"]
+[ext_resource type="Script" path="res://cards/scripts/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://effect/effect.gd" id="effect"]
+[ext_resource type="Script" path="res://cards/scripts/card_tier.gd" id="tier"]
+[ext_resource type="Script" path="res://effect/block_next_damage_effect.gd" id="block"]
+[ext_resource type="Script" path="res://effect/armor_effect.gd" id="armor"]
 
-[sub_resource type="Resource" id="Effect"]
-script = ExtResource("2_7ekpp")
+[sub_resource type="Resource" id="block1"]
+script = ExtResource("block")
+
+[sub_resource type="Resource" id="block2"]
+script = ExtResource("block")
+
+[sub_resource type="Resource" id="armor3"]
+script = ExtResource("armor")
+amount = 3
+
+[sub_resource type="Resource" id="Tier2"]
+script = ExtResource("tier")
+effects = Array[ExtResource("effect")]([SubResource("block2"), SubResource("armor3")])
+
+[sub_resource type="Resource" id="block4"]
+script = ExtResource("block")
+
+[sub_resource type="Resource" id="armor5"]
+script = ExtResource("armor")
+amount = 5
+
+[sub_resource type="Resource" id="Tier3"]
+script = ExtResource("tier")
+effects = Array[ExtResource("effect")]([SubResource("block4"), SubResource("armor5")])
 
 [resource]
-script = ExtResource("1")
+script = ExtResource("card")
 id = &"A2p"
-level = 2
 display_name = "卸力"
-description = "消耗任意位置的守守，令指定敌人本回合对你的下一次伤害无效。"
 sequence_cost = Array[int]([1, 1])
-effects = Array[ExtResource("1_qvrjy")]([SubResource("Effect")])
+effects = Array[ExtResource("effect")]([SubResource("block1")])
+tiers = Array[ExtResource("tier")]([SubResource("Tier2"), SubResource("Tier3")])

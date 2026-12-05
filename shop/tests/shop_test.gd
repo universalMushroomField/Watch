@@ -56,7 +56,9 @@ func _run() -> void:
 	cards_row = shop.get_node("%CardsRow")
 	var deck_size := player.get_deck_size()
 	var card_buy := cards_row.get_child(0).get_child(0) as Button
-	_check(cards_row.get_child(0).get_child(1).text == "40", "卡牌下方只显示价格")
+	var card_price: int = shop._card_price(shop._card_stock[0])
+	_check(cards_row.get_child(0).get_child(1).text == str(card_price), "卡牌下方只显示档位价格")
+	_check(card_price >= 40, "卡牌售价不低于 1 级价（实际 %d）" % card_price)
 	gold_before = player.gold
 	card_buy.pressed.emit()
 	get_first_node_in_group("acquisition_details").find_child("Cancel", true, false).pressed.emit()
@@ -67,7 +69,7 @@ func _run() -> void:
 	get_first_node_in_group("acquisition_details").find_child("Confirm", true, false).pressed.emit()
 	await process_frame
 	_check(player.get_deck_size() == deck_size + 1, "购买卡牌加入卡组")
-	_check(player.gold == gold_before - 40, "购买卡牌扣费")
+	_check(player.gold == gold_before - card_price, "购买卡牌按档位扣费")
 	_check(card_buy.disabled, "已售出的卡牌不可重复购买")
 
 	collectibles_row = shop.get_node("%CollectiblesRow")
@@ -122,7 +124,8 @@ func _run() -> void:
 	player.health = 10
 	var restored_node := MapNode.from_dict(node.to_dict())
 	shop.present(player, pool, restored_node.shop_state)
-	_check(shop._card_stock == first_cards and shop._collectible_stock == first_items, "重访恢复初次货单")
+	_check(_stock_keys(shop._card_stock) == _stock_keys(first_cards), "重访恢复初次货单（卡）")
+	_check(_item_keys(shop._collectible_stock) == _item_keys(first_items), "重访恢复初次货单（收藏品）")
 	_check(not cards_row.get_child(0).get_child(0).disabled, "卡牌已补货")
 	_check(heal.disabled and destroy.disabled, "重访保留已用服务")
 	var next_shop = SHOP.instantiate()
@@ -142,6 +145,20 @@ func _run() -> void:
 	pool.free()
 	bag.free()
 	_finish()
+
+
+func _stock_keys(cards: Array) -> Array:
+	var keys := []
+	for card in cards:
+		keys.append("%s|%d" % [card.origin_path(), card.slot_level()])
+	return keys
+
+
+func _item_keys(items: Array) -> Array:
+	var keys := []
+	for item in items:
+		keys.append(item.display_name)
+	return keys
 
 
 func _check(condition: bool, message: String) -> void:

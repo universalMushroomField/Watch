@@ -6,6 +6,11 @@ extends Effect
 @export var all_enemies: bool = false
 
 
+func describe() -> String:
+	if all_enemies:
+		return "对每个敌人造成%d点伤害。" % amount
+	return "造成%d点伤害。" % amount
+
 func requires_target() -> bool:
 	return not all_enemies
 

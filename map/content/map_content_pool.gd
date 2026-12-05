@@ -6,14 +6,15 @@ extends Resource
 @export var events: Array[MapEventData] = []
 ## 商店库存。
 @export var shop_stock: ShopStockData
-## 普通战斗活性晶珀下限。
-@export var battle_gold_min: int = 10
+## 普通战斗活性晶珀下限。20 节点地图一幕约 6 场普通战斗、2 场精英，
+## 所以收入按 32 节点时的三分之二收紧；价格表未动（商店定价见 shop_config.tres）。
+@export var battle_gold_min: int = 7
 ## 普通战斗活性晶珀上限。
-@export var battle_gold_max: int = 20
+@export var battle_gold_max: int = 13
 ## 精英战斗活性晶珀下限。
-@export var elite_gold_min: int = 25
+@export var elite_gold_min: int = 17
 ## 精英战斗活性晶珀上限。
-@export var elite_gold_max: int = 40
+@export var elite_gold_max: int = 27
 ## 休息点恢复的生命上限比例。
 @export_range(0.0, 1.0) var rest_heal_ratio: float = 0.3
 

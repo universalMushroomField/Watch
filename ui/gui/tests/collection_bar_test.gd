@@ -40,12 +40,23 @@ func _run() -> void:
 		_check(detail != null, "点击藏品打开详情")
 		if detail != null:
 			_check(detail.find_child("CollectibleStamp", true, false) != null, "获取藏品详情使用垫图")
+			# 收藏品栏点开的是「查看」模式：被动藏品没有可点的动作，只剩一个「关闭」。
 			var confirm := detail.find_child("Confirm", true, false) as Button
-			_check(confirm != null and confirm.text == "关闭", "详情按钮为关闭")
+			var close := detail.find_child("Cancel", true, false) as Button
+			_check(close != null and close.text == "关闭", "详情按钮为关闭")
+			_check(confirm != null and not confirm.visible, "查看模式不显示确认按钮")
+			_check(not _label_texts(detail).contains("领取"), "详情不问「是否领取」")
 			(detail.find_child("Cancel", true, false) as Button).pressed.emit()
 			await process_frame
 	bar.queue_free()
 	_finish()
+
+
+func _label_texts(detail: Node) -> String:
+	var parts := PackedStringArray()
+	for node in detail.find_children("*", "Label", true, false):
+		parts.append((node as Label).text)
+	return "\n".join(parts)
 
 
 func _check(condition: bool, message: String) -> void:

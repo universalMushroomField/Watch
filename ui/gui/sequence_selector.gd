@@ -20,6 +20,9 @@ const POP_COLOR := Color("#f6d997")
 const BURST_COLOR := Color("#f3a68a")
 const BURST_TIME := 0.28
 const HINT_ALPHA := 0.42
+## 能点的符号一直呼吸，玩家才看得见「这里可以点」。
+const PULSE_TIME := 0.55
+const PULSE_ALPHA := 0.35
 
 ## 上一次显示的符号，用来和这次的对比，找出新增/被消耗的符号。
 var _shown: Array[CardSequence.Symbol] = []
@@ -38,6 +41,9 @@ var _primed := false
 
 var _hint_tween: Tween
 var _burst_tween: Tween
+var _pulse_tween: Tween
+## 正在呼吸的描边层（=当前能点的符号）。
+var _pulsing: Array[Panel] = []
 
 
 func _ready() -> void:
@@ -61,7 +67,7 @@ func display(symbols: Array[CardSequence.Symbol], starts: Array[int], cost: int,
 		return
 	var state: Array = [starts, cost, start, selected]
 	if _dirty or state != _state:
-		_apply_states(starts, cost, start, selected)
+		_apply_states(starts, start, selected)
 		_state = state
 		_dirty = false
 	if consumed:
@@ -75,6 +81,8 @@ func _on_button_pressed(index: int) -> void:
 
 ## 重建按钮列表；[param added] 里的下标是这次新加的，会播一段冒出动画。
 func _rebuild(added: Array[int]) -> void:
+	# 描边层跟着按钮一起销毁：先停掉呼吸，别对着已释放的面板补间。
+	_stop_pulse()
 	for button in _buttons:
 		remove_child(button)
 		button.queue_free()
@@ -159,11 +167,12 @@ func _burst() -> void:
 	_burst_tween.tween_property(self, "modulate", Color.WHITE, BURST_TIME)
 
 
-func _apply_states(starts: Array[int], cost: int, start: int, selected: int) -> void:
-	var outlined := {}
-	for candidate in starts:
-		for index in range(candidate, candidate + cost):
-			outlined[index] = true
+## 只给真正能点的位置描边。
+##
+## 把整个消耗窗口都点亮是错的：两符号的费用里只有窗口起点能点，玩家会去点中间
+## 那个看着亮、实际按不动的符号，然后以为「这里点不了」。
+func _apply_states(starts: Array[int], start: int, selected: int) -> void:
+	var pulsing: Array[Panel] = []
 	for index in _buttons.size():
 		var button := _buttons[index]
 		button.tooltip_text = GameText.shared().symbol_name(_shown[index])
@@ -175,16 +184,57 @@ func _apply_states(starts: Array[int], cost: int, start: int, selected: int) -> 
 			_bases[index].texture = _base_icon(frame)
 		if index < _symbols.size():
 			_symbols[index].texture = _symbol_icon(_shown[index])
-		button.disabled = not (index in starts if start < 0 else index == start + selected)
+		var startable := index in starts if start < 0 else index == start + selected
+		button.disabled = not startable
 		var chosen := start >= 0 and index >= start and index < start + selected
-		var candidate := (
-			(start < 0 and outlined.has(index)) or (start >= 0 and index == start + selected)
-		)
-		_outlines[index].visible = chosen or candidate
+		var outline := _outlines[index]
+		outline.visible = chosen or startable
 		if chosen:
-			_outlines[index].add_theme_stylebox_override("panel", SELECTED_OUTLINE)
-		elif candidate:
-			_outlines[index].add_theme_stylebox_override("panel", CANDIDATE_OUTLINE)
+			outline.add_theme_stylebox_override("panel", SELECTED_OUTLINE)
+		elif startable:
+			outline.add_theme_stylebox_override("panel", CANDIDATE_OUTLINE)
+			pulsing.append(outline)
+	_refresh_pulse(pulsing)
+
+
+## 当前能点的符号在屏幕上的矩形。引导关拿它精确圈出「点这里」。
+func get_candidate_rects() -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	for index in _buttons.size():
+		var button := _buttons[index]
+		if not is_instance_valid(button) or button.disabled or not button.is_visible_in_tree():
+			continue
+		result.append(button.get_global_rect())
+	return result
+
+
+## 换成这批能点的符号：先停旧呼吸，再按新的一批重新开始。
+func _refresh_pulse(panels: Array[Panel]) -> void:
+	if panels == _pulsing:
+		return
+	_stop_pulse()
+	_pulsing.assign(panels)
+	if _pulsing.is_empty():
+		return
+	_pulse_tween = create_tween().set_loops()
+	_pulse_tween.tween_method(_set_pulse, 1.0, PULSE_ALPHA, PULSE_TIME)
+	_pulse_tween.tween_method(_set_pulse, PULSE_ALPHA, 1.0, PULSE_TIME)
+
+
+func _stop_pulse() -> void:
+	if _pulse_tween != null and _pulse_tween.is_valid():
+		_pulse_tween.kill()
+	_pulse_tween = null
+	for panel in _pulsing:
+		if is_instance_valid(panel):
+			panel.modulate = Color.WHITE
+	_pulsing.clear()
+
+
+func _set_pulse(alpha: float) -> void:
+	for panel in _pulsing:
+		if is_instance_valid(panel):
+			panel.modulate = Color(1, 1, 1, alpha)
 
 
 func _symbol_icon(symbol: CardSequence.Symbol) -> AtlasTexture:

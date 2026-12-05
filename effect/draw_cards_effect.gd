@@ -5,6 +5,9 @@ extends Effect
 @export var count: int = 0
 
 
+func describe() -> String:
+	return "抽%s张牌。" % CardText.numeral(count)
+
 func can_apply(context: Dictionary) -> bool:
 	return context.get(&"card_manager") is CardManager
 
