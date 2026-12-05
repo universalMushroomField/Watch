@@ -32,6 +32,13 @@ const CARD_GEMS := {
 	"defend": preload("res://cards/art/gem_defend.png"),
 	"special": preload("res://cards/art/gem_special.png"),
 }
+## 每种卡框的透明插画窗口（128×192 卡面坐标）。
+const CARD_ART_WINDOWS := {
+	"common": Rect2(15, 34, 98, 96),
+	"uncommon": Rect2(17, 48, 94, 88),
+	"rare": Rect2(17, 34, 96, 92),
+	"curse": Rect2(22, 38, 86, 85),
+}
 
 @onready var artwork: Control = $Artwork
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
@@ -93,6 +100,7 @@ func show_card(card: CardData) -> void:
 		$Artwork/ArtFrame/ArtTexture.hide()
 		$Artwork/ArtFrame/ArtGlyph.text = ""
 		$Artwork/CardFrame.texture = CARD_FRAMES["common"]
+		_apply_art_window("common")
 		$Artwork/CardGem.texture = CARD_GEMS["special"]
 		tooltip_text = ""
 		return
@@ -104,20 +112,32 @@ func show_card(card: CardData) -> void:
 	$Artwork/ArtFrame/ArtGlyph.visible = art == null
 	$Artwork/ArtFrame/ArtGlyph.text = _kind_glyph(card.kind)
 	$Artwork/ArtFrame/ArtGlyph.add_theme_color_override("font_color", _kind_color(card.kind))
-	$Artwork/CardFrame.texture = _frame_for(card)
+	var frame_key := _frame_key(card)
+	$Artwork/CardFrame.texture = CARD_FRAMES[frame_key]
+	_apply_art_window(frame_key)
 	$Artwork/CardGem.texture = _gem_for(card.kind)
 	tooltip_text = card.display_name + "\n" + card.description
 	mouse_filter = Control.MOUSE_FILTER_PASS
 
 
-func _frame_for(card: CardData) -> Texture2D:
+func _frame_key(card: CardData) -> String:
 	if String(card.id) == "crystal_residue":
-		return CARD_FRAMES["curse"]
+		return "curse"
 	if card.level >= 3:
-		return CARD_FRAMES["rare"]
+		return "rare"
 	if card.level == 2:
-		return CARD_FRAMES["uncommon"]
-	return CARD_FRAMES["common"]
+		return "uncommon"
+	return "common"
+
+
+## 卡框改变时必须同步插画窗口，否则不同稀有度卡框的插画会错位。
+func _apply_art_window(frame_key: String) -> void:
+	var window: Rect2 = CARD_ART_WINDOWS.get(frame_key, CARD_ART_WINDOWS["common"])
+	var art_frame := $Artwork/ArtFrame as Control
+	art_frame.anchor_left = window.position.x / 128.0
+	art_frame.anchor_top = window.position.y / 192.0
+	art_frame.anchor_right = window.end.x / 128.0
+	art_frame.anchor_bottom = window.end.y / 192.0
 
 
 func _gem_for(kind: CardData.Kind) -> Texture2D:
