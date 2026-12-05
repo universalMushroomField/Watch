@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="LevelTuning" format=3]
+
+[ext_resource type="Script" path="res://cards/scripts/level_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+weights_by_level = Array[int]([55, 35, 10])
+price_scales = Array[float]([1.0, 1.5, 2.0])

@@ -50,8 +50,8 @@ func _init(initial_max_health: int = 70, starting_gold: int = 50, starting_deck:
 		deck.turn_draw_count = starting_deck.turn_draw_count
 		deck.sequence_limit = starting_deck.sequence_limit
 		deck.sequence_carryover = starting_deck.sequence_carryover
-		deck.cards.assign(starting_deck.cards)
-		deck.reward_pool.assign(starting_deck.reward_pool)
+		deck.cards.assign(_copy_slots(starting_deck.cards))
+		deck.reward_pool.assign(_copy_slots(starting_deck.reward_pool))
 
 
 ## 恢复生命，返回实际恢复量。
@@ -91,11 +91,53 @@ func spend_gold(amount: int) -> bool:
 	return true
 
 
-## 把一张牌加入本局卡组。
+## 把一张牌加入本局卡组；入组的是独立副本，之后升级不会影响奖励池。
 func add_card(card: CardData) -> bool:
 	if card == null:
 		return false
-	deck.cards.append(card)
+	deck.cards.append(card.duplicate_slot())
+	return true
+
+
+## 卡组里还能升级（未满 3 级）的牌下标。
+func upgradable_slots() -> Array[int]:
+	var slots: Array[int] = []
+	if deck == null:
+		return slots
+	for index in deck.cards.size():
+		var card := deck.cards[index]
+		if card != null and not card.is_max_level():
+			slots.append(index)
+	return slots
+
+
+## 把第 [param index] 张牌升一级，返回升级后的牌；下标越界或已满级时返回 null。
+func upgrade_card_at(index: int) -> CardData:
+	if deck == null or index < 0 or index >= deck.cards.size():
+		return null
+	var card := deck.cards[index]
+	if card == null or card.is_max_level():
+		return null
+	var upgraded := card.upgraded()
+	deck.cards[index] = upgraded
+	return upgraded
+
+
+## 按引用找到卡组里的牌并升一级，返回升级后的牌。
+func upgrade_card(card: CardData) -> CardData:
+	if deck == null or card == null:
+		return null
+	return upgrade_card_at(deck.cards.find(card))
+
+
+## 给指定卡牌副本加上「援助」标记；卡组里找不到时返回 false。
+func mark_assist(card: CardData) -> bool:
+	if deck == null or card == null:
+		return false
+	var index := deck.cards.find(card)
+	if index < 0:
+		return false
+	deck.cards[index].set_meta(CardData.META_ASSIST, true)
 	return true
 
 
@@ -107,15 +149,23 @@ func mark_attack_cards(count: int) -> void:
 	var marked := 0
 	for index in deck.cards.size():
 		var card := deck.cards[index]
-		if card == null or card.has_meta(&"attack_mark"):
+		if card == null or card.has_meta(CardData.META_ATTACK_MARK):
 			continue
-		var copy := card.duplicate() as CardData
-		copy.set_meta(&"attack_mark", true)
-		copy.description += "\n打出后向序列加入 1 个攻。"
+		var copy := card.duplicate_slot()
+		copy.set_meta(CardData.META_ATTACK_MARK, true)
 		deck.cards[index] = copy
 		marked += 1
 		if marked >= count:
 			break
+
+
+## 把一份卡组里的牌都复制成独立副本，避免多张牌共用同一资源。
+static func _copy_slots(source: Array[CardData]) -> Array[CardData]:
+	var result: Array[CardData] = []
+	for card in source:
+		if card != null:
+			result.append(card.duplicate_slot())
+	return result
 
 
 ## 记录一场胜利，并结算每两场胜利的永久战斗能力增长。返回本次增长值。

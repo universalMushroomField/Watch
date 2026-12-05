@@ -97,8 +97,6 @@ func _create_special_marker_pillar() -> void:
 	attachment.add_child(_special_marker_pillar)
 
 
-## 用地图类型图标替换单字标签。图集格子顺序由 UI kit 约定：
-## 战斗、首领、精英、事件、枢纽、休息、商店、起点。
 func _create_arrow() -> void:
 	_arrow = Sprite3D.new()
 	_arrow.name = "GuideArrow"
@@ -113,6 +111,9 @@ func _create_arrow() -> void:
 	interaction.add_child(_arrow)
 
 
+## 用地图类型图标替换单字标签。图集实际格子顺序（按 `map_icons_fix.png` 画面读出来的，
+## 与 `public/ui/kit/README.md` 里曾经写的旧顺序不同）：
+## 战斗、枢纽、首领、休息、精英、商店、事件、起点。
 func set_icon(node_type: int) -> void:
 	if _icon == null:
 		_create_icon()
@@ -169,6 +170,9 @@ func _icon_index(node_type: int) -> int:
 			return 5
 		MapNode.Type.EVENT:
 			return 6
+		MapNode.Type.SUPPORT:
+			# 支援节点没有专属图标，借用枢纽的族群图标（枢纽本身也提供同类支援）。
+			return 1
 		_:
 			return 7
 
@@ -241,23 +245,27 @@ func get_state_color(next_state: State) -> Color:
 
 
 ## 标签在某个状态下的颜色。玩家所在节点压在自己的实心圆底上，换成近白色才读得清。
-func get_label_color(next_state: State, hovered: bool = false) -> Color:
+## [param candidate] 为真表示这个节点正被当作选点目标（例如藏品的落点）。
+func get_label_color(next_state: State, hovered: bool = false, candidate: bool = false) -> Color:
 	if next_state == State.CURRENT:
 		return ArtPalette.color(ArtPalette.NODE_CURRENT_LABEL)
 	if hovered:
 		return ArtPalette.color(ArtPalette.NODE_HOVER)
+	if candidate:
+		return ArtPalette.color(ArtPalette.NODE_REACHABLE)
 	if next_state == State.VISITED_REACHABLE:
 		# 已走过的枢纽/节点仍可回去时，用可前往色提示，而不是混在已访问里。
 		return ArtPalette.color(ArtPalette.NODE_REACHABLE)
 	return get_state_color(next_state)
 
 
-## 按状态刷新球体、标签与标记环。[param hovered] 为真时标签和环换成悬停色。
-func apply_state(next_state: State, hovered: bool = false) -> void:
+## 按状态刷新球体、标签与标记环。[param hovered] 为真时标签和环换成悬停色；
+## [param candidate] 为真时这个节点是当前的选点目标，会带一圈「可以选」的环。
+func apply_state(next_state: State, hovered: bool = false, candidate: bool = false) -> void:
 	state = next_state
 	_attachment_material.albedo_color = get_state_color(next_state)
 	_interaction_material.albedo_color = get_state_color(next_state)
-	label.modulate = get_label_color(next_state, hovered)
+	label.modulate = get_label_color(next_state, hovered, candidate)
 	if _icon != null:
 		_icon.modulate = label.modulate
 		_icon.scale = Vector3.ONE * (CURRENT_LABEL_SCALE if next_state == State.CURRENT else 1.0)
@@ -271,15 +279,22 @@ func apply_state(next_state: State, hovered: bool = false) -> void:
 		_glyph_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	label.scale = Vector3.ONE * (CURRENT_LABEL_SCALE if next_state == State.CURRENT else 1.0)
 	set_label_offset(0.0)
-	_apply_highlight(next_state, hovered)
+	_apply_highlight(next_state, hovered, candidate)
 
 
-func _apply_highlight(next_state: State, hovered: bool) -> void:
+func _apply_highlight(next_state: State, hovered: bool = false, candidate: bool = false) -> void:
 	if highlight == null:
 		return
 	if next_state == State.CURRENT:
 		# 当前节点改由 guide_arrow_fix 的 Sprite3D 指向，不再使用着色器箭头。
 		highlight.clear()
+		return
+	# 选点目标优先：未悬停时是「可选」细环，悬停时换成更亮的悬停环。
+	if candidate:
+		if hovered:
+			highlight.apply(MapHighlight.Kind.HOVER, ArtPalette.color(ArtPalette.NODE_HOVER))
+		else:
+			highlight.apply(MapHighlight.Kind.REACHABLE, ArtPalette.color(ArtPalette.NODE_REACHABLE))
 		return
 	if next_state == State.REACHABLE or next_state == State.VISITED_REACHABLE:
 		if hovered:

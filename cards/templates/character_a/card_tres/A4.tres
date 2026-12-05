@@ -1,19 +1,35 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://bd25avcb58ixr"]
 
-[ext_resource type="Script" uid="uid://sspp6hiu7tk5" path="res://cards/scripts/card_data.gd" id="1"]
-[ext_resource type="Script" uid="uid://bffkkoks4odyo" path="res://effect/effect.gd" id="1_uxgre"]
-[ext_resource type="Script" uid="uid://cymkf1w0b3h3y" path="res://effect/draw_cards_effect.gd" id="2_qpm8s"]
+[ext_resource type="Script" path="res://cards/scripts/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://effect/effect.gd" id="effect"]
+[ext_resource type="Script" path="res://cards/scripts/card_tier.gd" id="tier"]
+[ext_resource type="Script" path="res://effect/draw_cards_effect.gd" id="draw"]
 
-[sub_resource type="Resource" id="Effect"]
-script = ExtResource("2_qpm8s")
+[sub_resource type="Resource" id="draw1"]
+script = ExtResource("draw")
 count = 2
 
+[sub_resource type="Resource" id="draw2"]
+script = ExtResource("draw")
+count = 3
+
+[sub_resource type="Resource" id="Tier2"]
+script = ExtResource("tier")
+effects = Array[ExtResource("effect")]([SubResource("draw2")])
+
+[sub_resource type="Resource" id="draw3"]
+script = ExtResource("draw")
+count = 4
+
+[sub_resource type="Resource" id="Tier3"]
+script = ExtResource("tier")
+effects = Array[ExtResource("effect")]([SubResource("draw3")])
+
 [resource]
-script = ExtResource("1")
+script = ExtResource("card")
 id = &"A4"
-level = 2
 display_name = "整备"
-description = "消耗序列顶的守，抽两张牌。"
 sequence_cost = Array[int]([1])
 cost_at_top = true
-effects = Array[ExtResource("1_uxgre")]([SubResource("Effect")])
+effects = Array[ExtResource("effect")]([SubResource("draw1")])
+tiers = Array[ExtResource("tier")]([SubResource("Tier2"), SubResource("Tier3")])

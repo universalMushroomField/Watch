@@ -35,6 +35,12 @@ var armored_damage_bonus := 0
 var intent_damage_delta := 0
 var intent_armor_delta := 0
 
+## 被拖着牌指定为目标时套上的选中环，惰性创建。
+var _target_ring: TargetRing
+## 是否正被当作「就是打这个」的目标：玩家拖着需要目标的牌指到它身上时置真。
+## 选中提示由角色自己画（环按精灵尺寸定位），界面层只管开关，不用记录原材质。
+var _targeted := false
+
 
 func _ready() -> void:
 	_initial_health = maxi(1, health)
@@ -103,6 +109,36 @@ func get_sprite_rect() -> Rect2:
 	if not is_instance_valid(sprite) or not sprite.is_visible_in_tree():
 		return Rect2()
 	return sprite.get_global_transform_with_canvas() * _sprite_bounds()
+
+
+## 开/关「这是当前目标」的选中环。
+func set_targeted(value: bool) -> void:
+	if _targeted == value:
+		return
+	_targeted = value
+	_apply_targeted()
+
+
+## 是否正被当作目标（界面和测试用它判断选中环状态）。
+func is_targeted() -> bool:
+	return _targeted
+
+
+## 把选中环套到精灵外接圆外侧。子节点跟精灵同一层，所以画出来不会被精灵盖住。
+func _apply_targeted() -> void:
+	if not is_instance_valid(sprite) or sprite.get_parent() == null:
+		return
+	if not _targeted:
+		if _target_ring != null:
+			_target_ring.set_active(false)
+		return
+	if _target_ring == null:
+		_target_ring = TargetRing.new()
+		sprite.get_parent().add_child(_target_ring)
+	var bounds: Rect2 = sprite.transform * _sprite_bounds()
+	_target_ring.position = bounds.get_center()
+	_target_ring.radius = maxf(bounds.size.x, bounds.size.y) * 0.5 + 6.0
+	_target_ring.set_active(true)
 
 
 func _sprite_bounds() -> Rect2:

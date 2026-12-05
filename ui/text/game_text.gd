@@ -143,6 +143,32 @@ static var _shared: GameText
 ## 序列为空时的提示。
 @export var sequence_empty_text: String
 
+## 首个枢纽给的支援面板顶部的说明。
+@export var hub_support_intro: String
+## 枢纽的支援用掉之后，面板里剩下的说明。
+@export var hub_activated_text: String
+## 支援面板顶部还剩几次。
+@export var support_remaining_format: String
+## 只剩一次时的写法（说完就离开）。
+@export var support_single_hint: String
+
+## 藏品详情里的本局状态句。
+@export var collectible_status_unused: String
+@export var collectible_status_used: String
+@export var collectible_status_passive: String
+## 藏品详情里的使用提问，参数为藏品名。
+@export var collectible_use_prompt_format: String
+
+## 战斗中点了只作用于地图的藏品时的说明（按钮仍在但按不动）。
+@export var collectible_use_map_only: String
+
+## 藏品要在图上选落点时，状态行给的指示。
+@export var collectible_pick_hint: String
+## 选落点时点到了不能去的地方。
+@export var collectible_pick_invalid: String
+## 选落点被取消，参数为藏品名。
+@export var collectible_pick_cancelled_format: String
+
 ## 序列条左端的小提示，说明新符号从哪一端加进来。
 @export var sequence_grow_hint: String
 

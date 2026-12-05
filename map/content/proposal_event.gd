@@ -45,7 +45,7 @@ func _cards(kind: int) -> void:
 	var source: Array[CardData] = deck.reward_pool if kind == Kind.SUPPLY else deck.cards
 	var candidates: Array[int] = []
 	for i in source.size():
-		if source[i] != null and (kind != Kind.UPGRADE or not source[i].has_meta("reinforced")):
+		if source[i] != null and (kind != Kind.UPGRADE or not source[i].is_max_level()):
 			candidates.append(i)
 	var picked: Array[int] = []
 	for step in mini(3, candidates.size()):
@@ -65,7 +65,7 @@ func _loadout_caption(kind: int) -> String:
 		Kind.REMOVE:
 			return "选择要丢弃的牌"
 		Kind.UPGRADE:
-			return "选择要强化的牌（附加 1 护甲）"
+			return "选择要升级的牌（升 1 级）"
 		Kind.SUPPLY:
 			return "翻找补给"
 	return "选择一张牌"
@@ -118,22 +118,16 @@ func _apply_card_choice(kind: int, index: int) -> void:
 	var deck := player.deck
 	var name_text: String
 	if kind == Kind.SUPPLY:
-		name_text = deck.reward_pool[index].display_name
+		name_text = deck.reward_pool[index].face_name()
 		player.add_card(deck.reward_pool[index])
 	else:
-		name_text = deck.cards[index].display_name
+		name_text = deck.cards[index].face_name()
 		if kind == Kind.REMOVE:
 			deck.cards.remove_at(index)
 		else:
-			var card := deck.cards[index].duplicate() as CardData
-			var armor := ArmorEffect.new()
-			armor.amount = 1
-			card.effects = card.effects.duplicate()
-			card.effects.append(armor)
-			card.set_meta("reinforced", true)
-			card.display_name += "＋"
-			card.description += " 额外获得 1 点护甲。"
-			deck.cards[index] = card
+			var upgraded := player.upgrade_card_at(index)
+			if upgraded != null:
+				name_text = upgraded.face_name()
 	_finish("已%s「%s」。" % [["移除", "强化", "", "", "领取"][kind], name_text])
 
 func _thorns() -> void:
@@ -149,15 +143,16 @@ func _airdrop() -> void:
 		return
 	var pool: Array[CardData] = []
 	for card in player.deck.reward_pool:
-		if card != null and card.level == 2 and not pool.has(card):
+		if card != null and not pool.has(card) and card.max_level() >= 2:
 			pool.append(card)
 	if pool.is_empty():
-		_finish("空投箱里没有可用的 2 级牌。")
+		_finish("空投箱里没有可用的牌。")
 		return
+	# 空投箱固定给 2 级牌：从奖励池里挑一张，按 2 级发放。
 	var cards: Array[CardData] = []
 	while cards.size() < mini(3, pool.size()):
 		var index := rng.randi_range(0, pool.size() - 1)
-		cards.append(pool[index])
+		cards.append(pool[index].duplicate_slot(2))
 		pool.remove_at(index)
 	_open_airdrop_choice(cards, "空投箱：选择一张 2 级牌")
 
@@ -173,7 +168,7 @@ func _open_airdrop_choice(cards: Array[CardData], title: String) -> void:
 	popup.chosen.connect(func(card: CardData) -> void:
 		_choice_open = false
 		player.add_card(card)
-		_finish("你们从空投箱里找到了「%s」，加入牌组。" % card.display_name))
+		_finish("你们从空投箱里找到了「%s」，加入牌组。" % card.face_name()))
 	popup.present(cards, title, false, false)
 
 

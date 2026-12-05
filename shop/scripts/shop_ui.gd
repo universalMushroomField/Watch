@@ -9,6 +9,7 @@ signal closed
 const ProductButton := preload("res://shop/scripts/product_button.gd")
 const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card.tscn")
 const SHOP_CONFIG := preload("res://shop/res/shop_config.tres")
+const DETAIL := preload("res://ui/rewards/acquisition_detail.gd")
 
 @export var config: ShopConfig = SHOP_CONFIG
 
@@ -28,6 +29,8 @@ var _shop_state: Dictionary
 var _rng := RandomNumberGenerator.new()
 var _card_stock: Array[CardData] = []
 var _collectible_stock: Array[Collectible] = []
+## 货架上每件收藏品本局的使用档位（一次性藏品才有差别）。
+var _collectible_levels := {}
 var _sold_cards := {}
 var _sold_collectibles := {}
 var _refreshed := false
@@ -60,25 +63,29 @@ func present(state: RunPlayerState, pool: CollectionPool, shop_state: Dictionary
 		_shop_state.erase("visit")
 	var visit: Dictionary = _shop_state.get("visit", {})
 	_refreshed = visit.get("refreshed", false)
-	for path in visit.get("sold_cards", []):
-		_sold_cards[load(path)] = true
+	for key in visit.get("sold_cards", []):
+		_sold_cards[String(key)] = true
 	for path in visit.get("sold_items", []):
 		_sold_collectibles[load(path)] = true
 	if _shop_state.has("cards"):
 		_card_stock.clear()
 		_collectible_stock.clear()
-		for path in visit.get("cards", _shop_state.cards):
-			var card := load(path) as CardData
-			if card:
+		for entry in visit.get("cards", _shop_state.cards):
+			var card := _load_card_state(entry)
+			if card != null:
 				_card_stock.append(card)
-		for path in visit.get("items", _shop_state.collectibles):
-			var item := load(path) as Collectible
-			if item:
-				_collectible_stock.append(item)
+		_collectible_levels.clear()
+		for entry in visit.get("items", _shop_state.collectibles):
+			var loaded := _load_item_entry(entry)
+			if loaded.is_empty():
+				continue
+			var stock_item: Collectible = loaded.item
+			_collectible_stock.append(stock_item)
+			_collectible_levels[stock_item] = int(loaded.level)
 	else:
 		_roll_stock()
-		_shop_state.cards = _card_stock.map(func(card: CardData): return card.resource_path)
-		_shop_state.collectibles = _collectible_stock.map(func(item: Collectible): return item.resource_path)
+		_shop_state.cards = _card_stock.map(_card_state)
+		_shop_state.collectibles = _collectible_stock.map(_item_state)
 	_rebuild_stock_ui()
 	_update_ui()
 	_status("")
@@ -90,9 +97,10 @@ func _roll_stock() -> void:
 	if player == null or config == null:
 		return
 
+	var sold_origins := _sold_origins()
 	var card_candidates: Array[CardData] = []
 	for card in player.deck.reward_pool:
-		if card != null and not _sold_cards.has(card) and not card_candidates.has(card):
+		if card != null and not sold_origins.has(card.origin_path()) and not card_candidates.has(card):
 			card_candidates.append(card)
 	_card_stock = _pick_cards(card_candidates, config.card_slots)
 
@@ -102,25 +110,66 @@ func _roll_stock() -> void:
 			if item != null and not _sold_collectibles.has(item) and not collectible_candidates.has(item):
 				collectible_candidates.append(item)
 	_collectible_stock = _pick_collectibles(collectible_candidates, config.collectible_slots)
+	_collectible_levels.clear()
+	for item in _collectible_stock:
+		_collectible_levels[item] = collection_pool.roll_use_level(item, _rng)
 
 
+## 抽 [param count] 个货位，每个货位独立按 55/35/10 定档。
 func _pick_cards(source: Array[CardData], count: int) -> Array[CardData]:
 	var pool := source.duplicate()
 	var result: Array[CardData] = []
 	while result.size() < count and not pool.is_empty():
 		var index := _rng.randi_range(0, pool.size() - 1)
-		result.append(pool[index])
+		result.append(LevelTuning.roll_card(pool[index], _rng))
 		pool.remove_at(index)
 	return result
 
 
+## 已售出记录里出现过的卡牌来源路径；刷新货架时整张牌都不再上架。
+func _sold_origins() -> Dictionary:
+	var origins := {}
+	for key in _sold_cards:
+		origins[String(key).get_slice("|", 0)] = true
+	return origins
+
+
+## 货架卡与「已售出」记录的存档键：来源路径 + 等级。
+static func _card_key(card: CardData) -> String:
+	return "%s|%d" % [card.origin_path(), card.slot_level()]
+
+
+## 货架卡的存档结构。
+static func _card_state(card: CardData) -> Dictionary:
+	return card.to_storage_dict()
+
+
+## 从存档结构或旧版路径还原一张货架卡。
+static func _load_card_state(entry: Variant) -> CardData:
+	if entry is Dictionary:
+		return CardData.from_storage_dict(entry)
+	if entry is String:
+		var loaded := load(entry) as CardData
+		if loaded != null:
+			return loaded.duplicate_slot(1)
+	return null
+
+
+## 按档位换算的售价。
+func _card_price(card: CardData) -> int:
+	return LevelTuning.shared().scaled_price(config.card_price, card.slot_level())
+
+
+## 抽 [param count] 件收藏品，每件按等级权重（55/35/10）独立抽选。
 func _pick_collectibles(source: Array[Collectible], count: int) -> Array[Collectible]:
 	var pool := source.duplicate()
 	var result: Array[Collectible] = []
 	while result.size() < count and not pool.is_empty():
-		var index := _rng.randi_range(0, pool.size() - 1)
-		result.append(pool[index])
-		pool.remove_at(index)
+		var picked := CollectionPool.pick_weighted(pool, _rng)
+		if picked == null:
+			break
+		result.append(picked)
+		pool.erase(picked)
 	return result
 
 
@@ -157,12 +206,13 @@ func _make_card_slot(card: CardData) -> VBoxContainer:
 	var view := CARD_VIEW.instantiate() as CardView
 	view.show_card(card)
 	_ignore_mouse(view)
+	var price := _card_price(card)
 	var buy := ProductButton.new()
-	buy.setup(view, 1.0, card.display_name)
-	if _sold_cards.has(card):
+	buy.setup(view, 1.0, card.face_name())
+	if _sold_cards.has(_card_key(card)):
 		buy.mark_unavailable("已售出")
-	buy.pressed.connect(preload("res://ui/rewards/acquisition_detail.gd").present.bind(self, card, _buy_card.bind(card, buy), config.card_price))
-	return _priced_slot(buy, config.card_price)
+	buy.pressed.connect(DETAIL.present.bind(self, card, _buy_card.bind(card, buy), price))
+	return _priced_slot(buy, price)
 
 
 func _make_collectible_slot(item: Collectible) -> VBoxContainer:
@@ -179,10 +229,12 @@ func _make_collectible_slot(item: Collectible) -> VBoxContainer:
 		visual = _empty_label(item.display_name)
 	_ignore_mouse(visual)
 	var buy := ProductButton.new()
-	buy.setup(visual, 0.75, item.display_name)
+	var item_level := _item_level(item)
+	buy.setup(visual, 0.75, item.display_name + CardText.level_suffix(item_level))
 	if collection_pool.backpack.items.has(item):
 		buy.mark_unavailable("已拥有")
-	buy.pressed.connect(preload("res://ui/rewards/acquisition_detail.gd").present.bind(self, item, _buy_collectible.bind(item, buy), config.collectible_price))
+	buy.pressed.connect(DETAIL.present.bind(self, item, _buy_collectible.bind(item, buy),
+		config.collectible_price, "", item_level))
 	return _priced_slot(buy, config.collectible_price)
 
 
@@ -200,24 +252,26 @@ func _priced_slot(buy: Button, price: int) -> VBoxContainer:
 
 
 func _buy_card(card: CardData, button: ProductButton) -> void:
-	if button.disabled or not _spend(config.card_price):
+	var price := _card_price(card)
+	if button.disabled or not _spend(price):
 		return
 	if player.add_card(card):
-		_sold_cards[card] = true
+		_sold_cards[_card_key(card)] = true
 		button.mark_unavailable("已售出")
-		_status("已获得「%s」。" % card.display_name)
+		_status("已获得「%s」。" % card.face_name())
 	else:
-		player.add_gold(config.card_price)
+		player.add_gold(price)
 		_status("无法加入卡组。")
 
 
 func _buy_collectible(item: Collectible, button: ProductButton) -> void:
 	if button.disabled or not _spend(config.collectible_price):
 		return
-	if collection_pool != null and collection_pool.backpack != null and collection_pool.claim(item):
+	if collection_pool != null and collection_pool.backpack != null \
+			and collection_pool.claim(item, null, _item_level(item)):
 		_sold_collectibles[item] = true
 		button.mark_unavailable("已售出")
-		_status("已获得收藏品「%s」。" % item.display_name)
+		_status("已获得收藏品「%s」，可在藏品栏里使用。" % collection_pool.backpack.label_of(item))
 	else:
 		player.add_gold(config.collectible_price)
 		_status("无法获得该收藏品。")
@@ -332,7 +386,7 @@ func _open_destroy_picker(price: int) -> void:
 		var view := CARD_VIEW.instantiate() as CardView
 		view.show_card(card)
 		_ignore_mouse(view)
-		slot.setup(view, 0.9, card.display_name)
+		slot.setup(view, 0.9, card.face_name())
 		slot.add_to_group("shop_destroy_card")
 		slot.pressed.connect(_choose_destroy.bind(index, price, layer))
 		var cell := CenterContainer.new()
@@ -405,11 +459,36 @@ func _update_ui() -> void:
 		_destroy_button.disabled = false
 
 
+## 收藏品的存档结构：来源路径 + 本局档位。
+func _item_state(item: Collectible) -> Dictionary:
+	return {"path": item.resource_path, "level": _item_level(item)}
+
+
+func _item_level(item: Collectible) -> int:
+	if item == null:
+		return 1
+	return int(_collectible_levels.get(item, item.level))
+
+
+## 从存档结构（或旧版的纯路径）还原一件货架收藏品。
+static func _load_item_entry(entry: Variant) -> Dictionary:
+	var item: Collectible = null
+	if entry is Dictionary:
+		item = load(String(entry.get("path", ""))) as Collectible
+		if item == null:
+			return {}
+		return {"item": item, "level": clampi(int(entry.get("level", item.level)), 1, maxi(item.use_levels, 1))}
+	item = load(String(entry)) as Collectible
+	if item == null:
+		return {}
+	return {"item": item, "level": item.level}
+
+
 func _status(text: String) -> void:
 	_shop_state.visit = {
-		"cards": _card_stock.map(func(card: CardData): return card.resource_path),
-		"items": _collectible_stock.map(func(item: Collectible): return item.resource_path),
-		"sold_cards": _sold_cards.keys().map(func(card: CardData): return card.resource_path),
+		"cards": _card_stock.map(_card_state),
+		"items": _collectible_stock.map(_item_state),
+		"sold_cards": _sold_cards.keys(),
 		"sold_items": _sold_collectibles.keys().map(func(item: Collectible): return item.resource_path),
 		"refreshed": _refreshed,
 	}

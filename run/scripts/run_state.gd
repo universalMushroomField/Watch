@@ -251,6 +251,7 @@ func to_dict() -> Dictionary:
 		"map": map.to_dict() if map != null else {},
 		"collectibles": _collectible_paths(backpack.items if backpack != null else []),
 		"used_collectibles": _collectible_paths(backpack.used.keys() if backpack != null else []),
+		"collectible_levels": backpack.level_entries() if backpack != null else [],
 	}
 
 
@@ -313,6 +314,7 @@ func _restore_collectibles(data: Dictionary) -> void:
 		return
 	backpack.items.clear()
 	backpack.used.clear()
+	backpack.levels.clear()
 	for path in data.get("collectibles", []):
 		var item := load(String(path)) as Collectible
 		if item != null and not backpack.items.has(item):
@@ -321,6 +323,7 @@ func _restore_collectibles(data: Dictionary) -> void:
 		var item := load(String(path)) as Collectible
 		if item != null:
 			backpack.used[item] = true
+	backpack.restore_levels(data.get("collectible_levels", []))
 
 
 ## 确保本局种子已经确定：优先用场景里指定的值，否则取全局种子生成器。

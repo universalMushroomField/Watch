@@ -131,7 +131,7 @@ func draw(count: int = 1) -> Array[CardInstance]:
 func start_turn() -> Array[CardInstance]:
 	if is_instance_valid(player):
 		player.clear_damage_blocks()
-	return draw(maxi(0, _turn_draw_count - hand.size()))
+	return draw(_turn_draw_count)
 
 
 ## 获取指定手牌可用的序列消耗位置。无费用时返回 [0]。
@@ -178,24 +178,24 @@ func play(hand_index: int, context: Dictionary = {}, sequence_start: int = -1) -
 	var effect_context := context.duplicate()
 	effect_context[&"player"] = player
 	effect_context[&"card_manager"] = self
-	if not EffectProcessor.can_apply(card.effects, effect_context):
+	if not EffectProcessor.can_apply(card.effects_at(), effect_context):
 		return false
 
 	hand.remove_at(hand_index)
 	sequence.consume(card.sequence_cost, start)
-	sequence.insert_symbols(start, card.sequence_replacement)
+	sequence.insert_symbols(start, card.replacement_at())
 	match card.kind:
 		CardData.Kind.RED:
 			sequence.push(CardSequence.Symbol.RED)
 		CardData.Kind.BLUE:
 			sequence.push(CardSequence.Symbol.BLUE)
-	if card.has_meta(&"attack_mark"):
+	if card.has_meta(CardData.META_ATTACK_MARK):
 		sequence.push(CardSequence.Symbol.RED)
 
-	effect_processor.submit(card.effects, sequence, effect_context)
+	effect_processor.submit(card.effects_at(), sequence, effect_context)
 
 	# 「援助」：每场战斗第一次打出时，生命上限和当前生命 +1。
-	if card.has_meta(&"assist") and not _assist_used:
+	if card.has_meta(CardData.META_ASSIST) and not _assist_used:
 		_assist_used = true
 		if is_instance_valid(player):
 			player.gain_max_health(1)
@@ -230,7 +230,9 @@ func exhaust(hand_index: int) -> bool:
 	return true
 
 
-## 将剩余手牌移入弃牌堆，并从序列顶清除超出继承长度的符号。
+## 回合结束：手牌全部进弃牌堆，序列裁到继承长度。
 func end_turn() -> void:
+	discard_pile.append_array(hand)
+	hand.clear()
 	sequence.keep_tail(_sequence_carryover)
 	hand_changed.emit()

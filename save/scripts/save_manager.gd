@@ -4,7 +4,7 @@
 ## 不再有手动栏位、存档菜单或「开始游戏」覆盖存档的入口。
 ## [codeblock]
 ## {
-##   "version": 3,
+##   "version": 4,
 ##   "profile": { ...局外统计与卡牌解锁... },
 ##   "run": { ...当前单局... },
 ##   "saved_at": 1700000000
@@ -23,7 +23,8 @@ const SAVE_PATH := "user://save_data.json"
 const BACKUP_PATH := "user://save_data.bak.json"
 const MetaProfileScript := preload("res://save/scripts/meta_profile.gd")
 const RUN_SCENE := "res://run/templates/run.tscn"
-const SAVE_VERSION := 3
+## 存档格式版本。卡组条目从纯路径改为 {path, level, marks}，旧档不做迁移。
+const SAVE_VERSION := 4
 
 ## 局外档案，始终存在。
 var profile: RefCounted
@@ -267,6 +268,15 @@ func _load_from_disk() -> void:
 	profile = MetaProfileScript.from_dict(data.get("profile", {}))
 	_run.clear()
 	_saved_at = 0
+
+	if not data.is_empty() and int(data.get("version", 0)) != SAVE_VERSION:
+		# v4 改了卡组条目的结构；旧档信息不足以还原等级与标记，直接丢弃单局进度。
+		push_warning("存档版本不兼容（%s），已丢弃旧进度。" % data.get("version", "未知"))
+		_run.clear()
+		_saved_at = 0
+		_write_disk()
+		profile_changed.emit()
+		return
 
 	# 当前格式：顶层 run。
 	var run_data = data.get("run", {})

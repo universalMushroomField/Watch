@@ -1,6 +1,0 @@
-[gd_scene format=3]
-
-[node name="HubContent" type="Label"]
-text = "枢纽已激活。关闭面板后，点击另一个已激活的枢纽即可免费转移。"
-horizontal_alignment = 1
-autowrap_mode = 3

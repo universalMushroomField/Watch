@@ -7,14 +7,17 @@ const HOVER_OUTLINE := preload("res://public/ui/shop/hover_outline.tres")
 const SIZE := 60.0
 const SPRITE_SIZE := 54.0
 
+var item: Collectible
+var backpack: RunBackpack
+var _counter_text := ""
+var _hover_tween: Tween
+var _use_requested: Callable = Callable()
+var _in_battle := false
+
 @onready var _face: Control = $Face
 @onready var _sprite: Sprite2D = $Face/Sprite
 @onready var _counter: Label = $Face/Counter
 @onready var _glow: Panel = $Face/Glow
-
-var item: Collectible
-var _counter_text := ""
-var _hover_tween: Tween
 
 
 func _ready() -> void:
@@ -47,6 +50,18 @@ func set_counter(counter_text: String) -> void:
 		_counter.visible = not counter_text.is_empty()
 
 
+## 绑定本局背包：用它取本局档位（一次性藏品拾取时掷出的档位），
+## 以及「点图标→详情面板→使用」的回调（只有在能用的时候才给）。
+## [param in_battle] 为真时，只对 [member Collectible.battle_usable] 的藏品开放使用。
+func bind_backpack(entry: RunBackpack, use_requested: Callable = Callable(),
+		in_battle := false) -> void:
+	backpack = entry
+	_use_requested = use_requested
+	_in_battle = in_battle
+	if is_node_ready():
+		_apply_item()
+
+
 func _apply_item() -> void:
 	if item == null:
 		_sprite.hide()
@@ -56,7 +71,13 @@ func _apply_item() -> void:
 	_load_sprite()
 	_counter.text = _counter_text
 	_counter.visible = not _counter_text.is_empty()
-	tooltip_text = item.display_name
+	tooltip_text = backpack.tooltip_of(item) if backpack != null else item.tooltip()
+	if backpack != null and item.one_shot and backpack.is_used(item):
+		# 已经用过的一次性藏品：压暗表示不可再触发，但仍可点开看说明。
+		tooltip_text += "\n" + backpack.status_of(item)
+		modulate = Color(1, 1, 1, 0.55)
+	else:
+		modulate = Color.WHITE
 	accessibility_name = tooltip_text
 
 
@@ -93,4 +114,29 @@ func _open_detail() -> void:
 	if item == null:
 		return
 	var host: Node = get_tree().current_scene if get_tree().current_scene != null else self
-	DETAIL.present(host, item, func() -> void: pass, -1, "关闭")
+	var level := backpack.level_of(item) if backpack != null else -1
+	var texts := GameText.shared()
+	var ready_to_use := backpack != null and backpack.can_use(item) and _use_requested.is_valid()
+	if ready_to_use and _blocked_in_battle():
+		DETAIL.present(host, item, func() -> void: pass, -1, "使用", level,
+			backpack.status_of(item), DETAIL.Mode.VIEW, texts.collectible_use_map_only)
+		return
+	if ready_to_use:
+		DETAIL.present(host, item, _on_use_pressed, -1, "使用", level,
+			texts.collectible_use_prompt_format % backpack.label_of(item),
+			DETAIL.Mode.VIEW)
+		return
+	# 被动藏品、已用过的一次性藏品：只看，不问「是否领取」。
+	var status := backpack.status_of(item) if backpack != null else ""
+	DETAIL.present(host, item, func() -> void: pass, -1, "", level, status, DETAIL.Mode.VIEW)
+
+
+## 战斗里可用的藏品只有 [member Collectible.battle_usable] 为真的那些；
+## 现有一次性藏品（卷轴/密钥/补给清单）的动作都作用于地图，全部按不可用处理。
+func _blocked_in_battle() -> bool:
+	return _in_battle and item != null and not item.battle_usable
+
+
+func _on_use_pressed() -> void:
+	if item != null and _use_requested.is_valid():
+		_use_requested.call(item)

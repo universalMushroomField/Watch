@@ -104,6 +104,7 @@ godot --headless --path . -s res://public/tests/art_palette_test.gd
 | [docs/Godot项目命名规则.md](docs/Godot项目命名规则.md) | **文件目录、场景节点、脚本标识符与重命名约定** |
 | [IDEA.md](IDEA.md) | 八个机制方向，每个一到三句，链接到分册 |
 | [docs/战斗系统.md](docs/战斗系统.md) | 术语对照、序列规则、卡牌数据与卡面、牌堆、格挡、效果系统、回合流程 |
+| [docs/卡牌等级.md](docs/卡牌等级.md) | 1–3 级档位表、出现概率 55/35/10、商店档位定价、支援与事件升级入口、存档 v4 |
 | [enemys/README.md](enemys/README.md) | 敌人状态机、小怪与 Boss 行动、数值与设计缺口 |
 | [docs/地图系统.md](docs/地图系统.md) | 六边形节点网络、两幕与 Boss、极端度、节点类型、渲染与调试 |
 | [docs/商店系统.md](docs/商店系统.md) | 商店售卖、刷新、恢复/销毁服务、三档涨价与配置资源 |

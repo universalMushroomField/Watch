@@ -2,6 +2,9 @@
 class_name PersistentArmorEffect
 extends ArmorEffect
 
+func describe() -> String:
+	return "获得%d点持续护甲。" % amount
+
 func apply(_sequence: CardSequence, context: Dictionary) -> void:
 	var player := context.get(&"player") as Character
 	if is_instance_valid(player):

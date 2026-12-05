@@ -5,6 +5,9 @@ extends Effect
 @export var amount: int = 0
 
 
+func describe() -> String:
+	return "获得%d点护甲。" % amount
+
 func can_apply(context: Dictionary) -> bool:
 	return context.get(&"player") is Character
 

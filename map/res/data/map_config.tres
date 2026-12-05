@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_config")
-node_count = 32
+node_count = 20
 max_columns = 3
 max_rows = 3

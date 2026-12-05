@@ -96,8 +96,9 @@ func show_card(card: CardData) -> void:
 		$Artwork/CardGem.texture = CARD_GEMS["special"]
 		tooltip_text = ""
 		return
-	$Artwork/CardName.text = card.display_name
-	$Artwork/Description.text = card.description
+	$Artwork/CardName.text = card.face_name()
+	var caption := card.description_text()
+	$Artwork/Description.text = caption
 	var art: Texture2D = card.art if card.art != null else CARD_ART.get(card.id)
 	$Artwork/ArtFrame/ArtTexture.texture = art
 	$Artwork/ArtFrame/ArtTexture.visible = art != null
@@ -106,16 +107,18 @@ func show_card(card: CardData) -> void:
 	$Artwork/ArtFrame/ArtGlyph.add_theme_color_override("font_color", _kind_color(card.kind))
 	$Artwork/CardFrame.texture = _frame_for(card)
 	$Artwork/CardGem.texture = _gem_for(card.kind)
-	tooltip_text = card.display_name + "\n" + card.description
+	tooltip_text = card.face_name() + "\n" + caption
 	mouse_filter = Control.MOUSE_FILTER_PASS
 
 
+## 卡框颜色跟着档位走（1 级普通、2 级罕见、3 级稀有），污染结晶固定用诅咒框。
 func _frame_for(card: CardData) -> Texture2D:
 	if String(card.id) == "crystal_residue":
 		return CARD_FRAMES["curse"]
-	if card.level >= 3:
+	var level := card.slot_level()
+	if level >= 3:
 		return CARD_FRAMES["rare"]
-	if card.level == 2:
+	if level == 2:
 		return CARD_FRAMES["uncommon"]
 	return CARD_FRAMES["common"]
 

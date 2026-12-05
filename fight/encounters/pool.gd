@@ -19,6 +19,7 @@ func choose(stage: int, kind: MapNode.Type, rng: RandomNumberGenerator) -> Enemy
 		premium = 2
 	elif kind == MapNode.Type.BOSS:
 		premium = 4
-	selected.attack_budget += 2 * stage + premium
-	selected.armor_budget += stage + premium
+	# 六档崩解度压在一幕里，单档增幅要小：攻击每档 +1，护甲每两档 +1。
+	selected.attack_budget += stage + premium
+	selected.armor_budget += floori((stage + 1) / 2.0) + premium
 	return selected

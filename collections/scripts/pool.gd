@@ -42,7 +42,43 @@ func offer(config: CollectionRewardConfig, rng: RandomNumberGenerator) -> Collec
 		return null
 	if config.mode == CollectionRewardConfig.Mode.SPECIFIED:
 		return config.specified if candidates.has(config.specified) else null
-	return candidates[rng.randi_range(0, candidates.size() - 1)]
+	return pick_weighted(candidates, rng)
 
-func claim(item: Collectible) -> bool:
-	return catalog.has(item) and backpack != null and backpack.acquire(item)
+
+## 按藏品等级权重（55/35/10）从候选里挑一件；等级越高越稀有。
+static func pick_weighted(items: Array[Collectible], rng: RandomNumberGenerator) -> Collectible:
+	var tuning := LevelTuning.shared()
+	var total := 0
+	for item in items:
+		total += tuning.weight_of(item.level if item != null else 1)
+	if total <= 0:
+		return null
+	var pick := rng.randi_range(1, total)
+	for item in items:
+		pick -= tuning.weight_of(item.level if item != null else 1)
+		if pick <= 0:
+			return item
+	return items[items.size() - 1]
+
+## 收藏品入包；一次性藏品同时记下本局档位。
+## [param level] 已经掷好的使用档位（>0 时直接用）；[param rng] 用于现掷档位，
+## 留空时用一条临时随机流，调用方应尽量传入本局的随机流以便复现。
+func claim(item: Collectible, rng: RandomNumberGenerator = null, level := -1) -> bool:
+	if not catalog.has(item) or backpack == null or not backpack.acquire(item):
+		return false
+	if item.use_levels > 1:
+		backpack.assign_level(item, level if level > 0 else roll_use_level(item, rng))
+	return true
+
+
+## 掷一个使用档位但不写进背包：奖励/商店在展示阶段就要定档。
+func roll_use_level(item: Collectible, rng: RandomNumberGenerator = null) -> int:
+	if item == null:
+		return 1
+	if item.use_levels <= 1:
+		return 1
+	var generator := rng
+	if generator == null:
+		generator = RandomNumberGenerator.new()
+		generator.randomize()
+	return LevelTuning.shared().roll_level(generator, item.use_levels)

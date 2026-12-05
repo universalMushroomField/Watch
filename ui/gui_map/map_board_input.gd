@@ -19,6 +19,9 @@ signal node_pressed(node: MapNode)
 var run: MapRun
 
 const PAN_THRESHOLD := 5.0
+## 选点模式下要用的藏品（例如染血卷轴 2 级的落点）：非空时只有点亮的候选能被点到。
+## 选点状态放在输入层，因为「能不能点、点了给谁」本来就是这一层的事。
+var pick_item: Collectible
 var _hover_id := -1
 var _left_pressed := false
 var _panning := false
@@ -101,8 +104,42 @@ func _update_hover(local_position: Vector2) -> void:
 	_hover_id = node_id
 	if hex_layer != null:
 		hex_layer.set_hover_id(node_id)
-	var can_press := node != null and run != null and run.can_travel_to(node.id)
+	var can_press := node != null and run != null
+	if can_press:
+		can_press = run.can_travel_to(node.id) or _is_pickable(node)
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if can_press else Control.CURSOR_ARROW
+
+
+## 选点模式（例如藏品的落点）下，候选节点也要变成可点的手型。
+func _is_pickable(node: MapNode) -> bool:
+	return hex_layer != null and hex_layer.get_pick_ids().has(node.id)
+
+
+## 选点模式切换后让光标立刻跟上，不用等鼠标再动一下。
+func refresh_hover() -> void:
+	_hover_id = -1
+	_update_hover(get_local_mouse_position())
+
+
+## 进入选点模式：点亮候选地点，点击直接落到它们身上。
+func begin_pick(item: Collectible, ids: Array[int]) -> void:
+	pick_item = item
+	if hex_layer != null:
+		hex_layer.set_pick_ids(ids)
+	refresh_hover()
+
+
+## 退出选点模式，恢复正常的地图交互。
+func end_pick() -> void:
+	pick_item = null
+	if hex_layer != null:
+		hex_layer.set_pick_ids([] as Array[int])
+	refresh_hover()
+
+
+## 当前是否在选点。
+func is_picking() -> bool:
+	return pick_item != null
 
 
 func _node_at(local_position: Vector2) -> MapNode:

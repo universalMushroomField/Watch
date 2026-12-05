@@ -34,7 +34,8 @@ var _max_hand_count := 0
 var _hovered_view: CardView
 var _dragging_card: CardInstance
 var _highlighted_enemy: Enemy
-var _highlighted_material: Material
+## 被压暗的非目标敌人与它们原来的材质，松手/移开时逐个还原。
+var _dimmed_enemies := {}
 var _desat_material: ShaderMaterial
 
 @onready var _play_zone: Control = %PlayZone
@@ -133,7 +134,11 @@ func _show_pile(title: String, cards: Array[CardInstance]) -> void:
 func bind_fight(fight) -> void:
 	_fight = fight
 	card_manager = fight.card_manager
-	_collection_bar.bind(fight.collection_backpack, func() -> int: return int(fight.round_count))
+	# 战斗里藏品栏照样给「使用」按钮，但只对 battle_usable 的藏品开放；
+	# 卷轴/密钥/补给清单这些只作用于地图，详情里会说明原因。
+	_collection_bar.bind(fight.collection_backpack, func() -> int: return int(fight.round_count),
+			true, true)
+	_collection_bar.use_requested.connect(_on_collectible_use)
 	_collection_bar.set_round(int(fight.round_count))
 	_max_hand_count = 0
 	card_manager.sequence.changed.connect(_refresh_sequence)
@@ -296,19 +301,38 @@ func _update_target_highlight() -> void:
 
 
 func _highlight_enemy(enemy: Enemy) -> void:
+	if enemy == _highlighted_enemy:
+		return
 	_clear_target_highlight()
-	if not is_instance_valid(enemy) or not is_instance_valid(enemy.sprite):
+	if not is_instance_valid(enemy) or enemy.health <= 0:
 		return
 	_highlighted_enemy = enemy
-	_highlighted_material = enemy.sprite.material
-	enemy.sprite.material = _desat_material
+	# 目标是「点亮」：套上选中环；其余敌人压暗，对比之下就不会打错人。
+	enemy.set_targeted(true)
+	_dim_other_enemies(enemy)
+
+
+## 拖牌指定目标时，把除目标外的存活敌人压暗。
+func _dim_other_enemies(target: Enemy) -> void:
+	if not is_instance_valid(_fight):
+		return
+	for enemy in _fight.enemies:
+		if not is_instance_valid(enemy) or enemy == target or enemy.health <= 0:
+			continue
+		if not is_instance_valid(enemy.sprite):
+			continue
+		_dimmed_enemies[enemy] = enemy.sprite.material
+		enemy.sprite.material = _desat_material
 
 
 func _clear_target_highlight() -> void:
-	if is_instance_valid(_highlighted_enemy) and is_instance_valid(_highlighted_enemy.sprite):
-		_highlighted_enemy.sprite.material = _highlighted_material
+	for enemy in _dimmed_enemies:
+		if is_instance_valid(enemy) and is_instance_valid(enemy.sprite):
+			enemy.sprite.material = _dimmed_enemies[enemy]
+	_dimmed_enemies.clear()
+	if is_instance_valid(_highlighted_enemy):
+		_highlighted_enemy.set_targeted(false)
 	_highlighted_enemy = null
-	_highlighted_material = null
 
 
 func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
@@ -460,7 +484,7 @@ func _refresh_sequence() -> void:
 			cancel_play()
 			return
 		cost = _pending_card.card.sequence_cost.size()
-		_status("%s · 选择序列 %d/%d" % [_pending_card.card.display_name, _selected_count, cost])
+		_status("%s · 选择序列 %d/%d" % [_pending_card.card.face_name(), _selected_count, cost])
 	_sequence.display(card_manager.sequence.get_symbols(), starts, cost, _selected_start, _selected_count)
 
 
@@ -470,6 +494,14 @@ func _refresh_pile_counts() -> void:
 	_draw_button.text = "抽牌堆\n%d" % card_manager.get_draw_pile().size()
 	_discard_button.text = "弃牌区\n%d" % card_manager.get_discard_pile().size()
 	_exhaust_button.text = "除外区\n%d" % card_manager.get_exhaust_pile().size()
+
+
+## 战斗内使用藏品。目前没有 battle_usable 的藏品，正常走不到这里；
+## 真走到时给出文案而不是静默吞掉点击。
+func _on_collectible_use(item: Collectible) -> void:
+	if item == null:
+		return
+	_status(GameText.shared().collectible_use_map_only)
 
 
 func _status(text: String) -> void:

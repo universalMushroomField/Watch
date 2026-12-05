@@ -145,7 +145,7 @@ func _run() -> void:
 			await process_frame
 	_check(player.get_deck_size() == before_bad + 1, "污染结晶加入牌组")
 	if player.get_deck_size() > 0:
-		_check(player.deck.cards[-1].resource_path == "res://map/res/data/events/crystal_residue.tres", "坏结果为污染结晶")
+		_check(player.deck.cards[-1].origin_path() == "res://map/res/data/events/crystal_residue.tres", "坏结果为污染结晶")
 	bad_event.queue_free()
 	await process_frame
 

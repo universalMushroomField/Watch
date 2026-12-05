@@ -4,5 +4,5 @@
 script = ExtResource("card")
 id = &"crystal_residue"
 display_name = "污染结晶"
-description = "占用一次抽牌。打出后本场除外。"
+display_note = "占用一张手牌与一次抽牌；没有效果，打出后本场除外。"
 exhaust_on_play = true

@@ -26,7 +26,7 @@ func _refresh() -> void:
 		picture.texture = item.icon
 		picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(picture)
-	tooltip_text = item.display_name
+	tooltip_text = item.tooltip()
 	_fit()
 
 func _fit() -> void:

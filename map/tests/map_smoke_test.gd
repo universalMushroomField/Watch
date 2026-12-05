@@ -8,8 +8,7 @@ extends SceneTree
 ## - 压力尺寸：[MapConfig] 默认上限 4×4 / 54 个顶点，只用于验证生成器在更大图上的
 ##   不变量，这一组不当作实机布局（实测矩形装不下它）。
 
-## 实机顶点数，应与运行入口打印的数值对照；改 map_config.tres 后同步这里。
-const DEVICE_NODE_COUNT := 32
+## 实机顶点数直接取自 map_config.tres，避免改配置后测试跟着漂。
 const GAME_CONFIG: MapConfig = preload("res://map/res/data/map_config.tres")
 const CONTENT_POOL: MapContentPool = preload("res://map/res/data/map_content_pool.tres")
 
@@ -22,7 +21,10 @@ func _init() -> void:
 	_check_fit(fitted, device_rect, GAME_CONFIG, "实机拟合布局")
 	_check_fit_variants(GAME_CONFIG)
 	_check_ceiling(GAME_CONFIG)
-	_run_generation_suite("实机拟合 %d×%d" % [fitted.columns, fitted.rows], fitted, GAME_CONFIG, DEVICE_NODE_COUNT)
+	var device_nodes := GAME_CONFIG.node_count if GAME_CONFIG.node_count > 0 else -1
+	_run_generation_suite(
+		"实机拟合 %d×%d" % [fitted.columns, fitted.rows], fitted, GAME_CONFIG, device_nodes
+	)
 	var stress := MapConfig.new()
 	_run_generation_suite("压力上限 %d×%d" % [stress.max_columns, stress.max_rows],
 		HexLayout.new(stress.max_columns, stress.max_rows, stress.hex_radius), stress, -1)
@@ -53,8 +55,8 @@ func _check_hub_travel(layout: HexLayout) -> void:
 		_failures.append("首次探索枢纽应各消耗一步")
 	if not run.travel_to(first.id) or run.extreme_steps != 2.0:
 		_failures.append("已激活枢纽之间转移应免费")
-	if not run.travel_to(start.id) or run.extreme_steps != 2.5:
-		_failures.append("离开枢纽重访普通地点应消耗半步")
+	if not run.travel_to(start.id) or run.extreme_steps != 2.25:
+		_failures.append("离开枢纽重访普通地点应消耗 0.25 步")
 
 
 ## 一组布局跑 200 个种子：起点/Boss、连通性、蜂巢边、崩解度、移动与换幕。
@@ -112,8 +114,8 @@ func _run_generation_suite(name: String, layout: HexLayout, config: MapConfig, e
 			_failures.append(label + "无法移动到第二个节点")
 			continue
 
-		if not run.travel_to(graph.start_id) or run.extreme_steps != 1.5:
-			_failures.append(label + "重访起点应消耗半步")
+		if not run.travel_to(graph.start_id) or run.extreme_steps != 1.25:
+			_failures.append(label + "重访起点应消耗 0.25 步")
 		if not _reachable_matches(run):
 			_failures.append(label + "可前往集合与已探索节点的邻居不一致")
 
@@ -129,17 +131,22 @@ func _run_generation_suite(name: String, layout: HexLayout, config: MapConfig, e
 			_failures.append(label + "访问数 %d 与路径长度 %d 不符" % [run.get_visited_count(), path.size()])
 		if run.get_decay_visited_count() != path.size() - 1:
 			_failures.append(label + "崩解度访问数未排除起点")
-		if not is_equal_approx(run.get_decay_ratio(), minf(float(path.size() - 0.5) / 32.0, 1.0)):
+		var full_steps := float(MapRun.STAGE_STEPS.back())
+		if not is_equal_approx(run.get_decay_ratio(), minf(float(path.size() - 0.75) / full_steps, 1.0)):
 			_failures.append(label + "崩解度计算不符")
 		if run.can_travel_to(graph.start_id):
 			_failures.append(label + "本幕结束后仍可移动")
 
+		if not is_equal_approx(run.extreme_steps, float(path.size()) - 0.75):
+			_failures.append(label + "本幕崩解度未按步累加")
 		var old_graph := graph
 		session.advance_act()
 		if session.act_index != 1:
 			_failures.append(label + "进入下一幕失败")
-		if run.graph == old_graph or run.get_visited_count() != 1 or run.extreme_steps != path.size() - 0.5:
-			_failures.append(label + "下一幕未重置")
+		if run.graph == old_graph or run.get_visited_count() != 1:
+			_failures.append(label + "下一幕未重铺地图")
+		if not is_zero_approx(run.extreme_steps):
+			_failures.append(label + "下一幕崩解度未重置")
 
 		var signature := _signature(run.graph)
 		if signatures.has(signature):
