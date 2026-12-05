@@ -16,6 +16,8 @@
 | `dialog_fix.png` | 64×48 | 藏品/卡牌详情弹窗 |
 | `cardslot_fix.png` | 32×48 | 战斗奖励卡位 |
 | `hp_fix.png` | 64×16 | 生命条外框 |
+| `guide_arrow_fix.png` | 32×32 | 玩家当前节点的向下指向箭头 |
+| `result_stamp_fix.png` | 310×320 | 获取藏品详情/奖励预览的底部垫图 |
 | `map_icons_fix.png` | 1280×160，8 格 ×160×160 | 地图节点类型图标 |
 | `seq_symbols_fix.png` | 64×16，4 格 ×16×16 | 序列符号 |
 | `seq_bar_fix_3_frame.png` | 120×40，3 格 ×40×40 | 序列左端 / 中间 / 右端底图 |
@@ -57,7 +59,11 @@
 - 一个 `single_seq_container_fix.png` 容器叠加；
 - 一个 `seq_symbols_fix.png` 符号叠加。
 
-符号本身仍由 `Button` 承担点击和键盘焦点。
+符号本身仍由 `Button` 承担点击和键盘焦点。每个按钮固定 40×40，`SequenceSelector` 的 `separation = 0`，左/中/右三帧底图首尾相接。
+
+## 藏品栏
+
+藏品栏改为单行 `HBoxContainer`，宽度由已获得藏品数量决定；地图中居中显示，战斗中用 `CenterContainer` 居中，不再固定 12 列、不再自动换第二行。
 
 ## 引导角框
 
@@ -69,11 +75,4 @@
 
 ## 尚未使用
 
-以下 fix 资产已导入但暂无界面：
-
-- `ap_fix.png`：护甲条；
-- `guide_arrow_fix.png`：引导箭头；
-- `panel_sub_fix.png`：次级面板；
-- `result_panel_fix.png` / `result_stamp_fix.png`：结算面板与印章；
-- `tab_fix.png`：页签；
-- `toast_fix.png`：提示条。
+当前没有保留未接入的 fix UI 贴图；旧版与未使用项已移除。
