@@ -2,12 +2,14 @@
 
 [ext_resource type="StyleBox" path="res://public/ui/styles/health_bar.tres" id="health_style"]
 
+[sub_resource type="StyleBoxEmpty" id="Empty"]
+
 [sub_resource type="StyleBoxFlat" id="Fill"]
 bg_color = Color(0.6392157, 0.6745098, 0.44705883, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 anti_aliasing = false
 
 [node name="HealthBar" type="ProgressBar" unique_id=936017369]
@@ -16,6 +18,18 @@ offset_right = 176.0
 offset_bottom = 40.0
 mouse_filter = 2
 theme_override_styles/background = ExtResource("health_style")
+theme_override_styles/fill = SubResource("Empty")
+show_percentage = false
+
+[node name="Gauge" type="ProgressBar" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_right = -6.0
+offset_top = 5.0
+offset_bottom = -5.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("Empty")
 theme_override_styles/fill = SubResource("Fill")
 show_percentage = false
 

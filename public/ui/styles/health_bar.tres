@@ -1,6 +1,6 @@
-[gd_resource type="StyleBoxTexture" format=3]
+[gd_resource type="StyleBoxTexture" format=3 uid="uid://c6pakfkfcdl40"]
 
-[ext_resource type="Texture2D" path="res://public/ui/kit/hp_fix.png" id="tex"]
+[ext_resource type="Texture2D" uid="uid://db16pudatwk8" path="res://public/ui/kit/hp_fix.png" id="tex"]
 
 [resource]
 content_margin_left = 2.0
@@ -8,7 +8,7 @@ content_margin_top = 2.0
 content_margin_right = 2.0
 content_margin_bottom = 2.0
 texture = ExtResource("tex")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
+texture_margin_left = 6.0
+texture_margin_top = 5.0
+texture_margin_right = 6.0
+texture_margin_bottom = 5.0

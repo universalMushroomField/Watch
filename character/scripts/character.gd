@@ -54,6 +54,7 @@ func _ready() -> void:
 		sprite.get_parent().add_child(_health_bar)
 	else:
 		sprite.add_child(_health_bar)
+	_health_bar.share(_health_bar.get_node("Gauge") as Range)
 	sprite.frame_changed.connect(_refresh_health_bar)
 	_refresh_health_bar()
 
