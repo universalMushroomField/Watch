@@ -101,6 +101,29 @@ func collect_reachable_ids(from_id: int) -> Array[int]:
 	return result
 
 
+## 两点之间最少要跨几条边；不可达时返回 -1。
+func shortest_hops(from_id: int, to_id: int) -> int:
+	if from_id == to_id:
+		return 0
+	if get_node_by_id(from_id) == null or get_node_by_id(to_id) == null:
+		return -1
+	var distances := {from_id: 0}
+	var queue: Array[int] = [from_id]
+	while not queue.is_empty():
+		var current_id: int = queue.pop_front()
+		var current := get_node_by_id(current_id)
+		if current == null:
+			continue
+		for neighbor_id in current.neighbor_ids:
+			if distances.has(neighbor_id):
+				continue
+			distances[neighbor_id] = int(distances[current_id]) + 1
+			if neighbor_id == to_id:
+				return int(distances[neighbor_id])
+			queue.append(neighbor_id)
+	return -1
+
+
 ## 所有地点是否都从起点可达。
 func is_fully_connected() -> bool:
 	if start_id < 0:
