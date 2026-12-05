@@ -97,6 +97,8 @@ func _build(entry: Resource, confirm: Callable, price: int, action_text: String,
 	scroll.add_child(copy)
 	if collectible:
 		_paragraph(copy, collectible.description_at(level), false)
+		if purchase:
+			_paragraph(copy, "可以在藏品栏使用。", false)
 	else:
 		_paragraph(copy, card.description_text(), false)
 	if collectible and not collectible.lore.is_empty():

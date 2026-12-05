@@ -389,6 +389,7 @@ func _enter_content(node: MapNode, resume := false) -> void:
 		var panel := content.instantiate()
 		_choices.add_child(panel)
 		if is_shop and panel.has_method("present"):
+			panel.farewell.connect(_show_status)
 			panel.closed.connect(_finish_location, CONNECT_ONE_SHOT)
 			panel.present(run_state.player, run_state.collection_pool, node.shop_state, resume)
 			return

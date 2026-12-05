@@ -7,6 +7,13 @@ const Sfx := preload("res://components/ui_sfx.gd")
 
 signal shop_changed
 signal closed
+signal farewell(line: String)
+
+const GREETINGS := ["【难以辨识的嘟囔声】", "我们……友善……互助【古怪的咕哝】"]
+const BROWSING := ["商品……我们……寻找【渴望的咕哝】", "晶珀……我们……需要【诱惑的咕哝】"]
+const PURCHASED := ["交换……我们……公平【赞许的咕哝】", "商品……帮助……【赞许的咕哝】", "你会……需要……我们【诱惑的咕哝】"]
+const EMPTY_FAREWELL := ["……为何……商品……需要【不解的咕哝】", "我们……继续……搜寻【失落的咕哝】"]
+const BUYER_FAREWELL := ["你会……感激……【赞许的咕哝】", "我们……再见【难以辨识的嘟囔声】"]
 
 const ProductButton := preload("res://shop/scripts/product_button.gd")
 const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card.tscn")
@@ -44,7 +51,7 @@ func _ready() -> void:
 	_refresh_button.pressed.connect(_on_refresh)
 	_heal_button.pressed.connect(_on_heal)
 	_destroy_button.pressed.connect(_on_destroy)
-	_leave_button.pressed.connect(func() -> void: closed.emit())
+	_leave_button.pressed.connect(_leave)
 	_update_ui()
 
 
@@ -90,7 +97,7 @@ func present(state: RunPlayerState, pool: CollectionPool, shop_state: Dictionary
 		_shop_state.collectibles = _collectible_stock.map(_item_state)
 	_rebuild_stock_ui()
 	_update_ui()
-	_status("")
+	_status("血腥味……我们……提供……帮助【渴望的咕哝】" if player.health * 3 <= player.max_health else GREETINGS.pick_random())
 
 
 func _roll_stock() -> void:
@@ -214,7 +221,7 @@ func _make_card_slot(card: CardData) -> VBoxContainer:
 	Sfx.tag(buy, Sfx.CARD)
 	if _sold_cards.has(_card_key(card)):
 		buy.mark_unavailable("已售出")
-	buy.pressed.connect(DETAIL.present.bind(self, card, _buy_card.bind(card, buy), price))
+	buy.pressed.connect(_browse.bind(card, _buy_card.bind(card, buy), price))
 	return _priced_slot(buy, price)
 
 
@@ -236,9 +243,20 @@ func _make_collectible_slot(item: Collectible) -> VBoxContainer:
 	buy.setup(visual, 0.75, item.display_name + CardText.level_suffix(item_level))
 	if collection_pool.backpack.items.has(item):
 		buy.mark_unavailable("已拥有")
-	buy.pressed.connect(DETAIL.present.bind(self, item, _buy_collectible.bind(item, buy),
-		config.collectible_price, "", item_level))
+	buy.pressed.connect(_browse.bind(item, _buy_collectible.bind(item, buy),
+		config.collectible_price, item_level))
 	return _priced_slot(buy, config.collectible_price)
+
+
+func _leave() -> void:
+	var bought := not _sold_cards.is_empty() or not _sold_collectibles.is_empty()
+	farewell.emit(BUYER_FAREWELL.pick_random() if bought else EMPTY_FAREWELL.pick_random())
+	closed.emit()
+
+
+func _browse(entry: Resource, confirm: Callable, price: int, level := -1) -> void:
+	var prompt := "%s\n是否消耗 %d %s购买？" % [BROWSING.pick_random(), price, _currency()]
+	DETAIL.present(self, entry, confirm, price, "", level, prompt)
 
 
 func _priced_slot(buy: Button, price: int) -> VBoxContainer:
@@ -261,7 +279,7 @@ func _buy_card(card: CardData, button: ProductButton) -> void:
 	if player.add_card(card):
 		_sold_cards[_card_key(card)] = true
 		button.mark_unavailable("已售出")
-		_status("已获得「%s」。" % card.face_name())
+		_status("%s\n已获得「%s」。" % [PURCHASED.pick_random(), card.face_name()])
 	else:
 		player.add_gold(price)
 		_status("无法加入卡组。")
@@ -274,7 +292,7 @@ func _buy_collectible(item: Collectible, button: ProductButton) -> void:
 			and collection_pool.claim(item, null, _item_level(item)):
 		_sold_collectibles[item] = true
 		button.mark_unavailable("已售出")
-		_status("已获得收藏品「%s」，可在藏品栏里使用。" % collection_pool.backpack.label_of(item))
+		_status("%s\n已获得「%s」，可以在藏品栏使用。" % [PURCHASED.pick_random(), collection_pool.backpack.label_of(item)])
 	else:
 		player.add_gold(config.collectible_price)
 		_status("无法获得该收藏品。")
