@@ -2,18 +2,18 @@
 
 [ext_resource type="Script" uid="uid://e821msn6o1ho" path="res://ui/rewards/reward_button.gd" id="1"]
 [ext_resource type="AnimationLibrary" uid="uid://mtyw226230il" path="res://public/animations/rewards/take.tres" id="Motion"]
-[ext_resource type="Texture2D" path="res://public/ui/kit/cardslot.png" id="tex_cardslot"]
+[ext_resource type="Texture2D" path="res://public/ui/kit/cardslot_fix.png" id="tex_cardslot"]
 
 [sub_resource type="StyleBoxTexture" id="Face"]
 texture = ExtResource("tex_cardslot")
-texture_margin_left = 20.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
 
 [node name="RewardButton" type="Button" unique_id=1681627431]
 texture_filter = 1

@@ -4,6 +4,7 @@
 
 [sub_resource type="StyleBoxFlat" id="FaceStyle"]
 bg_color = Color(0.07058824, 0.10980392, 0.15686275, 0.75)
+anti_aliasing = false
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
@@ -53,6 +54,6 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.9647059, 0.8509804, 0.5921569, 1)
 theme_override_colors/font_outline_color = Color(0.07058824, 0.10980392, 0.15686275, 1)
 theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 12
 horizontal_alignment = 2
 vertical_alignment = 2

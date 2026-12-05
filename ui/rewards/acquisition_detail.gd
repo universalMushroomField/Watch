@@ -2,8 +2,8 @@ extends Window
 
 const PANEL := preload("res://public/ui/main_theme.tres")
 const CARD := preload("res://cards/templates/sprite_tscn/default_card.tscn")
-const DIALOG_TEXTURE := preload("res://public/ui/kit/dialog.png")
-const ICON_BACK := preload("res://public/ui/kit/ic_back.png")
+const DIALOG_TEXTURE := preload("res://public/ui/kit/dialog_fix.png")
+const ICON_BACK := preload("res://public/ui/kit/ic-back_fix.png")
 
 static func present(host: Node, entry: Resource, confirm: Callable, price := -1, action_text := "") -> void:
 	if host.has_node("AcquisitionDetail"):
@@ -27,10 +27,10 @@ func _build(entry: Resource, confirm: Callable, price: int, action_text: String)
 	var panel := PanelContainer.new()
 	var dialog_style := StyleBoxTexture.new()
 	dialog_style.texture = DIALOG_TEXTURE
-	dialog_style.texture_margin_left = 40
-	dialog_style.texture_margin_top = 40
-	dialog_style.texture_margin_right = 40
-	dialog_style.texture_margin_bottom = 40
+	dialog_style.texture_margin_left = 8
+	dialog_style.texture_margin_top = 8
+	dialog_style.texture_margin_right = 8
+	dialog_style.texture_margin_bottom = 8
 	dialog_style.content_margin_left = 22
 	dialog_style.content_margin_top = 18
 	dialog_style.content_margin_right = 22
@@ -93,7 +93,7 @@ func _build(entry: Resource, confirm: Callable, price: int, action_text: String)
 	cancel.text = "返回"
 	var back := AtlasTexture.new()
 	back.atlas = ICON_BACK
-	back.region = Rect2(0, 0, 235, 237)
+	back.region = Rect2(0, 0, 160, 160)
 	cancel.icon = back
 	cancel.expand_icon = true
 	cancel.add_theme_constant_override("icon_max_width", 22)
@@ -104,10 +104,10 @@ func _build(entry: Resource, confirm: Callable, price: int, action_text: String)
 	var accept := Button.new()
 	accept.name = "Confirm"
 	var accent := StyleBoxFlat.new()
-	accent.bg_color = Color("#186963")
+	accent.bg_color = ArtPalette.color(1)
 	accept.add_theme_stylebox_override("normal", accent)
 	var highlight := accent.duplicate() as StyleBoxFlat
-	highlight.bg_color = Color("#217f75")
+	highlight.bg_color = ArtPalette.color(2)
 	accept.add_theme_stylebox_override("hover", highlight)
 	accept.text = action_text if not action_text.is_empty() else ("确认购买" if price >= 0 else "确认领取")
 	accept.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -127,7 +127,7 @@ func _paragraph(parent: Control, value: String, story: bool) -> void:
 	label.text = value
 	label.add_theme_font_size_override("font_size", 20 if story else 24)
 	if story:
-		label.modulate = Color("#bcb3aa")
+		label.add_theme_color_override("font_color", ArtPalette.color(43))
 	parent.add_child(label)
 
 

@@ -4,55 +4,55 @@
 [ext_resource type="Script" uid="uid://rqls3gamiye0" path="res://ui/gui/sequence_selector.gd" id="2_sequence"]
 [ext_resource type="PackedScene" path="res://ui/gui/pile_view.tscn" id="PileScene"]
 [ext_resource type="PackedScene" path="res://ui/gui/collection_bar.tscn" id="CollectionBarScene"]
-[ext_resource type="Texture2D" path="res://public/ui/kit/btn_endturn.png" id="tex_endturn"]
+[ext_resource type="Texture2D" path="res://public/ui/kit/btn_endturn_fix.png" id="tex_endturn"]
 
 [sub_resource type="StyleBoxTexture" id="EndNormal"]
 texture = ExtResource("tex_endturn")
-region_rect = Rect2(0, 0, 240, 121)
-texture_margin_left = 32.0
-texture_margin_top = 32.0
-texture_margin_right = 32.0
-texture_margin_bottom = 32.0
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
+region_rect = Rect2(0, 0, 32, 16)
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxTexture" id="EndPressed"]
 texture = ExtResource("tex_endturn")
-region_rect = Rect2(480, 0, 240, 121)
-texture_margin_left = 32.0
-texture_margin_top = 32.0
-texture_margin_right = 32.0
-texture_margin_bottom = 32.0
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
+region_rect = Rect2(64, 0, 32, 16)
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxTexture" id="EndDisabled"]
 texture = ExtResource("tex_endturn")
-region_rect = Rect2(720, 0, 240, 121)
-texture_margin_left = 32.0
-texture_margin_top = 32.0
-texture_margin_right = 32.0
-texture_margin_bottom = 32.0
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
+region_rect = Rect2(96, 0, 32, 16)
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxTexture" id="EndHover"]
 texture = ExtResource("tex_endturn")
-region_rect = Rect2(240, 0, 240, 121)
-texture_margin_left = 32.0
-texture_margin_top = 32.0
-texture_margin_right = 32.0
-texture_margin_bottom = 32.0
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
+region_rect = Rect2(32, 0, 32, 16)
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
 
 [node name="FightingGui" type="Control" unique_id=202914131]
 texture_filter = 1
@@ -118,7 +118,7 @@ anchor_right = 1.0
 offset_top = 92.0
 offset_bottom = 222.0
 mouse_filter = 2
-color = Color(0.05882353, 0.101960786, 0.11764706, 1)
+color = Color(0.07058824, 0.10980392, 0.15686275, 1)
 
 [node name="CollectionBar" parent="." instance=ExtResource("CollectionBarScene")]
 unique_name_in_owner = true
@@ -136,7 +136,7 @@ anchor_right = 1.0
 offset_top = 222.0
 offset_bottom = 282.0
 mouse_filter = 2
-color = Color(0.07058824, 0.12156863, 0.14117648, 1)
+color = Color(0.09411765, 0.16862745, 0.18823529, 1)
 
 [node name="SequenceBar" type="HBoxContainer" parent="." unique_id=2077444249]
 layout_mode = 1
@@ -181,7 +181,7 @@ offset_right = -24.0
 offset_bottom = -266.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.78, 0.82, 0.76, 1)
+theme_override_colors/font_color = Color(0.76470588, 0.81960784, 0.74901961, 1)
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 vertical_alignment = 1

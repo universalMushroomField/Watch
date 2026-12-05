@@ -33,6 +33,13 @@ func _run() -> void:
 		_finish()
 		return
 	_check(view.run.get_visited_count() == 1, "开局只访问了起点")
+	_check(not view._guide_markers.is_empty(), "可前往节点显示引导角框")
+	if not view._guide_markers.is_empty():
+		var guide: TextureRect = view._guide_markers.values()[0]
+		_check(guide.texture is AtlasTexture, "引导角框从图集取帧")
+	for id in view._guide_markers:
+		var guided: MapNode = view.run.graph.get_node_by_id(id)
+		_check(guided != null and not guided.visited, "引导角框只标记未探索节点")
 	_check(is_zero_approx(view.run.get_decay_ratio()), "开局崩解度为 0")
 	_check(view.run_state != null, "单局状态已接入")
 	var copy := GameText.shared()

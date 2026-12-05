@@ -14,6 +14,7 @@ const DOWN := &"card_animation/card_down_move"
 
 var _hovered := false
 var _visible_before_drag := true
+var _preview_font_sizes: Dictionary[Label, int] = {}
 var hand_card: CardInstance:
 	set(value):
 		hand_card = value
@@ -26,6 +27,17 @@ var hand_card: CardInstance:
 
 func _ready() -> void:
 	_update_hand_hover()
+
+
+## Lay out fixed previews at their destination size so glyphs and borders render on the pixel grid.
+func set_preview_scale(factor: float) -> void:
+	if _preview_font_sizes.is_empty():
+		for label: Label in [$Artwork/CardName, $Artwork/ArtFrame/ArtGlyph, $Artwork/Description]:
+			_preview_font_sizes[label] = label.get_theme_font_size(&"font_size")
+	for label: Label in _preview_font_sizes:
+		label.add_theme_font_size_override(&"font_size", maxi(1, roundi(_preview_font_sizes[label] * factor)))
+	custom_minimum_size = (Vector2(128, 192) * factor).round()
+	size = custom_minimum_size
 
 
 func _update_hand_hover() -> void:

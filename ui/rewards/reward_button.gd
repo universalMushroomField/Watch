@@ -30,16 +30,16 @@ func configure(category: String, title: String, scene: PackedScene, grant: Calla
 				_enable_choice_hover()
 				var available := preview.size - Vector2(8, 12)
 				var fit := minf(available.x / visual.size.x, available.y / visual.size.y)
-				visual.scale = Vector2(fit, fit)
+				visual.set_preview_scale(fit)
 			elif visual is CollectibleCard:
 				visual.item = item
 			if visual is Control:
 				visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				for child in visual.find_children("*", "Control", true, false):
 					(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-				visual.position = (preview.size - visual.size * visual.scale) * 0.5
+				visual.position = ((preview.size - visual.size * visual.scale) * 0.5).round()
 			elif visual is Node2D:
-				visual.position = preview.size * 0.5
+				visual.position = (preview.size * 0.5).round()
 				if visual is Sprite2D and visual.texture != null:
 					var extent: Vector2 = visual.get_rect().size * visual.scale.abs()
 					if extent.x > 0 and extent.y > 0:

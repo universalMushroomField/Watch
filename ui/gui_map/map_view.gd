@@ -39,6 +39,10 @@ const SHOP_PANEL_SIZE := Vector2(1280, 820)
 @onready var _panel_title: Label = %PanelTitle
 @onready var _choices: VBoxContainer = %Choices
 @onready var _collection_bar = %CollectionBar
+@onready var _guide_layer: Control = %GuideCorners
+var _guide_markers: Dictionary[int, TextureRect] = {}
+var _guide_frame := 0
+var _guide_elapsed := 0.0
 
 ## 当前的地图进度。
 var run: MapRun
@@ -47,6 +51,10 @@ var _panel_open := false
 ## 获得的一次性藏品，等当前面板关闭后统一处理。
 var _pending_collectibles: Array[Collectible] = []
 const CALCIUM_STACK_CAP := 5
+const GUIDE_CORNERS := preload("res://public/ui/kit/guide_corners_fix.png")
+const GUIDE_FRAME_COUNT := 12
+const GUIDE_FRAME_SIZE := Vector2(48, 48)
+const GUIDE_FRAME_TIME := 0.08
 var _inspector_button: Button
 var _battle_layer: CanvasLayer
 
@@ -104,6 +112,7 @@ func _refresh() -> void:
 	_decay_label.text = copy.decay_label_format % [run.extreme_steps, stage, copy.stage_names[stage]]
 	_decay_bar.value = run.get_decay_ratio()
 	_hex_layer.refresh()
+	_sync_guide_markers()
 
 
 func _on_act_started(_act_index: int, _graph: MapGraph) -> void:
@@ -272,9 +281,9 @@ func _show_stage_notice(after_close := Callable()) -> void:
 	for index in lines.size():
 		var label := Label.new()
 		label.text = lines[index]
-		label.add_theme_font_size_override("font_size", [14, 19, 15][index])
+		label.add_theme_font_size_override("font_size", [12, 24, 12][index])
 		if index == 2:
-			label.modulate = ArtPalette.color(29)
+			label.add_theme_color_override("font_color", ArtPalette.color(29))
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_choices.add_child(label)
 	_add_action(copy.continue_action, func():
@@ -620,6 +629,72 @@ func _add_action(text: String, callback: Callable) -> Button:
 
 
 ## 棋盘层，引导关用来把地点位置换算成屏幕矩形。
+func _process(delta: float) -> void:
+	if run == null or _guide_markers.is_empty():
+		return
+	_guide_elapsed += delta
+	if _guide_elapsed >= GUIDE_FRAME_TIME:
+		_guide_elapsed = 0.0
+		_guide_frame = (_guide_frame + 1) % GUIDE_FRAME_COUNT
+		for marker in _guide_markers.values():
+			marker.texture = _guide_texture(_guide_frame)
+	_update_guide_markers()
+
+
+func _sync_guide_markers() -> void:
+	if run == null or _guide_layer == null:
+		return
+	var wanted := {}
+	for node in run.get_reachable_nodes():
+		# 角框只提示尚未探索的目标；已访问节点可以点，但不再重复画引导。
+		if node.visited:
+			continue
+		wanted[node.id] = true
+		if not _guide_markers.has(node.id):
+			var marker := TextureRect.new()
+			marker.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			marker.stretch_mode = TextureRect.STRETCH_SCALE
+			marker.texture = _guide_texture(_guide_frame)
+			marker.size = Vector2(64, 64)
+			_guide_layer.add_child(marker)
+			_guide_markers[node.id] = marker
+	for id in _guide_markers.keys():
+		if not wanted.has(id):
+			var old: TextureRect = _guide_markers[id]
+			old.queue_free()
+			_guide_markers.erase(id)
+	_update_guide_markers()
+
+
+func _update_guide_markers() -> void:
+	if run == null or _hex_layer == null or _hex_layer.camera == null:
+		return
+	var camera := _hex_layer.camera as Camera3D
+	for node in run.get_reachable_nodes():
+		if node.visited:
+			continue
+		var marker: TextureRect = _guide_markers.get(node.id)
+		var location := _hex_layer.get_location(node.id)
+		if marker == null or location == null:
+			continue
+		var rect := location.get_icon_screen_rect(camera)
+		if not rect.has_area():
+			marker.hide()
+			continue
+		var size := maxf(56.0, maxf(rect.size.x, rect.size.y) * 1.55)
+		marker.size = Vector2.ONE * size
+		marker.position = rect.get_center() - marker.size * 0.5
+		marker.show()
+
+
+func _guide_texture(frame: int) -> AtlasTexture:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = GUIDE_CORNERS
+	atlas.region = Rect2(frame * GUIDE_FRAME_SIZE.x, 0, GUIDE_FRAME_SIZE.x, GUIDE_FRAME_SIZE.y)
+	return atlas
+
+
 func get_hex_layer() -> MapHexLayer:
 	return _hex_layer
 
