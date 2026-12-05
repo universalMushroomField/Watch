@@ -13,9 +13,9 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
 [node name="CollectibleWidget" type="Button"]
-custom_minimum_size = Vector2(60, 60)
-offset_right = 60.0
-offset_bottom = 60.0
+custom_minimum_size = Vector2(54, 54)
+offset_right = 54.0
+offset_bottom = 54.0
 focus_mode = 2
 flat = true
 theme_override_styles/normal = SubResource("Empty")
@@ -28,36 +28,36 @@ script = ExtResource("1_widget")
 [node name="Face" type="Control" parent="."]
 z_index = 1
 layout_mode = 0
-offset_right = 60.0
-offset_bottom = 60.0
+offset_right = 54.0
+offset_bottom = 54.0
 mouse_filter = 2
 
 [node name="Background" type="Panel" parent="Face"]
 layout_mode = 0
-offset_right = 60.0
-offset_bottom = 60.0
+offset_right = 54.0
+offset_bottom = 54.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("FaceStyle")
 
 [node name="Sprite" type="Sprite2D" parent="Face"]
 visible = false
-position = Vector2(30, 30)
+position = Vector2(27, 27)
 
 [node name="Glow" type="Panel" parent="Face"]
 layout_mode = 0
 offset_left = -2.0
 offset_top = -2.0
-offset_right = 62.0
-offset_bottom = 62.0
+offset_right = 56.0
+offset_bottom = 56.0
 mouse_filter = 2
 modulate = Color(1, 1, 1, 0)
 
 [node name="Counter" type="Label" parent="Face"]
 layout_mode = 0
-offset_left = 18.0
-offset_top = 42.0
-offset_right = 58.0
-offset_bottom = 58.0
+offset_left = 16.0
+offset_top = 36.0
+offset_right = 52.0
+offset_bottom = 52.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.9647059, 0.8509804, 0.5921569, 1)
 theme_override_colors/font_outline_color = Color(0.07058824, 0.10980392, 0.15686275, 1)

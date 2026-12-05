@@ -4,7 +4,7 @@ extends Button
 
 const DETAIL := preload("res://ui/rewards/acquisition_detail.gd")
 const HOVER_OUTLINE := preload("res://public/ui/shop/hover_outline.tres")
-const SIZE := 60.0
+const SIZE := 54.0
 const SPRITE_SIZE := 54.0
 
 var item: Collectible

@@ -27,7 +27,7 @@ func _run() -> void:
 	_check(grid.get_child_count() == 2, "两件藏品生成两个控件")
 	var first := grid.get_child(0) as Button
 	_check(first != null and first.has_node("Face"), "藏品按钮带发光面板")
-	_check(first.custom_minimum_size.x >= 60.0 and first.custom_minimum_size.y >= 60.0, "藏品按钮尺寸可读")
+	_check(first.custom_minimum_size.x >= 54.0 and first.custom_minimum_size.y >= 54.0, "藏品按钮尺寸可读")
 	var saw_widget := grid.get_child(1)
 	_check(saw_widget.get_node("Face/Counter").visible, "周期藏品显示计数")
 	_check(saw_widget.get_node("Face/Counter").text == "0/2", "计数按回合对周期取模")
