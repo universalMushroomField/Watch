@@ -1,17 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://djr6o7bxy3s1n"]
 
-[ext_resource type="Script" path="res://character/templates/mobs/patrol_mob.gd" id="mob"]
-[ext_resource type="SpriteFrames" path="res://public/sprites/enemies/normal/slime_mold.tres" id="frames"]
+[ext_resource type="SpriteFrames" uid="uid://bnqrllm5gyslp" path="res://public/sprites/enemies/normal/slime_mold.tres" id="frames"]
+[ext_resource type="Script" uid="uid://bhs6jlhd56yst" path="res://character/templates/mobs/patrol_mob.gd" id="mob"]
 
-[node name="slime_mold" type="Node2D" node_paths=PackedStringArray("sprite")]
+[node name="slime_mold" type="Node2D" unique_id=620170301 node_paths=PackedStringArray("sprite")]
 script = ExtResource("mob")
-style = 0
 character_id = "slime_mold"
 character_name = "黏菌体"
-health = 10
 sprite = NodePath("Sprite")
 
-[node name="Sprite" type="AnimatedSprite2D" parent="."]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1453019618]
+scale = Vector2(3, 3)
 sprite_frames = ExtResource("frames")
 animation = &"normal"
 autoplay = "normal"

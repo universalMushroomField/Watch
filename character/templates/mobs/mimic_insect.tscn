@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bqbin3h1h1ygq"]
 
-[ext_resource type="Script" path="res://character/templates/mobs/patrol_mob.gd" id="mob"]
-[ext_resource type="SpriteFrames" path="res://public/sprites/enemies/normal/mimic_insect.tres" id="frames"]
+[ext_resource type="SpriteFrames" uid="uid://c8evpxf3no3n3" path="res://public/sprites/enemies/normal/mimic_insect.tres" id="frames"]
+[ext_resource type="Script" uid="uid://bhs6jlhd56yst" path="res://character/templates/mobs/patrol_mob.gd" id="mob"]
 
-[node name="mimic_insect" type="Node2D" node_paths=PackedStringArray("sprite")]
+[node name="mimic_insect" type="Node2D" unique_id=1014813079 node_paths=PackedStringArray("sprite")]
 script = ExtResource("mob")
 style = 1
 character_id = "mimic_insect"
@@ -11,7 +11,8 @@ character_name = "拟态虫体"
 health = 15
 sprite = NodePath("Sprite")
 
-[node name="Sprite" type="AnimatedSprite2D" parent="."]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1972956686]
+scale = Vector2(3, 3)
 sprite_frames = ExtResource("frames")
 animation = &"normal"
 autoplay = "normal"
