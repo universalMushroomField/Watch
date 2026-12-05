@@ -186,8 +186,8 @@ func _update_label_bob() -> void:
 		location.set_label_offset(offset if location == current else 0.0)
 
 ## 按地表附着点划分区域，避免节点悬浮高度影响配色。
-## 喉舌的脉冲环只从还没走过的节点出发；百人斩的骨刺每批换地点，
-## 已走过的节点也可以长刺，避免后期地图上完全没有地形起伏。
+## 喉舌的脉冲环只从还没走过的节点出发；百人斩的扩散波每批换地点，
+## 已走过的节点也可以作为波源，避免后期地图上完全没有地形起伏。
 func _tick_territory_effect(delta: float) -> void:
 	var material := terrain.material_override as ShaderMaterial
 	if material == null:
@@ -211,13 +211,12 @@ func _tick_territory_effect(delta: float) -> void:
 			_source_ids.append(id)
 			var point := get_location(id).attachment.global_position
 			if not echo:
-				# 骨刺簇不钉死在节点正中心：每批围绕地点随机错开一点。
+				# 波源不钉死在节点正中心：每批围绕地点随机错开一点。
 				point.x += _effect_rng.randf_range(-1.0, 1.0)
 				point.z += _effect_rng.randf_range(-1.0, 1.0)
 			positions[index] = Vector2(point.x, point.z)
 		material.set_shader_parameter("effect_sources", positions)
 		material.set_shader_parameter("source_count", count)
-		material.set_shader_parameter("batch_seed", _effect_rng.randf() * 64.0)
 		_batch_age = 0.0
 		_batch_duration = _effect_rng.randf_range(6.0, 11.0) if echo else _effect_rng.randf_range(5.5, 8.0)
 	material.set_shader_parameter("batch_age", _batch_age)
