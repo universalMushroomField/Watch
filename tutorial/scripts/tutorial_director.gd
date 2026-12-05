@@ -46,6 +46,8 @@ var _overlay: TutorialOverlay
 var _map_view: Control
 var _fight: BaseFight
 var _gui: FightingGui
+var _sequence_original_top := 0.0
+var _sequence_original_bottom := 0.0
 var _step: Step = Step.MAP_FORWARD
 var _poll := 0.0
 var _free_plays := 0
@@ -81,6 +83,7 @@ func _process(delta: float) -> void:
 		_abort()
 		return
 	_sync_fight()
+	_adjust_sequence_position()
 	# 手牌一直在变，「能不能结束回合」要跟着重算。
 	_apply_gate()
 	_overlay.set_highlights(_highlights(), _outlines())
@@ -340,14 +343,37 @@ func _sync_fight() -> void:
 	var fight := run_state.fight_system
 	if fight == _fight and (_fight == null or _gui != null):
 		return
+	_restore_sequence_position()
 	if is_instance_valid(_gui) and _gui.card_played.is_connected(_on_card_played):
 		_gui.card_played.disconnect(_on_card_played)
 	_fight = fight
 	_gui = null
 	if is_instance_valid(_fight) and _fight.fight_ui is FightingGui:
 		_gui = _fight.fight_ui as FightingGui
+		var bar := _gui.get_node("SequenceBar") as Control
+		_sequence_original_top = bar.offset_top
+		_sequence_original_bottom = bar.offset_bottom
 		_gui.card_played.connect(_on_card_played)
 	_apply_gate()
+
+
+func _adjust_sequence_position() -> void:
+	if not is_instance_valid(_gui) or not is_instance_valid(_overlay):
+		return
+	var bar := _gui.get_node("SequenceBar") as Control
+	var panel := _overlay.get_node("Panel") as Control
+	var original_screen_top := bar.get_global_rect().position.y - (bar.offset_top - _sequence_original_top)
+	var shift := maxf(0.0, panel.get_global_rect().end.y + 16.0 - original_screen_top) if panel.visible else 0.0
+	bar.offset_top = _sequence_original_top + shift
+	bar.offset_bottom = _sequence_original_bottom + shift
+
+
+func _restore_sequence_position() -> void:
+	if not is_instance_valid(_gui):
+		return
+	var bar := _gui.get_node("SequenceBar") as Control
+	bar.offset_top = _sequence_original_top
+	bar.offset_bottom = _sequence_original_bottom
 
 
 ## 按当前步骤限制可打出的牌，并决定「结束回合」能不能点。
@@ -493,6 +519,7 @@ func _abort() -> void:
 
 ## 交还所有被引导接管的东西。
 func _release() -> void:
+	_restore_sequence_position()
 	if is_instance_valid(_gui):
 		_gui.play_gate = Callable()
 		_gui.set_end_turn_enabled(true)

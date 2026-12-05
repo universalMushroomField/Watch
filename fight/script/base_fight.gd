@@ -101,7 +101,7 @@ func start_fight(player: CharacterSelectable) -> bool:
 
 ## 敌人从右向左排开；首领固定在敌人队列最右侧，其他敌人保持原行动顺序。
 func _enemy_spacing(count: int) -> float:
-	return roundf(lerpf(enemy_gap, -30.0, clampf((count - 2) / 3.0, 0.0, 1.0)))
+	return roundf(lerpf(enemy_gap, -50.0, clampf((count - 2) / 3.0, 0.0, 1.0)))
 
 
 func _enemy_visual_order() -> Array[int]:

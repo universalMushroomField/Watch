@@ -1,13 +1,15 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://bco4or0ojotjh"]
 
-[ext_resource type="Script" path="res://tutorial/scripts/tutorial_overlay.gd" id="1_overlay"]
-[ext_resource type="Script" path="res://tutorial/scripts/tutorial_spotlight.gd" id="2_spotlight"]
+[ext_resource type="Script" uid="uid://bmywsjwm8kqfo" path="res://tutorial/scripts/tutorial_overlay.gd" id="1_overlay"]
+[ext_resource type="Script" uid="uid://bgsi2j1p40ewi" path="res://tutorial/scripts/tutorial_spotlight.gd" id="2_spotlight"]
 
-[node name="TutorialOverlay" type="CanvasLayer"]
+[node name="TutorialOverlay" type="CanvasLayer" unique_id=1426091108]
 layer = 150
 script = ExtResource("1_overlay")
 
-[node name="Spotlight" type="Control" parent="."]
+[node name="Spotlight" type="Control" parent="." unique_id=53640529]
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
@@ -15,37 +17,58 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_spotlight")
 
-[node name="Panel" type="PanelContainer" parent="."]
+[node name="Panel" type="PanelContainer" parent="." unique_id=780437539]
+anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -440.0
-offset_top = 217.0
-offset_right = 440.0
+offset_top = 106.0
+offset_right = 440.00024
 offset_bottom = 217.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="Margin" type="MarginContainer" parent="Panel"]
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=350196367]
+layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 18
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 18
 theme_override_constants/margin_bottom = 8
 
-[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin" unique_id=1840506794]
+layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="StepLabel" type="Label" parent="Panel/Margin/VBox"]
+[node name="StepLabel" type="Label" parent="Panel/Margin/VBox" unique_id=182774223]
 unique_name_in_owner = true
+layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.6862745, 0.6627451, 0.6196078, 1)
 theme_override_font_sizes/font_size = 12
 text = "引导 1/9"
 
-[node name="SkipButton" type="Button" parent="."]
+[node name="TextLabel" type="Label" parent="Panel/Margin/VBox" unique_id=1861590788]
 unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="Panel/Margin/VBox" unique_id=1059461772]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="ContinueButton" type="Button" parent="Panel/Margin/VBox/Footer" unique_id=1831621169]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "继续"
+
+[node name="SkipButton" type="Button" parent="." unique_id=1185708090]
+unique_name_in_owner = true
+anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
@@ -60,16 +83,3 @@ focus_mode = 0
 theme_override_colors/font_color = Color(0.6862745, 0.6627451, 0.6196078, 1)
 theme_override_font_sizes/font_size = 12
 text = "跳过引导"
-
-[node name="TextLabel" type="Label" parent="Panel/Margin/VBox"]
-unique_name_in_owner = true
-autowrap_mode = 3
-
-[node name="Footer" type="HBoxContainer" parent="Panel/Margin/VBox"]
-mouse_filter = 2
-alignment = 2
-
-[node name="ContinueButton" type="Button" parent="Panel/Margin/VBox/Footer"]
-unique_name_in_owner = true
-visible = false
-text = "继续"
