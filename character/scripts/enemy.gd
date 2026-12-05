@@ -5,6 +5,8 @@ extends Character
 @export var initial_state: int = 0
 
 @export var use_encounter_budget := false
+## 首领固定站在敌人队列最右侧。
+@export var is_boss := false
 
 ## 双状态巡逻兵使用每个实例独立的行动和效果，避免覆盖其他战斗。
 func configure_patrol(attack: int, guard: int, opening_state: int) -> void:

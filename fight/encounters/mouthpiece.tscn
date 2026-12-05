@@ -2,7 +2,16 @@
 
 [ext_resource type="PackedScene" path="res://character/templates/test_enemy.tscn" id="1"]
 
+[ext_resource type="SpriteFrames" path="res://public/sprites/enemies/normal/mouthpiece.tres" id="boss_frames"]
+
 [node name="mouthpiece" instance=ExtResource("1")]
 character_id = "mouthpiece"
 character_name = "喉舌"
 health = 13
+is_boss = true
+
+[node name="AnimatedSprite2D" parent="." index="0"]
+sprite_frames = ExtResource("boss_frames")
+scale = Vector2(3, 3)
+animation = &"idle"
+autoplay = "idle"

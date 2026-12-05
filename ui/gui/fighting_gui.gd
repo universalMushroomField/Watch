@@ -476,11 +476,17 @@ func _has_living_enemy() -> bool:
 func _enemy_at(viewport_position: Vector2) -> Enemy:
 	if not is_instance_valid(_fight):
 		return null
+	var picked: Enemy = null
+	# 重叠时优先选绘制在更前面的敌人；同一 z 时倒序保持原有命中优先级。
 	for index in range(_fight.enemies.size() - 1, -1, -1):
 		var enemy: Enemy = _fight.enemies[index]
-		if is_instance_valid(enemy) and enemy.health > 0 and enemy.has_sprite_at(viewport_position):
-			return enemy
-	return null
+		if not is_instance_valid(enemy) or enemy.health <= 0:
+			continue
+		if not enemy.has_sprite_at(viewport_position):
+			continue
+		if picked == null or enemy.z_index > picked.z_index:
+			picked = enemy
+	return picked
 
 
 func _select_sequence_position(index: int) -> void:
