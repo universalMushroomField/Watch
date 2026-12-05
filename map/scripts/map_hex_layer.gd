@@ -50,6 +50,87 @@ var _source_ids: Array[int] = []
 var _batch_age := 0.0
 var _batch_duration := 0.0
 var _bob_time := 0.0
+var entrance_active := false
+var _entrance_time := 3.0
+var _entrance_path_progress := 1.0
+var _entrance_aux := {}
+var _entrance_markers := {}
+var _entrance_fog_visible := false
+
+signal entrance_finished
+
+func play_entrance() -> void:
+	if terrain == null or run == null:
+		return
+	if entrance_active:
+		_finish_entrance()
+	entrance_active = true
+	_entrance_time = 0.0
+	_entrance_aux.clear()
+	_entrance_markers.clear()
+	for location in _locations.values():
+		location.visible = false
+		for parent in [location.attachment, location.interaction]:
+			for child in parent.get_children():
+				if child is Node3D and child.name == "Marker":
+					_entrance_markers[child] = child.scale
+				elif child is Sprite3D or child is Label3D:
+					_entrance_aux[child] = child.modulate.a
+				elif child is GeometryInstance3D:
+					_entrance_aux[child] = child.transparency
+	var fog := terrain.get_node_or_null("ParticleFog") as Node3D
+	if fog != null:
+		_entrance_fog_visible = fog.visible
+		fog.hide()
+	_tick_entrance(0.0)
+
+
+func _tick_entrance(delta: float) -> void:
+	_entrance_time = minf(_entrance_time + delta, 2.8)
+	var material := terrain.material_override as ShaderMaterial
+	if material != null:
+		material.set_shader_parameter("entrance_breakup", 1.0 - smoothstep(0.0, 1.38, _entrance_time))
+	for location in _locations.values():
+		location.visible = _entrance_time >= 1.38
+	var node_light := smoothstep(1.38, 1.65, _entrance_time)
+	for marker in _entrance_markers:
+		if is_instance_valid(marker):
+			marker.scale = _entrance_markers[marker] * node_light
+	_entrance_path_progress = clampf((_entrance_time - 1.65) / 0.65, 0.0, 1.0)
+	_update_paths()
+	if is_instance_valid(_vertical_trim):
+		_vertical_trim.visible = _entrance_time >= 2.3
+	var auxiliary := smoothstep(2.3, 2.8, _entrance_time)
+	for child in _entrance_aux:
+		if is_instance_valid(child):
+			if child is Sprite3D or child is Label3D:
+				child.modulate.a = _entrance_aux[child] * auxiliary
+			else:
+				child.transparency = lerpf(1.0, _entrance_aux[child], auxiliary)
+	if _entrance_time >= 2.8:
+		_finish_entrance()
+		entrance_finished.emit()
+
+
+func _finish_entrance() -> void:
+	entrance_active = false
+	var material := terrain.material_override as ShaderMaterial
+	if material != null:
+		material.set_shader_parameter("entrance_breakup", 0.0)
+	for marker in _entrance_markers:
+		if is_instance_valid(marker):
+			marker.scale = _entrance_markers[marker]
+	for child in _entrance_aux:
+		if is_instance_valid(child):
+			if child is Sprite3D or child is Label3D:
+				child.modulate.a = _entrance_aux[child]
+			else:
+				child.transparency = _entrance_aux[child]
+	_entrance_aux.clear()
+	_entrance_markers.clear()
+	var fog := terrain.get_node_or_null("ParticleFog") as Node3D
+	if fog != null:
+		fog.visible = _entrance_fog_visible
 
 func _ready() -> void:
 	if terrain == null:
@@ -119,6 +200,8 @@ func show_run(map_run: MapRun) -> void:
 
 ## 按当前进度刷新每个地点的状态，并让玩家所在节点的标签缓缓浮动。
 func _process(delta: float) -> void:
+	if entrance_active:
+		_tick_entrance(delta)
 	if run != null and run.graph != null:
 		_tick_territory_effect(delta)
 	_bob_time += delta
@@ -564,6 +647,17 @@ func _draw_path(path: PackedVector3Array, attached_path: MapPath, plane_path: Ma
 		attached: SurfaceTool, plane: SurfaceTool, factor: float, height_bias: float) -> void:
 	if path.size() < 2 or attached_path == null or plane_path == null:
 		return
+	if entrance_active and height_bias == 0.0:
+		if _entrance_path_progress <= 0.0:
+			return
+		var clipped := PackedVector3Array([path[0]])
+		var end := _entrance_path_progress * float(path.size() - 1)
+		var whole := mini(floori(end), path.size() - 1)
+		for i in range(1, whole + 1):
+			clipped.append(path[i])
+		if whole < path.size() - 1:
+			clipped.append(path[whole].lerp(path[whole + 1], end - float(whole)))
+		path = clipped
 	var lift := PATH_LIFT + height_bias
 	for i in range(path.size() - 1):
 		attached_path.add_segment(attached, path[i] + Vector3.UP * lift, path[i + 1] + Vector3.UP * lift,

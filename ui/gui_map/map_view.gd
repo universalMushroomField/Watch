@@ -86,6 +86,8 @@ func _ready() -> void:
 	_hex_layer.show_run(run)
 	_board_input.set_run(run)
 	_refresh()
+	if not run_state.battle_pending and not run.location_pending:
+		_play_map_entrance()
 	if run_state.battle_pending and run.get_current_node().enemy_group != null:
 		_start_battle()
 	elif run.location_pending:
@@ -119,6 +121,7 @@ func _on_act_started(_act_index: int, _graph: MapGraph) -> void:
 	_hex_layer.show_run(run)
 	_board_input.set_run(run)
 	_refresh()
+	_play_map_entrance()
 	_show_status(GameText.shared().act_started_format % (run_state.act_index + 1))
 
 
@@ -721,6 +724,15 @@ func _return_to_map() -> void:
 	process_mode = Node.PROCESS_MODE_INHERIT
 	show()
 	_refresh()
+	_play_map_entrance()
+
+
+func _play_map_entrance() -> void:
+	_hex_layer.play_entrance()
+	_guide_layer.modulate.a = 0.0
+	var tween := create_tween()
+	tween.tween_interval(2.3)
+	tween.tween_property(_guide_layer, "modulate:a", 1.0, 0.5)
 
 
 func _on_node_travel_rejected(_node_id: int) -> void:

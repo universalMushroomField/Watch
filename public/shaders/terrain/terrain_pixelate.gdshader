@@ -8,7 +8,6 @@ uniform sampler2D opaque_color : hint_screen_texture, repeat_disable, filter_nea
 uniform sampler2D opaque_depth : hint_depth_texture, repeat_disable, filter_nearest;
 /** 屏幕采样格边长，单位为像素。 */
 uniform int pixel_size : hint_range(1, 16, 1) = 4;
-
 // 核对底模深度后采样格心颜色，跳过前景和崩解缺口。
 void fragment() {
 	// 只覆盖上一遍实际写入深度的白模表面，崩解缺口保持贯通。

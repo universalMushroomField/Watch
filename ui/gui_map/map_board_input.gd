@@ -39,7 +39,7 @@ func set_run(map_run: MapRun) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if run == null:
+	if run == null or (hex_layer != null and hex_layer.entrance_active):
 		return
 	var camera := hex_layer.camera as MapCamera if hex_layer != null else null
 	if event is InputEventMouseMotion and camera != null and event.button_mask & MOUSE_BUTTON_MASK_RIGHT:

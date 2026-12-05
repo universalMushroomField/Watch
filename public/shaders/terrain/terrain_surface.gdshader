@@ -15,11 +15,12 @@ group_uniforms ModelBreakup;
 // Local XZ center and half extents of the terrain source mesh.
 uniform vec4 breakup_bounds = vec4(0.0);
 // Band width and corner radius as fractions of the shorter model dimension.
-uniform float breakup_width : hint_range(0.0, 0.5, 0.01) = 0.12;
-uniform float corner_radius : hint_range(0.0, 0.5, 0.01) = 0.22;
+uniform float breakup_width : hint_range(0.0, 0.5, 0.01) = 0.02;
+uniform float corner_radius : hint_range(0.0, 0.5, 0.01) = 0.17;
 uniform float breakup_strength : hint_range(0.0, 1.0, 0.01) = 0.85;
-uniform float fragment_size : hint_range(0.05, 2.0, 0.05) = 0.32;
-uniform float flow_speed : hint_range(0.0, 3.0, 0.05) = 0.25;
+uniform float fragment_size : hint_range(0.05, 2.0, 0.05) = 0.15;
+uniform float flow_speed : hint_range(0.0, 3.0, 0.05) = 0.8;
+uniform float entrance_breakup : hint_range(0.0, 1.0) = 0.0;
 group_uniforms;
 #include "res://public/shaders/terrain/terrain_surface.gdshaderinc"
 
