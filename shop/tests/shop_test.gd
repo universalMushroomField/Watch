@@ -35,6 +35,15 @@ func _run() -> void:
 	var collectibles_row: HBoxContainer = shop.get_node("%CollectiblesRow")
 	_check(cards_row.get_child_count() == 3, "商店展示三张卡牌")
 	_check(collectibles_row.get_child_count() == 2, "商店展示两个收藏品")
+	var item_product = collectibles_row.get_child(0).get_child(0)
+	var item_card = item_product.find_child("CollectibleCard", true, false)
+	_check(item_card != null and item_card.size.x <= item_product.face.size.x + 0.5,
+		"收藏品图标不超出商品按钮")
+	if item_card != null and item_card.picture != null and item_card.picture.texture != null:
+		var icon_width: float = item_card.picture.texture.get_width() * absf(item_card.picture.scale.x)
+		_check(icon_width <= item_product.face.size.x + 0.5,
+			"收藏品图标与商品按钮同宽（图标 %.1f / 按钮 %.1f）"
+			% [icon_width, item_product.face.size.x])
 	for row in [cards_row, collectibles_row]:
 		var product = row.get_child(0).get_child(0)
 		var move := InputEventMouseMotion.new()
