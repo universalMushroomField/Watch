@@ -7,6 +7,13 @@ signal node_entered(node: MapNode)
 signal node_travel_rejected(node_id: int)
 ## 崩解度变化。
 signal decay_changed(ratio: float)
+signal first_hub_activated(node: MapNode)
+
+## 崩解度共六档。门槛每幕现算：走满「起点→Boss 最短步数的 2 倍」时刚好进最后一档，
+## 中间的档在 0 到这一跨度之间均分。
+const STAGE_COUNT := 6
+const LAST_STAGE_MULTIPLIER := 2.0
+const STAGE_NAMES := ["生境扩张", "菌核耐火化", "假性隐生化", "根系耗地化", "侵略性拟态", "自毁性利己"]
 
 ## 地图生成参数。
 var config: MapConfig
@@ -16,14 +23,6 @@ var graph: MapGraph
 var layout: HexLayout
 ## 玩家当前所在节点编号。
 var current_id: int = -1
-
-## 每档崩解度的门槛步数，每幕重置。一幕 20 个节点约 7 步，最后一档必须落在
-## 「到 Boss 的最短步数」（实测 5 步）以内，Boss 才能吃满最高档，所以每走一步升一档。
-## 节点数或地图深度再变时要连同这里一起调。
-const STAGE_STEPS := [0, 1, 2, 3, 5, 6]
-const STAGE_NAMES := ["生境扩张", "菌核耐火化", "假性隐生化", "根系耗地化", "侵略性拟态", "自毁性利己"]
-
-signal first_hub_activated(node: MapNode)
 var enemy_pool: EnemyPool
 var encounter_rng := RandomNumberGenerator.new()
 var debug_free_move := false
@@ -32,6 +31,8 @@ var stage_changed := false
 var location_pending := false
 var _hub_support_used := false
 var _visited_ids := {}
+## 本幕各档崩解度的门槛步数，见 [method _build_stage_steps]。
+var stage_steps: Array[int] = []
 
 
 func _init(map_config: MapConfig, hex_layout: HexLayout) -> void:
@@ -55,6 +56,7 @@ func load_graph(prebuilt: MapGraph, act_seed: int) -> void:
 	graph = prebuilt
 	if layout != null:
 		graph.layout = layout
+	stage_steps = _build_stage_steps()
 	_visited_ids.clear()
 	extreme_steps = 0.0
 	stage_changed = false
@@ -232,11 +234,41 @@ func get_decay_total_count() -> int:
 
 
 func get_extreme_stage() -> int:
-	return STAGE_STEPS.bsearch(extreme_steps, false) - 1
+	if stage_steps.is_empty():
+		return 0
+	return stage_steps.bsearch(extreme_steps, false) - 1
+
+
+## 第 [param index] 档的门槛步数；超出范围时夹到两端。
+func get_stage_step(index: int) -> int:
+	if stage_steps.is_empty():
+		return 0
+	return stage_steps[clampi(index, 0, stage_steps.size() - 1)]
+
+
+## 最后一档的门槛步数，也是进度条满格对应的步数。
+func get_stage_span() -> float:
+	if stage_steps.is_empty():
+		return 1.0
+	return maxf(float(stage_steps.back()), 1.0)
 
 
 func get_decay_ratio() -> float:
-	return minf(float(extreme_steps) / STAGE_STEPS.back(), 1.0)
+	return minf(float(extreme_steps) / get_stage_span(), 1.0)
+
+
+## 六档均分「起点→Boss 最短步数 × 2」：最短 5 步 → [0,2,4,6,8,10]，
+## 最短 7 步 → [0,3,6,8,11,14]。这样绕到两倍路程时才满档，直冲 Boss 停在第 2~3 档。
+func _build_stage_steps() -> Array[int]:
+	var shortest := 1
+	if graph != null:
+		shortest = maxi(graph.shortest_hops(graph.start_id, graph.boss_id), 1)
+	var span := float(shortest) * LAST_STAGE_MULTIPLIER
+	var steps: Array[int] = []
+	for index in STAGE_COUNT:
+		steps.append(roundi(span * float(index) / float(STAGE_COUNT - 1)))
+	steps[0] = 0
+	return steps
 
 
 func _mark_visited(node_id: int) -> void:

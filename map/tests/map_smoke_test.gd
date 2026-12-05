@@ -131,7 +131,7 @@ func _run_generation_suite(name: String, layout: HexLayout, config: MapConfig, e
 			_failures.append(label + "访问数 %d 与路径长度 %d 不符" % [run.get_visited_count(), path.size()])
 		if run.get_decay_visited_count() != path.size() - 1:
 			_failures.append(label + "崩解度访问数未排除起点")
-		var full_steps := float(MapRun.STAGE_STEPS.back())
+		var full_steps := run.get_stage_span()
 		if not is_equal_approx(run.get_decay_ratio(), minf(float(path.size() - 0.75) / full_steps, 1.0)):
 			_failures.append(label + "崩解度计算不符")
 		if run.can_travel_to(graph.start_id):

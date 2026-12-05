@@ -336,19 +336,26 @@ func _use_supply_list(item: Collectible) -> void:
 
 
 func debug_can_advance_stage() -> bool:
-	return run != null and _battle_layer == null and not _panel_open and run.get_extreme_stage() + 1 < MapRun.STAGE_STEPS.size()
+	return run != null and _battle_layer == null and not _panel_open and run.get_extreme_stage() + 1 < MapRun.STAGE_COUNT
 
 
 func debug_advance_stage() -> void:
 	if not debug_can_advance_stage():
 		return
-	run.extreme_steps = MapRun.STAGE_STEPS[run.get_extreme_stage() + 1]
+	run.extreme_steps = run.get_stage_step(run.get_extreme_stage() + 1)
 	run.decay_changed.emit(run.get_decay_ratio())
 	_refresh()
 	_show_stage_notice()
 
 
-## 崩解度几乎每走一步就升一档，用不打断的状态提示报一句，详情留给顶栏的阶段按钮。
+## 步数文案：整数不带小数点，重访攒出来的 .25 才显示小数。
+static func _format_steps(value: float) -> String:
+	if is_equal_approx(value, roundf(value)):
+		return str(roundi(value))
+	return "%.2f" % value
+
+
+## 崩解度升一档时用不打断的状态提示报一句，详情留给顶栏的阶段按钮。
 func _show_stage_toast() -> void:
 	var copy := GameText.shared()
 	var stage := run.get_extreme_stage()
@@ -749,9 +756,10 @@ func _open_inspector(button: Button) -> void:
 	if button == %StageButton:
 		_show_stage_notice()
 		var stage := run.get_extreme_stage()
-		var progress := "累计 %s 步" % run.extreme_steps
-		if stage + 1 < MapRun.STAGE_STEPS.size():
-			progress += " · 距下一阶段 %s 步" % (MapRun.STAGE_STEPS[stage + 1] - run.extreme_steps)
+		var progress := "累计 %s 步" % _format_steps(run.extreme_steps)
+		if stage + 1 < run.stage_steps.size():
+			var gap := run.get_stage_step(stage + 1) - run.extreme_steps
+			progress += " · 距下一阶段 %s 步" % _format_steps(gap)
 		else:
 			progress += " · 最终阶段"
 		_panel_title.text += "　" + progress
