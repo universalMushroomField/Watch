@@ -6,10 +6,14 @@ extends Effect
 @export var all_enemies: bool = false
 
 
-func describe() -> String:
-	if all_enemies:
-		return "对每个敌人造成%d点伤害。" % amount
-	return "造成%d点伤害。" % amount
+func describe(context: Dictionary = {}) -> String:
+	var bonus := int(context.get(&"damage_bonus", 0))
+	var hit := CardText.with_bonus(amount, bonus, "点伤害")
+	var text := ("对每个敌人造成%s。" if all_enemies else "造成%s。") % hit
+	var armored := int(context.get(&"armored_damage_bonus", 0))
+	if armored > 0:
+		text += "目标有护甲时再额外 %d 点。" % armored
+	return text
 
 func requires_target() -> bool:
 	return not all_enemies

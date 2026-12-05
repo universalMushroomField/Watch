@@ -122,7 +122,9 @@ func face_name() -> String:
 
 
 ## 由效果自动生成的说明；等级、攻标记、援助都体现在文案里。
-func description_text() -> String:
+## [param context] 留空时读当前对局的加成（藏品等），让卡面数字和实际结算一致。
+func description_text(context: Dictionary = {}) -> String:
+	var bonuses := context if not context.is_empty() else CardText.bonus()
 	var clauses := PackedStringArray()
 	if not display_note.is_empty():
 		clauses.append(display_note)
@@ -132,7 +134,7 @@ func description_text() -> String:
 	for effect in effects_at():
 		if effect == null:
 			continue
-		var text := effect.describe()
+		var text := effect.describe(bonuses)
 		if not text.is_empty():
 			clauses.append(text)
 	var replacement := _replacement_clause()

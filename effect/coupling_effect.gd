@@ -2,7 +2,7 @@
 class_name CouplingEffect
 extends Effect
 
-func describe() -> String:
+func describe(_context: Dictionary = {}) -> String:
 	return "下一张造成伤害的牌按最终伤害转化为护甲。"
 
 func can_apply(context: Dictionary) -> bool:

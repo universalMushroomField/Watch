@@ -3,7 +3,7 @@ class_name ConfuseEffect
 extends Effect
 
 
-func describe() -> String:
+func describe(_context: Dictionary = {}) -> String:
 	return "令目标敌人混乱：下一次行动的攻击打向自己、防御交给你。"
 
 func requires_target() -> bool:

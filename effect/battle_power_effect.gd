@@ -5,7 +5,7 @@ extends Effect
 @export var amount: int = 1
 
 
-func describe() -> String:
+func describe(_context: Dictionary = {}) -> String:
 	return "本场战斗战斗能力+%d。" % amount
 
 func can_apply(context: Dictionary) -> bool:

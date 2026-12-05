@@ -3,7 +3,7 @@ class_name BlockNextDamageEffect
 extends Effect
 
 
-func describe() -> String:
+func describe(_context: Dictionary = {}) -> String:
 	return "令指定敌人本回合对你的下一次伤害无效。"
 
 func requires_target() -> bool:
