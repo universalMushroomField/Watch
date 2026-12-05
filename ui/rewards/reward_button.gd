@@ -1,6 +1,7 @@
 extends Button
 
 const FACE := preload("res://cards/templates/sprite_tscn/default_card.tscn")
+const STAMP := preload("res://public/ui/kit/result_stamp_fix.png")
 @onready var preview: Control = $Preview
 signal taken
 var take_progress := 0.0:
@@ -21,6 +22,17 @@ func configure(category: String, title: String, scene: PackedScene, grant: Calla
 	elif card != null:
 		visual_scene = FACE
 	if visual_scene != null:
+		if item != null:
+			var stamp := TextureRect.new()
+			stamp.name = "CollectibleStamp"
+			stamp.texture = STAMP
+			stamp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			stamp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			stamp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			stamp.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			stamp.modulate = Color(1, 1, 1, 0.68)
+			preview.add_child(stamp)
 		var visual := visual_scene.instantiate()
 		if visual is CanvasItem:
 			preview.add_child(visual)

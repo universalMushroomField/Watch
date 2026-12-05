@@ -6,6 +6,7 @@ class_name MapLocation
 extends Node3D
 
 const MAP_ICONS := preload("res://public/ui/kit/map_icons_fix.png")
+const GUIDE_ARROW := preload("res://public/ui/kit/guide_arrow_fix.png")
 const ICON_CELL := Vector2(160, 160)
 
 ## 节点在刷新时的呈现状态。
@@ -44,6 +45,7 @@ var _attachment_material := StandardMaterial3D.new()
 var _interaction_material := StandardMaterial3D.new()
 var _special_marker_pillar: MeshInstance3D
 var _icon: Sprite3D
+var _arrow: Sprite3D
 var _icon_cache := {}
 
 @onready var _attachment_scale: Vector3 = attachment.scale
@@ -97,6 +99,20 @@ func _create_special_marker_pillar() -> void:
 
 ## 用地图类型图标替换单字标签。图集格子顺序由 UI kit 约定：
 ## 战斗、首领、精英、事件、枢纽、休息、商店、起点。
+func _create_arrow() -> void:
+	_arrow = Sprite3D.new()
+	_arrow.name = "GuideArrow"
+	_arrow.texture = GUIDE_ARROW
+	_arrow.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_arrow.no_depth_test = true
+	_arrow.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	_arrow.pixel_size = 0.04
+	_arrow.render_priority = 3
+	_arrow.position = label.position + Vector3(0, 1.35, 0)
+	_arrow.visible = false
+	interaction.add_child(_arrow)
+
+
 func set_icon(node_type: int) -> void:
 	if _icon == null:
 		_create_icon()
@@ -245,6 +261,11 @@ func apply_state(next_state: State, hovered: bool = false) -> void:
 	if _icon != null:
 		_icon.modulate = label.modulate
 		_icon.scale = Vector3.ONE * (CURRENT_LABEL_SCALE if next_state == State.CURRENT else 1.0)
+	if _arrow == null and next_state == State.CURRENT:
+		_create_arrow()
+	if _arrow != null:
+		_arrow.visible = next_state == State.CURRENT
+		_arrow.modulate = label.modulate
 	if _glyph.modulate != label.modulate:
 		_glyph.modulate = label.modulate
 		_glyph_view.render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -257,7 +278,8 @@ func _apply_highlight(next_state: State, hovered: bool) -> void:
 	if highlight == null:
 		return
 	if next_state == State.CURRENT:
-		highlight.apply(MapHighlight.Kind.CURRENT, ArtPalette.color(ArtPalette.NODE_CURRENT_LABEL))
+		# 当前节点改由 guide_arrow_fix 的 Sprite3D 指向，不再使用着色器箭头。
+		highlight.clear()
 		return
 	if next_state == State.REACHABLE or next_state == State.VISITED_REACHABLE:
 		if hovered:
@@ -276,6 +298,8 @@ func set_label_offset(offset: float) -> void:
 	label.position.y = _label_height + offset
 	if _icon != null:
 		_icon.position.y = _label_height + offset
+	if _arrow != null:
+		_arrow.position.y = _label_height + offset + 1.35
 	if highlight != null:
 		highlight.position.y = _label_height + offset
 

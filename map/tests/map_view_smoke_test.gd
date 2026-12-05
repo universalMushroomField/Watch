@@ -109,7 +109,8 @@ func _run() -> void:
 		var location := layer.get_location(node.id)
 		colors_match = colors_match and location.label.modulate.is_equal_approx(location.get_label_color(location.state))
 		if node.id == view.run.current_id:
-			marks_match = marks_match and location.highlight.visible and location.highlight.kind == MapHighlight.Kind.CURRENT
+			marks_match = marks_match and not location.highlight.visible and location._arrow.visible
+			_check(location._arrow != null and location._arrow.texture != null, "当前节点使用 guide_arrow_fix")
 		elif node.visited and reachable_ids.has(node.id):
 			marks_match = marks_match and location.highlight.visible and location.highlight.kind == MapHighlight.Kind.REACHABLE
 		elif node.visited:
