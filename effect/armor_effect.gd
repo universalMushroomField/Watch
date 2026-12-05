@@ -5,8 +5,9 @@ extends Effect
 @export var amount: int = 0
 
 
-func describe() -> String:
-	return "获得%d点护甲。" % amount
+func describe(context: Dictionary = {}) -> String:
+	var bonus := int(context.get(&"armor_bonus", 0))
+	return "获得%s。" % CardText.with_bonus(amount, bonus, "点护甲")
 
 func can_apply(context: Dictionary) -> bool:
 	return context.get(&"player") is Character

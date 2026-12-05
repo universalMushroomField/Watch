@@ -22,7 +22,8 @@ func can_apply(_context: Dictionary) -> bool:
 
 
 ## 卡面说明里这一句；返回空字符串表示不需要写进说明。
-func describe() -> String:
+## [param context] 是当前对局的加成（见 [method CardText.bonus]），用来把藏品的数值算进文案。
+func describe(_context: Dictionary = {}) -> String:
 	return ""
 
 

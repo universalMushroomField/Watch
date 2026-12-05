@@ -365,6 +365,30 @@ func _seed_generator() -> Node:
 	return null
 
 
+func _exit_tree() -> void:
+	if CardText.bonus_provider.get_object() == self:
+		CardText.bonus_provider = Callable()
+
+
+## 卡面说明要算进去的加成：战斗中读当前角色（含藏品给的临时加成），
+## 地图上读玩家身上的永久数值，与 [method prepare_battle] 复制的那套保持一致。
+func card_bonus_context() -> Dictionary:
+	var character = fight_system.player_character if fight_system != null else null
+	if is_instance_valid(character):
+		return {
+			&"damage_bonus": character.damage_bonus,
+			&"armor_bonus": character.armor_bonus,
+			&"armored_damage_bonus": character.armored_damage_bonus,
+		}
+	if player == null:
+		return {}
+	return {
+		&"damage_bonus": player.battle_power + player.next_battle_damage_bonus,
+		&"armor_bonus": player.logistics_power,
+		&"armored_damage_bonus": player.armored_damage_bonus,
+	}
+
+
 ## 创建背包、收集品服务和加成应用器。读档时立即挂载；地图视图初始化时延迟挂载，
 ## 避免在父节点还在设置子节点时 add_child。
 func _install_services(defer: bool) -> void:
@@ -381,6 +405,7 @@ func _install_services(defer: bool) -> void:
 	backpack.gold = player.gold if player != null else 0
 	if player != null:
 		player.backpack = backpack
+		CardText.bonus_provider = card_bonus_context
 	collection_pool.backpack = backpack
 	if player != null:
 		bonus_applier.bind(backpack, player)
