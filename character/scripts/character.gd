@@ -15,9 +15,13 @@ const HEALTH_BAR := preload("res://ui/character/health_bar.tscn")
 ## 点选/拖放的富裕判定（屏幕像素）。敌人立绘小、又有空隙，只按精灵矩形判定
 ## 时往身上拖很容易「差一像素就脱手」，所以四周多给一圈。
 const HIT_MARGIN := 18.0
+const HIT_TINT := Color(1.0, 0.28, 0.28, 1.0)
+const HIT_TINT_DURATION := 0.24
 
 var _health_bar: ProgressBar
 var _initial_health: int
+var _hit_tween: Tween
+var _hit_original_tint := Color.WHITE
 var armor: int = 0:
 	set(value):
 		armor = value
@@ -49,6 +53,7 @@ func _ready() -> void:
 	_initial_health = maxi(1, health)
 	if sprite == null:
 		return
+	_hit_original_tint = sprite.self_modulate
 	_health_bar = HEALTH_BAR.instantiate() as ProgressBar
 	if self is Enemy:
 		sprite.get_parent().add_child(_health_bar)
@@ -184,10 +189,21 @@ func apply_resolved_damage(amount: int) -> int:
 	if amount <= 0 or health <= 0:
 		return 0
 	var lost := mini(health, amount)
+	_flash_hit()
 	health -= lost
 	if health == 0:
 		_on_death()
 	return lost
+
+
+func _flash_hit() -> void:
+	if not is_instance_valid(sprite) or not is_inside_tree():
+		return
+	if _hit_tween != null and _hit_tween.is_valid():
+		_hit_tween.kill()
+	sprite.self_modulate = _hit_original_tint * HIT_TINT
+	_hit_tween = create_tween()
+	_hit_tween.tween_property(sprite, "self_modulate", _hit_original_tint, HIT_TINT_DURATION)
 
 
 ## 令指定敌人的下一次伤害无效。
