@@ -217,6 +217,7 @@ func _run() -> void:
 	_check(_boss_leave != null, "Boss 胜利后可以离开奖励结算")
 	if _boss_leave != null:
 		_boss_leave.pressed.emit()
+	await _wait_transition(view)
 	await process_frame
 	_check(view.run_state.act_index == first_act + 1, "进入下一幕")
 	_check(view.run.current_id == view.run.graph.start_id, "新一幕从起点开始")
@@ -232,10 +233,18 @@ func _run() -> void:
 
 
 ## 把当前地点处理到「回到地图且没面板」为止：打完战斗、离开结算、关掉地点面板。
+func _wait_transition(view) -> void:
+	var deadline := Time.get_ticks_msec() + 5000
+	while view._battle_transitioning and Time.get_ticks_msec() < deadline:
+		await process_frame
+	_check(not view._battle_transitioning, "场景转场完成")
+
+
 func _settle_location(view) -> void:
 	var guard := 0
 	while guard < 20:
 		guard += 1
+		await _wait_transition(view)
 		if view._battle_layer != null:
 			if _boss_leave != null:
 				return
@@ -264,6 +273,8 @@ func _resolve_battle(view) -> void:
 		if is_instance_valid(enemy):
 			enemy.health = 0
 	battle._finish_if_decided()
+	await process_frame  # finished is connected with CONNECT_DEFERRED.
+	await _wait_transition(view)
 	await process_frame
 	var settlement = view._battle_layer.get_node_or_null("Settlement")
 	_check(settlement != null, "胜利后进入奖励结算")
@@ -305,6 +316,7 @@ func _resolve_battle(view) -> void:
 		_boss_leave = settlement.get_node("%Leave")
 		return
 	settlement.get_node("%Leave").pressed.emit()
+	await _wait_transition(view)
 	await process_frame
 	_check(not is_instance_valid(settlement), "离开结算后结算界面关闭")
 
