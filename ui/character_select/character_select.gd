@@ -1,6 +1,8 @@
 class_name CharacterSelect
 extends Control
 
+const Sfx := preload("res://components/ui_sfx.gd")
+
 ## 从「重玩引导」进来时为 true，忽略「已看过引导」的标记。
 static var force_tutorial := false
 
@@ -54,6 +56,7 @@ func _select(scene: PackedScene, title: String, deck: CardDeck) -> void:
 			var view := CARD_PREVIEW.new()
 			view.setup_card(card, 1.0)
 			view.mouse_default_cursor_shape = Control.CURSOR_ARROW
+			Sfx.tag(view, Sfx.NONE)
 			%Cards.add_child(view)
 			count += 1
 	%DeckTitle.text = "%s 的初始卡组（%d 张）" % [title, count]

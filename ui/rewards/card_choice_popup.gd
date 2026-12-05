@@ -1,6 +1,8 @@
 class_name CardChoicePopup
 extends CanvasLayer
 
+const Sfx := preload("res://components/ui_sfx.gd")
+
 ## 通用卡牌选择弹窗：展示若干张牌，点击一张后发出 [signal chosen]，取消则发出
 ## [signal canceled]。弹窗独立于调用方所在的 Control 布局，用高 [member layer]
 ## 的 CanvasLayer 盖住当前界面。
@@ -68,6 +70,7 @@ func present(cards: Array[CardData], title := "选择一张牌", preview_acquisi
 func _make_card_button(card: CardData, card_scale: float) -> Button:
 	var button := GLOW_BUTTON.new()
 	button.setup_card(card, card_scale)
+	Sfx.tag(button, Sfx.CARD)
 	button.face.position.x = 0.0
 	if _preview_acquisition:
 		button.pressed.connect(preload("res://ui/rewards/acquisition_detail.gd").present.bind(self, card, _on_card_pressed.bind(card)))

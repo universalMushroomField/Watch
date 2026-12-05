@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Sfx := preload("res://components/ui_sfx.gd")
+
 ## 商店冒烟测试：货架数量、购买、刷新、恢复/销毁、价格档位与存档字段。
 
 const SHOP := preload("res://ui/gui_map/content/shop.tscn")
@@ -103,6 +105,9 @@ func _run() -> void:
 	_check(popup != null, "销毁牌打开选牌弹窗")
 	var destroy_choices := get_nodes_in_group("shop_destroy_card")
 	_check(destroy_choices.size() == deck_before, "选牌弹窗展示全部手牌")
+	if not destroy_choices.is_empty():
+		_check(StringName(destroy_choices[0].get_meta(Sfx.META, &"")) == Sfx.CARD,
+			"销毁选牌按钮标记卡牌音效")
 	if not destroy_choices.is_empty():
 		var slot = destroy_choices[0]
 		var move := InputEventMouseMotion.new()
