@@ -30,8 +30,9 @@ func _run() -> void:
 	_check(gui._can_drop_data(gui_local, attack), "攻牌拖到敌人身上可以出牌")
 
 	var play_zone := gui.get_node("%PlayZone") as Control
-	var zone_center := play_zone.get_global_transform_with_canvas() * (play_zone.size * 0.5)
-	var zone_local := gui.get_global_transform_with_canvas().affine_inverse() * zone_center
+	var empty_point := play_zone.get_global_transform_with_canvas() * Vector2(8, play_zone.size.y * 0.5)
+	_check(gui._enemy_at(empty_point) == null, "出牌区左侧测试点没有敌人")
+	var zone_local := gui.get_global_transform_with_canvas().affine_inverse() * empty_point
 	_check(not gui._can_drop_data(zone_local, attack), "目标牌不能落在空白出牌区")
 
 	# 命中判定带富裕：贴着立绘边缘一点点（12px 外）仍算命中，太远（60px 外）不算。

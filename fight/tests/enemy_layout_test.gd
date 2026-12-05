@@ -1,6 +1,6 @@
 extends SceneTree
 
-## 敌人站位：首领固定在队列最右侧，相邻精灵按边缘间距 20px 排开。
+## 敌人站位：首领固定在队列最右侧，相邻精灵按人数收紧间距。
 
 var _failures: Array[String] = []
 
@@ -20,7 +20,9 @@ func _run() -> void:
 
 	var order := fight._enemy_visual_order()
 	_check(order == [1, 2, 0], "首领从队首移到队列最右侧")
-	_check(is_equal_approx(fight.enemy_gap, 20.0), "相邻敌人边缘间距为 20px")
+	var expected := [20, 3, -13, -30, -30]
+	for count in range(2, 7):
+		_check(fight._enemy_spacing(count) == expected[count - 2], "%d 名敌人间距正确" % count)
 
 	fight.free()
 	boss.free()

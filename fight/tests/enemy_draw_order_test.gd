@@ -1,6 +1,6 @@
 extends SceneTree
 
-## 越靠右的敌人绘制越靠前；首领与右侧卫兵按 20px 边缘间距排开，
+## 越靠右的敌人绘制越靠前；首领与右侧卫兵按 3px 边缘间距排开，
 ## 画面前后与点选优先级一致。
 
 var _failures: Array[String] = []
@@ -32,11 +32,11 @@ func _run() -> void:
 	var guard_rect := right_guard.get_sprite_rect()
 	_check(boss.z_index > right_guard.z_index, "右侧首领的 z_index 高于左侧卫兵")
 	_check(boss_rect.position.x > guard_rect.position.x, "首领位于最右侧")
-	_check(is_equal_approx(boss_rect.position.x - guard_rect.end.x, 20.0),
-		"首领左边缘与右侧卫兵右边缘间距 20px（实际 %.1f）"
+	_check(is_equal_approx(boss_rect.position.x - guard_rect.end.x, 3.0),
+		"首领左边缘与右侧卫兵右边缘间距 3px（实际 %.1f）"
 		% (boss_rect.position.x - guard_rect.end.x))
 
-	# 20px 边缘间距小于双方各 18px 的命中外扩，重叠处仍应选中前面的首领。
+	# 3px 边缘间距小于双方各 18px 的命中外扩，重叠处仍应选中前面的首领。
 	var hit_overlap := boss_rect.grow(Character.HIT_MARGIN).intersection(
 		guard_rect.grow(Character.HIT_MARGIN))
 	_check(hit_overlap.size.x > 0.0, "命中范围仍覆盖首领与右侧卫兵的间隙")
