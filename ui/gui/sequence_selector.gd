@@ -92,10 +92,13 @@ func _rebuild(added: Array[int]) -> void:
 		button.pivot_offset = Vector2(BUTTON_SIZE, BUTTON_SIZE) * 0.5
 		button.flat = true
 		button.text = ""
+		for state in ["normal", "hover", "pressed", "disabled", "hover_pressed", "focus"]:
+			button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 		button.pressed.connect(_on_button_pressed.bind(index))
 		add_child(button)
 		_buttons.append(button)
 		var base := TextureRect.new()
+		base.z_index = 1
 		base.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		base.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		base.position = Vector2.ZERO
@@ -104,12 +107,14 @@ func _rebuild(added: Array[int]) -> void:
 		_bases.append(base)
 		var frame := TextureRect.new()
 		frame.texture = SEQ_CONTAINER
+		frame.z_index = 1
 		frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		frame.position = Vector2(4, 4)
 		frame.size = Vector2(32, 32)
 		button.add_child(frame)
 		var symbol := TextureRect.new()
+		symbol.z_index = 1
 		symbol.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		symbol.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		symbol.position = Vector2(4, 4)
@@ -200,6 +205,7 @@ func _base_icon(frame: int) -> AtlasTexture:
 func _make_outline(button: Button) -> Panel:
 	var outline := Panel.new()
 	outline.name = "Outline"
+	outline.z_index = 2
 	outline.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	outline.visible = false
 	outline.set_anchors_preset(Control.PRESET_FULL_RECT)

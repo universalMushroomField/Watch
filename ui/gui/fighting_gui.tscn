@@ -120,7 +120,7 @@ offset_bottom = 222.0
 mouse_filter = 2
 color = Color(0.07058824, 0.10980392, 0.15686275, 1)
 
-[node name="CollectionCenter" type="CenterContainer" parent="." unique_id=1282567911]
+[node name="CollectionCenter" type="HBoxContainer" parent="." unique_id=1282567911]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -129,6 +129,7 @@ offset_top = 94.0
 offset_right = -24.0
 offset_bottom = 218.0
 mouse_filter = 2
+alignment = 0
 
 [node name="CollectionBar" parent="CollectionCenter" instance=ExtResource("CollectionBarScene")]
 unique_name_in_owner = true

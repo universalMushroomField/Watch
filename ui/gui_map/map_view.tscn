@@ -8,6 +8,9 @@
 [ext_resource type="PackedScene" path="res://ui/gui/collection_bar.tscn" id="CollectionBarScene"]
 [ext_resource type="PackedScene" path="res://ui/gui/pile_view.tscn" id="PileScene"]
 
+[sub_resource type="ViewportTexture" id="ViewportTexture_yqbsg"]
+viewport_path = NodePath("SubViewport")
+
 [node name="MapView" type="Control" unique_id=806389364]
 texture_filter = 1
 layout_mode = 3
@@ -131,6 +134,7 @@ mouse_filter = 2
 [node name="LivingAmber" parent="Margin/VBox/Header/Currency/CurrencyIcon" unique_id=408729774 instance=ExtResource("4_icon")]
 position = Vector2(12, 12)
 scale = Vector2(0.0625, 0.0625)
+texture = SubResource("ViewportTexture_yqbsg")
 
 [node name="GoldLabel" type="Label" parent="Margin/VBox/Header/Currency" unique_id=1876610145]
 unique_name_in_owner = true
@@ -207,7 +211,8 @@ show_percentage = false
 
 [node name="CollectionBar" parent="Margin/VBox" unique_id=141535851 instance=ExtResource("CollectionBarScene")]
 unique_name_in_owner = true
-visible = false
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
 
 [node name="BoardSpacer" type="Control" parent="Margin/VBox" unique_id=1634980011]
 layout_mode = 2
@@ -255,6 +260,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="PanelMargin" type="MarginContainer" parent="Overlay/Panel" unique_id=1545397134]
+z_index = 1
 layout_mode = 2
 theme_override_constants/margin_left = 24
 theme_override_constants/margin_top = 20

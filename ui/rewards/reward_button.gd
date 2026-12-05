@@ -2,6 +2,7 @@ extends Button
 
 const FACE := preload("res://cards/templates/sprite_tscn/default_card.tscn")
 const STAMP := preload("res://public/ui/kit/result_stamp_fix.png")
+const SLOT_STYLE := preload("res://ui/rewards/cardslot_style.tres")
 @onready var preview: Control = $Preview
 signal taken
 var take_progress := 0.0:
@@ -70,7 +71,7 @@ func _enable_choice_hover() -> void:
 	var face := Panel.new()
 	face.name = "Face"
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	face.add_theme_stylebox_override("panel", get_theme_stylebox("normal"))
+	face.add_theme_stylebox_override("panel", SLOT_STYLE)
 	add_child(face)
 	face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	flat = true

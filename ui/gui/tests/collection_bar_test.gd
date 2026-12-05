@@ -22,6 +22,8 @@ func _run() -> void:
 	_check(grid != null, "藏品栏使用动态单行容器")
 	_check(bar.size.y <= 60.1, "藏品栏保持单行高度")
 	_check(bar.size.x < 400.0, "藏品栏宽度随藏品数量收缩")
+	_check(bar.size_flags_horizontal == Control.SIZE_SHRINK_BEGIN, "藏品栏从左侧紧贴内容")
+	_check(grid.alignment == BoxContainer.ALIGNMENT_BEGIN, "藏品从左向右排列")
 	_check(grid.get_child_count() == 2, "两件藏品生成两个控件")
 	var first := grid.get_child(0) as Button
 	_check(first != null and first.has_node("Face"), "藏品按钮带发光面板")

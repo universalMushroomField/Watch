@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://ui/gui/collectible_widget.gd" id="1_widget"]
 
+[sub_resource type="StyleBoxEmpty" id="Empty"]
+
 [sub_resource type="StyleBoxFlat" id="FaceStyle"]
 bg_color = Color(0.07058824, 0.10980392, 0.15686275, 0.75)
 anti_aliasing = false
@@ -16,9 +18,15 @@ offset_right = 60.0
 offset_bottom = 60.0
 focus_mode = 2
 flat = true
+theme_override_styles/normal = SubResource("Empty")
+theme_override_styles/hover = SubResource("Empty")
+theme_override_styles/pressed = SubResource("Empty")
+theme_override_styles/disabled = SubResource("Empty")
+theme_override_styles/hover_pressed = SubResource("Empty")
 script = ExtResource("1_widget")
 
 [node name="Face" type="Control" parent="."]
+z_index = 1
 layout_mode = 0
 offset_right = 60.0
 offset_bottom = 60.0

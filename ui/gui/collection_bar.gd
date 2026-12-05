@@ -13,7 +13,11 @@ var _widgets: Array = []
 
 
 func _ready() -> void:
+	# 只占藏品实际需要的宽度，并从父容器的左边缘开始排。
+	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	add_theme_constant_override(&"separation", 0)
+	_grid.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_grid.alignment = BoxContainer.ALIGNMENT_BEGIN
 	_grid.add_theme_constant_override(&"separation", 4)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 

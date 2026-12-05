@@ -17,12 +17,18 @@ func setup_card(card: CardData, display_scale: float) -> void:
 
 func setup(visual: Control, display_scale: float, title: String) -> void:
 	flat = true
+	for state in ["normal", "hover", "pressed", "disabled", "hover_pressed", "focus"]:
+		add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	tooltip_text = title
 	accessibility_name = title
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	custom_minimum_size = (visual.get_combined_minimum_size() * display_scale).round()
+	var base_size := visual.get_combined_minimum_size()
+	if base_size.x < 1.0 or base_size.y < 1.0:
+		base_size = Vector2(160, 160)
+	custom_minimum_size = (base_size * display_scale).round()
 	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	face.size = custom_minimum_size
+	face.z_index = 1
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(face)
 	face.name = "Face"
