@@ -9,7 +9,7 @@ anchor_left = 0.07
 anchor_top = 0.12
 anchor_right = 0.93
 anchor_bottom = 0.88
-clip_contents = false
+clip_contents = true
 color = Color(0.07058824, 0.10980392, 0.15686274, 0.97)
 
 [node name="Content" type="VBoxContainer" parent="." unique_id=1674753385]
@@ -48,10 +48,11 @@ horizontal_alignment = 1
 
 [node name="PileScroll" type="ScrollContainer" parent="Content" unique_id=517435765]
 unique_name_in_owner = true
-clip_contents = false
+clip_contents = true
 layout_mode = 2
 size_flags_vertical = 3
-vertical_scroll_mode = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
 
 [node name="GridMargin" type="MarginContainer" parent="Content/PileScroll" unique_id=1531024587]
 layout_mode = 2
@@ -64,7 +65,7 @@ theme_override_constants/margin_bottom = 16
 [node name="PileGrid" type="GridContainer" parent="Content/PileScroll/GridMargin" unique_id=942751872]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_horizontal = 4
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 12
-columns = 6
+columns = 5
