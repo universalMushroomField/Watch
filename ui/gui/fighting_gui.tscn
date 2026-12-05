@@ -2,61 +2,13 @@
 
 [ext_resource type="Script" uid="uid://b6wsnffuu8uia" path="res://ui/gui/fighting_gui.gd" id="1_gui"]
 [ext_resource type="Script" uid="uid://rqls3gamiye0" path="res://ui/gui/sequence_selector.gd" id="2_sequence"]
-[ext_resource type="PackedScene" path="res://ui/gui/pile_view.tscn" id="PileScene"]
 [ext_resource type="PackedScene" path="res://ui/gui/collection_bar.tscn" id="CollectionBarScene"]
-[ext_resource type="Texture2D" path="res://public/ui/kit/btn_endturn_fix.png" id="tex_endturn"]
-
-[sub_resource type="StyleBoxTexture" id="EndNormal"]
-texture = ExtResource("tex_endturn")
-region_rect = Rect2(0, 0, 32, 16)
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
-content_margin_left = 6.0
-content_margin_top = 6.0
-content_margin_right = 6.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBoxTexture" id="EndPressed"]
-texture = ExtResource("tex_endturn")
-region_rect = Rect2(64, 0, 32, 16)
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
-content_margin_left = 6.0
-content_margin_top = 6.0
-content_margin_right = 6.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBoxTexture" id="EndDisabled"]
-texture = ExtResource("tex_endturn")
-region_rect = Rect2(96, 0, 32, 16)
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
-content_margin_left = 6.0
-content_margin_top = 6.0
-content_margin_right = 6.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBoxTexture" id="EndHover"]
-texture = ExtResource("tex_endturn")
-region_rect = Rect2(32, 0, 32, 16)
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
-content_margin_left = 6.0
-content_margin_top = 6.0
-content_margin_right = 6.0
-content_margin_bottom = 6.0
+[ext_resource type="Theme" path="res://public/ui/themes/button_endturn_theme.tres" id="EndTurnTheme"]
+[ext_resource type="PackedScene" path="res://ui/gui/pile_view.tscn" id="PileScene"]
 
 [node name="FightingGui" type="Control" unique_id=202914131]
-texture_filter = 1
 z_index = 1
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -65,40 +17,20 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_gui")
 
-[node name="StatusBand" type="ColorRect" parent="." unique_id=496100296]
-layout_mode = 0
-anchor_right = 1.0
-offset_bottom = 92.0
-mouse_filter = 2
-color = Color(0.07843137, 0.09019608, 0.12156863, 1)
-
-[node name="ActionBand" type="ColorRect" parent="." unique_id=780830887]
-layout_mode = 0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -372.0
-mouse_filter = 2
-color = Color(1, 1, 1, 0)
-
 [node name="OverRoundButton" type="Button" parent="." unique_id=1140631776]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -246.0
-offset_top = 0.0
 offset_right = -26.0
 offset_bottom = 112.0
+grow_horizontal = 0
+theme = ExtResource("EndTurnTheme")
 theme_override_colors/font_color = Color(0.9647059, 0.8509804, 0.5921569, 1)
 theme_override_colors/font_pressed_color = Color(0.9647059, 0.8509804, 0.5921569, 1)
 theme_override_colors/font_hover_color = Color(0.9647059, 0.8509804, 0.5921569, 1)
 theme_override_colors/font_hover_pressed_color = Color(0.9647059, 0.8509804, 0.5921569, 1)
-theme_override_styles/normal = SubResource("EndNormal")
-theme_override_styles/pressed = SubResource("EndPressed")
-theme_override_styles/hover = SubResource("EndHover")
-theme_override_styles/hover_pressed = SubResource("EndPressed")
-theme_override_styles/disabled = SubResource("EndDisabled")
 text = "结束回合"
 
 [node name="RoundCount" type="Label" parent="." unique_id=2102971871]
@@ -112,14 +44,6 @@ theme_override_font_sizes/font_size = 30
 text = "回合数"
 vertical_alignment = 1
 
-[node name="CollectionBand" type="ColorRect" parent="." unique_id=614545912]
-layout_mode = 0
-anchor_right = 1.0
-offset_top = 92.0
-offset_bottom = 222.0
-mouse_filter = 2
-color = Color(0.07058824, 0.10980392, 0.15686275, 1)
-
 [node name="CollectionCenter" type="HBoxContainer" parent="." unique_id=1282567911]
 layout_mode = 1
 anchors_preset = 10
@@ -127,21 +51,12 @@ anchor_right = 1.0
 offset_left = 24.0
 offset_top = 94.0
 offset_right = -24.0
-offset_bottom = 218.0
+offset_bottom = 154.0
+grow_horizontal = 2
 mouse_filter = 2
-alignment = 0
 
-[node name="CollectionBar" parent="CollectionCenter" instance=ExtResource("CollectionBarScene")]
+[node name="CollectionBar" parent="CollectionCenter" unique_id=438196643 instance=ExtResource("CollectionBarScene")]
 unique_name_in_owner = true
-layout_mode = 2
-
-[node name="SequenceBand" type="ColorRect" parent="." unique_id=733665003]
-layout_mode = 0
-anchor_right = 1.0
-offset_top = 222.0
-offset_bottom = 282.0
-mouse_filter = 2
-color = Color(0.09411765, 0.16862745, 0.18823529, 1)
 
 [node name="SequenceBar" type="HBoxContainer" parent="." unique_id=2077444249]
 layout_mode = 1
@@ -149,6 +64,7 @@ anchors_preset = 10
 anchor_right = 1.0
 offset_top = 222.0
 offset_bottom = 282.0
+grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 alignment = 1
@@ -169,8 +85,8 @@ script = ExtResource("2_sequence")
 [node name="CancelPlay" type="Button" parent="SequenceBar" unique_id=898857713]
 unique_name_in_owner = true
 visible = false
-theme_type_variation = &"SecondaryButton"
 layout_mode = 2
+theme_type_variation = &"SecondaryButton"
 text = "取消"
 
 [node name="PlayStatus" type="Label" parent="." unique_id=1833844572]
@@ -186,7 +102,7 @@ offset_right = -24.0
 offset_bottom = -266.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.76470588, 0.81960784, 0.74901961, 1)
+theme_override_colors/font_color = Color(0.7647059, 0.81960785, 0.7490196, 1)
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -199,6 +115,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = 288.0
 offset_bottom = -260.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
 [node name="DropHint" type="ColorRect" parent="PlayZone" unique_id=1197962122]
@@ -220,9 +138,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 207.0
-offset_top = -483.0
+offset_top = -442.0
 offset_right = -203.0
-offset_bottom = -148.0
+offset_bottom = -54.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 1
@@ -237,6 +155,7 @@ offset_left = 40.0
 offset_top = -252.0
 offset_right = 190.0
 offset_bottom = -40.0
+grow_vertical = 0
 text = "抽牌堆"
 
 [node name="RightPiles" type="VBoxContainer" parent="." unique_id=1082948018]
@@ -250,6 +169,8 @@ offset_left = -190.0
 offset_top = -252.0
 offset_right = -40.0
 offset_bottom = -40.0
+grow_horizontal = 0
+grow_vertical = 0
 theme_override_constants/separation = 10
 
 [node name="ExhaustButton" type="Button" parent="RightPiles" unique_id=1132144497]

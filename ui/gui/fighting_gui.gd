@@ -10,11 +10,12 @@ const ICON_CLOSE := preload("res://public/ui/kit/ic-close_fix.png")
 const DESATURATE_SPRITE := preload("res://public/shaders/ui/desaturate_sprite.gdshader")
 const DESATURATE_OVERLAY := preload("res://public/shaders/ui/desaturate_overlay.gdshader")
 
-const CARD_WIDTH := 128.0
-const CARD_HEIGHT := 192.0
-const MAX_FAN_WIDTH := 900.0
-const MAX_CARD_STEP := 96.0
-const MIN_CARD_STEP := 34.0
+const HAND_CARD_SCALE := 2.0
+const CARD_WIDTH := 128.0 * HAND_CARD_SCALE
+const CARD_HEIGHT := 192.0 * HAND_CARD_SCALE
+const MAX_FAN_WIDTH := 1600.0
+const MAX_CARD_STEP := 192.0
+const MIN_CARD_STEP := 68.0
 const HAND_TWEEN_TIME := 0.22
 
 @export_range(1, 20, 1, "or_greater") var cards_per_row: int = 6
@@ -189,6 +190,7 @@ func update_hand(instances: Array[CardInstance]) -> void:
 func _make_hand_view(instance: CardInstance) -> CardView:
 	var view := CARD_VIEW.instantiate() as CardView
 	view.show_card(instance.card)
+	view.set_preview_scale(HAND_CARD_SCALE)
 	view.hand_card = instance
 	view.drag_started.connect(_on_card_drag_started)
 	view.drag_ended.connect(_on_card_drag_ended)
