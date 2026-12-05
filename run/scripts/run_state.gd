@@ -14,8 +14,8 @@ signal act_completed(act_index: int, decay_ratio: float)
 
 enum MapType { 百人斩, 喉舌 }
 const REGION_BACKDROPS := {
-	MapType.百人斩: preload("res://public/art/backgrounds/bg_collapsed_street.png"),
-	MapType.喉舌: preload("res://public/art/backgrounds/bg_nest_gate.png"),
+	MapType.百人斩: preload("res://public/art/watch/blade-yard.png"),
+	MapType.喉舌: preload("res://public/art/watch/echo-marsh.png"),
 }
 const BATTLE_BACKDROPS := {
 	"百人斩_normal_early": preload("res://public/art/backgrounds/bg_village_burn.png"),

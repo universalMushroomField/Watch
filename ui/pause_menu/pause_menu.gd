@@ -14,6 +14,7 @@ const MAIN_MENU_SCENE := "res://ui/start_menu/start_menu.tscn"
 @onready var _panel: Control = %Panel
 @onready var _resume_button: Button = %ResumeButton
 @onready var _settings_button: Button = %SettingsButton
+@onready var _abandon_button: Button = %AbandonButton
 @onready var _menu_button: Button = %MenuButton
 
 var _settings_menu: Control
@@ -26,6 +27,7 @@ func _ready() -> void:
 	_panel.hide()
 	_resume_button.pressed.connect(resume)
 	_settings_button.pressed.connect(_open_settings)
+	_abandon_button.pressed.connect(_confirm_abandon_run)
 	_menu_button.pressed.connect(_confirm_return_to_menu)
 	_apply_settings_icon()
 
@@ -70,6 +72,7 @@ func _refresh() -> void:
 	var copy := GameText.shared()
 	_resume_button.text = copy.resume_action
 	_settings_button.text = copy.settings_action
+	_abandon_button.text = copy.abandon_run_action
 	_menu_button.text = copy.return_to_menu_action
 
 
@@ -93,6 +96,21 @@ func _close_submenus() -> void:
 	if _settings_menu != null and is_instance_valid(_settings_menu):
 		_settings_menu.queue_free()
 	_settings_menu = null
+
+
+func _confirm_abandon_run() -> void:
+	if get_node_or_null("ConfirmDialog") != null:
+		return
+	var dialog := CONFIRM_DIALOG_SCENE.instantiate() as ConfirmDialog
+	dialog.message = GameText.shared().abandon_run_confirm
+	dialog.confirm_text = GameText.shared().abandon_run_action
+	dialog.confirmed.connect(_abandon_run)
+	add_child(dialog)
+
+
+func _abandon_run() -> void:
+	SaveManager.delete_run()
+	_return_to_menu()
 
 
 func _confirm_return_to_menu() -> void:

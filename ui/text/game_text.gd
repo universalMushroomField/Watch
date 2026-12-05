@@ -104,6 +104,12 @@ static var _shared: GameText
 @export var return_to_menu_action: String
 ## 返回主菜单确认文案。
 @export var return_to_menu_confirm: String
+## 放弃本局按钮文字。
+@export var abandon_run_action: String
+## 放弃本局确认文案。
+@export var abandon_run_confirm: String
+## 放弃本局后的提示。
+@export var abandon_run_message: String
 ## 局外档案统计，参数依次为开局、通关、战败、战斗胜利次数。
 @export var profile_stats_format: String
 ## 局外档案最远区域，参数为区域序号。

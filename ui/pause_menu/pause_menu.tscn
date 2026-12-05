@@ -70,6 +70,13 @@ custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "设置"
 
+[node name="AbandonButton" type="Button" parent="Root/Center/Panel/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+text = "放弃本局"
+
 [node name="MenuButton" type="Button" parent="Root/Center/Panel/Margin/VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)

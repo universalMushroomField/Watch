@@ -15,6 +15,7 @@ const CONFIRM_DIALOG_SCENE := preload("res://ui/confirm_dialog/confirm_dialog.ts
 @onready var _continue_button: Button = %ContinueButton
 @onready var _start_button: Button = %StartButton
 @onready var _tutorial_button: Button = %TutorialButton
+@onready var _abandon_button: Button = %AbandonButton
 @onready var _settings_button: Button = %SettingsButton
 @onready var _quit_button: Button = %QuitButton
 @onready var _status_label: Label = %StatusLabel
@@ -27,6 +28,8 @@ func _ready() -> void:
 	_start_button.pressed.connect(_on_start_button_pressed)
 	_tutorial_button.pressed.connect(_on_tutorial_button_pressed)
 	_tutorial_button.text = GameText.shared().tutorial_replay
+	_abandon_button.text = GameText.shared().abandon_run_action
+	_abandon_button.pressed.connect(_on_abandon_button_pressed)
 	_settings_button.pressed.connect(_on_settings_button_pressed)
 	_quit_button.pressed.connect(_on_quit_button_pressed)
 	SaveManager.profile_changed.connect(_refresh_continue)
@@ -44,6 +47,8 @@ func _refresh_continue() -> void:
 	_continue_button.visible = has_run
 	_continue_button.disabled = not has_run
 	_start_button.disabled = has_run
+	_abandon_button.visible = has_run
+	_abandon_button.disabled = not has_run
 	if not has_run:
 		_continue_button.text = GameText.shared().continue_action
 		return
@@ -83,6 +88,23 @@ func _on_tutorial_button_pressed() -> void:
 		return
 	CharacterSelect.force_tutorial = true
 	get_tree().change_scene_to_packed(game_scene)
+
+
+func _on_abandon_button_pressed() -> void:
+	if not SaveManager.has_run() or get_node_or_null("ConfirmDialog") != null:
+		return
+	var dialog := CONFIRM_DIALOG_SCENE.instantiate() as ConfirmDialog
+	dialog.message = GameText.shared().abandon_run_confirm
+	dialog.confirm_text = GameText.shared().abandon_run_action
+	dialog.confirmed.connect(_abandon_run)
+	add_child(dialog)
+
+
+func _abandon_run() -> void:
+	if SaveManager.delete_run():
+		_show_status(GameText.shared().abandon_run_message)
+	_refresh_continue()
+	_start_button.grab_focus()
 
 
 func _on_settings_button_pressed() -> void:
