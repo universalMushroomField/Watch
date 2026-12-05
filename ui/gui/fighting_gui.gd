@@ -35,6 +35,9 @@ var _hand_views := {}
 var _hand_tweens := {}
 var _max_hand_count := 0
 var _hovered_view: CardView
+var _drag_origin: Vector2
+var _drop_center: Vector2
+var _drop_factor := 1.0
 var _dragging_card: CardInstance
 var _highlighted_enemy: Enemy
 ## 被压暗的非目标敌人与它们原来的材质，松手/移开时逐个还原。
@@ -321,6 +324,7 @@ func _on_card_hover_changed(hovered: bool, view: CardView) -> void:
 
 
 func _on_card_drag_started(card: CardInstance) -> void:
+	_drag_origin = _play_zone.get_local_mouse_position()
 	_dragging_card = card
 	_status("")
 	_drop_hint.show()
@@ -337,7 +341,19 @@ func _end_drag_visual() -> void:
 	_clear_target_highlight()
 
 
+func _drag_factor(local: Vector2) -> float:
+	var axis := Vector2.AXIS_Y if _play_zone.size.x >= _play_zone.size.y else Vector2.AXIS_X
+	var middle := _play_zone.size[axis] * 0.5
+	var distance := _drag_origin[axis] - middle
+	if absf(distance) < 1.0:
+		return 0.5
+	return lerpf(0.5, 1.0, clampf((local[axis] - middle) / distance, 0.0, 1.0))
+
+
 func _process(_delta: float) -> void:
+	var view := _hand_views.get(_dragging_card) as CardView
+	if is_instance_valid(view) and is_instance_valid(view.drag_visual):
+		view.drag_visual.scale = Vector2.ONE * _drag_factor(_play_zone.get_local_mouse_position())
 	if is_instance_valid(_dragging_card) and _dragging_card.card != null and _dragging_card.card.requires_target():
 		_update_target_highlight()
 	else:
@@ -412,6 +428,8 @@ func _drop_data(at_position: Vector2, data: Variant) -> void:
 	var target := _enemy_at(viewport_position)
 	if data.card.requires_target() and target == null:
 		return
+	_drop_center = at_position
+	_drop_factor = _drag_factor(_play_zone.get_global_transform_with_canvas().affine_inverse() * viewport_position)
 	_end_drag_visual()
 	var starts := card_manager.get_play_positions(card_manager.hand.find(data))
 	if starts.is_empty():
@@ -511,7 +529,9 @@ func _select_sequence_position(index: int) -> void:
 
 
 func _commit_play(card: CardInstance, target: Enemy, start: int) -> void:
+	var face := card.card
 	if _fight.play_card(card, target, start):
+		_shatter(face)
 		_status("")
 		card_played.emit(card)
 	else:
@@ -610,3 +630,40 @@ func _control_rect(control: Control) -> Rect2:
 	# 用 get_global_rect()：get_rect() 里的 position 已经是父节点坐标系里的值，
 	# 再乘一次全局变换会把偏移算两遍，矩形跑到屏幕外面去。
 	return control.get_global_rect()
+
+
+func _shatter(face: CardData) -> void:
+	var surface := SubViewport.new()
+	surface.transparent_bg = true
+	surface.disable_3d = true
+	surface.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var card := CARD_VIEW.instantiate() as CardView
+	card.set_preview_scale(HAND_CARD_SCALE)
+	card.show_card(face)
+	surface.size = Vector2i(card.size)
+	add_child(surface)
+	surface.add_child(card)
+	card.set_process(false)
+	var burst := Node2D.new()
+	add_child(burst)
+	burst.position = _drop_center
+	burst.scale = Vector2.ONE * _drop_factor
+	burst.z_index = 200
+	var motion := burst.create_tween().set_parallel(true)
+	var cell := card.size / Vector2(4, 5)
+	for row in 5:
+		for column in 4:
+			var shard := Sprite2D.new()
+			shard.texture = surface.get_texture()
+			shard.region_enabled = true
+			var corner := (Vector2(column, row) * cell).round()
+			var end := (Vector2(column + 1, row + 1) * cell).round()
+			shard.region_rect = Rect2(corner, end - corner)
+			shard.position = (corner + end - card.size) * 0.5
+			burst.add_child(shard)
+			var drift := shard.position.normalized() * randf_range(24, 54)
+			motion.tween_property(shard, "position", shard.position + drift, 0.20)
+			motion.tween_property(shard, "rotation", randf_range(-0.55, 0.55), 0.20)
+			motion.tween_property(shard, "modulate:a", 0.0, 0.14).set_delay(0.06)
+	motion.chain().tween_callback(burst.queue_free)
+	motion.chain().tween_callback(surface.queue_free)

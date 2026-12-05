@@ -44,6 +44,7 @@ const CARD_ART_WINDOWS := {
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 
 var _hovered := false
+var drag_visual: Control
 var _visible_before_drag := true
 var _preview_font_sizes: Dictionary[Label, int] = {}
 var hand_card: CardInstance:
@@ -206,7 +207,11 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	var holder := Control.new()
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.add_child(preview)
-	preview.position = -size * 0.5
+	preview.rotation = 0.0
+	preview.scale = Vector2.ONE
+	preview.pivot_offset = size * 0.5
+	preview.position = -preview.pivot_offset
+	drag_visual = preview
 	set_drag_preview(holder)
 	_visible_before_drag = visible
 	hide()
