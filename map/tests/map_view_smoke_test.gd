@@ -31,8 +31,8 @@ func _run() -> void:
 	_check(view._hex_layer._entrance_path_progress < 1.0, "入场初期路径尚未完全展开")
 	var entrance_material := view._hex_layer.terrain.material_override as ShaderMaterial
 	_check(float(entrance_material.get_shader_parameter("entrance_breakup")) > 0.5, "入场初期地形处于碎片化状态")
-	await create_timer(3.0).timeout
-	_check(not view._hex_layer.entrance_active, "入场动画结束后恢复交互")
+	await create_timer(2.2).timeout
+	_check(not view._hex_layer.entrance_active, "3 倍速入场在 2.2 秒内结束")
 	_check(is_equal_approx(view._hex_layer._entrance_path_progress, 1.0), "入场后路径完整展开")
 	_check(is_zero_approx(float(entrance_material.get_shader_parameter("entrance_breakup"))), "入场后恢复默认碎片化效果")
 	_check(is_equal_approx(float(entrance_material.get_shader_parameter("breakup_width")), 0.02), "保留现有碎片化宽度")

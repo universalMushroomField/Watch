@@ -59,6 +59,16 @@ var _entrance_fog_visible := false
 
 signal entrance_finished
 
+## 地形碎裂完成后，节点弹出、路径连接和标签淡入按这个倍数加速。
+const ENTRANCE_SPEED := 3.0
+const ENTRANCE_TERRAIN_TIME := 1.38
+const NODE_GROW_TIME := 0.27
+const PATH_DRAW_TIME := 0.65
+const AUX_FADE_TIME := 0.5
+const ENTRANCE_GUIDE_DELAY := NODE_GROW_TIME + PATH_DRAW_TIME
+const ENTRANCE_TOTAL := ENTRANCE_TERRAIN_TIME \
+		+ (NODE_GROW_TIME + PATH_DRAW_TIME + AUX_FADE_TIME) / ENTRANCE_SPEED
+
 func play_entrance() -> void:
 	if terrain == null or run == null:
 		return
@@ -86,28 +96,30 @@ func play_entrance() -> void:
 
 
 func _tick_entrance(delta: float) -> void:
-	_entrance_time = minf(_entrance_time + delta, 2.8)
+	_entrance_time = minf(_entrance_time + delta, ENTRANCE_TOTAL)
 	var material := terrain.material_override as ShaderMaterial
 	if material != null:
-		material.set_shader_parameter("entrance_breakup", 1.0 - smoothstep(0.0, 1.38, _entrance_time))
+		material.set_shader_parameter("entrance_breakup", 1.0 - smoothstep(0.0, ENTRANCE_TERRAIN_TIME, _entrance_time))
 	for location in _locations.values():
-		location.visible = _entrance_time >= 1.38
-	var node_light := smoothstep(1.38, 1.65, _entrance_time)
+		location.visible = _entrance_time >= ENTRANCE_TERRAIN_TIME
+	# 地形碎裂结束后，后续阶段按 3 倍速推进。
+	var reveal_time := maxf(_entrance_time - ENTRANCE_TERRAIN_TIME, 0.0) * ENTRANCE_SPEED
+	var node_light := smoothstep(0.0, NODE_GROW_TIME, reveal_time)
 	for marker in _entrance_markers:
 		if is_instance_valid(marker):
 			marker.scale = _entrance_markers[marker] * node_light
-	_entrance_path_progress = clampf((_entrance_time - 1.65) / 0.65, 0.0, 1.0)
+	_entrance_path_progress = clampf((reveal_time - NODE_GROW_TIME) / PATH_DRAW_TIME, 0.0, 1.0)
 	_update_paths()
 	if is_instance_valid(_vertical_trim):
-		_vertical_trim.visible = _entrance_time >= 2.3
-	var auxiliary := smoothstep(2.3, 2.8, _entrance_time)
+		_vertical_trim.visible = reveal_time >= ENTRANCE_GUIDE_DELAY
+	var auxiliary := smoothstep(ENTRANCE_GUIDE_DELAY, ENTRANCE_GUIDE_DELAY + AUX_FADE_TIME, reveal_time)
 	for child in _entrance_aux:
 		if is_instance_valid(child):
 			if child is Sprite3D or child is Label3D:
 				child.modulate.a = _entrance_aux[child] * auxiliary
 			else:
 				child.transparency = lerpf(1.0, _entrance_aux[child], auxiliary)
-	if _entrance_time >= 2.8:
+	if reveal_time >= ENTRANCE_GUIDE_DELAY + AUX_FADE_TIME:
 		_finish_entrance()
 		entrance_finished.emit()
 

@@ -731,8 +731,10 @@ func _play_map_entrance() -> void:
 	_hex_layer.play_entrance()
 	_guide_layer.modulate.a = 0.0
 	var tween := create_tween()
-	tween.tween_interval(2.3)
-	tween.tween_property(_guide_layer, "modulate:a", 1.0, 0.5)
+	tween.tween_interval(MapHexLayer.ENTRANCE_TERRAIN_TIME
+			+ MapHexLayer.ENTRANCE_GUIDE_DELAY / MapHexLayer.ENTRANCE_SPEED)
+	tween.tween_property(_guide_layer, "modulate:a", 1.0,
+			MapHexLayer.AUX_FADE_TIME / MapHexLayer.ENTRANCE_SPEED)
 
 
 func _on_node_travel_rejected(_node_id: int) -> void:
