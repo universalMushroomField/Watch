@@ -21,6 +21,7 @@ const CONFIRM_DIALOG_SCENE := preload("res://ui/confirm_dialog/confirm_dialog.ts
 @onready var _status_label: Label = %StatusLabel
 
 var _status_tween: Tween
+var _transitioning := false
 
 
 func _ready() -> void:
@@ -61,15 +62,22 @@ func _refresh_continue() -> void:
 
 
 func _on_continue_button_pressed() -> void:
+	if _transitioning:
+		return
 	var run := SaveManager.load_run()
 	if run == null:
 		_show_status(GameText.shared().load_failed_message)
 		return
 	SeedGenerator.set_run_seed(run.run_seed)
-	get_tree().change_scene_to_node(run)
+	_start_scene_transition(func() -> void:
+		var error := get_tree().change_scene_to_node(run)
+		if error != OK:
+			push_error("继续游戏时切换场景失败：%s" % error_string(error)))
 
 
 func _on_start_button_pressed() -> void:
+	if _transitioning:
+		return
 	if SaveManager.has_run():
 		_show_status(GameText.shared().only_continue_message)
 		_continue_button.grab_focus()
@@ -135,7 +143,17 @@ func _change_scene(scene: PackedScene, action_name: String) -> void:
 	if scene == null:
 		_show_status("「%s」场景尚未配置" % action_name)
 		return
-	get_tree().change_scene_to_packed(scene)
+	_start_scene_transition(func() -> void:
+		var error := get_tree().change_scene_to_packed(scene)
+		if error != OK:
+			push_error("%s时切换场景失败：%s" % [action_name, error_string(error)]))
+
+
+func _start_scene_transition(change_scene: Callable) -> void:
+	if _transitioning:
+		return
+	_transitioning = true
+	SceneTransition.show_transition(get_tree(), change_scene)
 
 
 ## 在底部状态栏显示提示，1.5 秒后淡出。
