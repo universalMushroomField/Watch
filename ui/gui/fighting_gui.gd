@@ -71,11 +71,17 @@ func _ready() -> void:
 	_sequence_dim.color = Color(0.0, 0.0, 0.0, 0.65)
 	_sequence_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_sequence_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_sequence_dim.z_index = 10
+	_sequence_dim.z_index = 250
 	_sequence_dim.hide()
 	add_child(_sequence_dim)
-	(_sequence.get_parent() as Control).z_index = 11
-	_status_label.z_index = 11
+	# Control 的鼠标命中顺序由场景树决定，z_index 只影响绘制。
+	# 把序列栏放到蒙版之后，才能既挡住其余控件又让序列按钮收到点击。
+	var sequence_bar := _sequence.get_parent() as Control
+	move_child(sequence_bar, get_child_count() - 1)
+	move_child(_status_label, get_child_count() - 1)
+	sequence_bar.z_index = 251
+	_status_label.z_index = 300
+	_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_draw_button.pressed.connect(_show_draw_pile)
 	_discard_button.pressed.connect(_show_discard_pile)
 	_exhaust_button.pressed.connect(_show_exhaust_pile)
