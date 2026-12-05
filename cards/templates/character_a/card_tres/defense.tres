@@ -1,18 +1,34 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://dflukcna5v1sd"]
 
-[ext_resource type="Script" uid="uid://bp2abdjtxv0ra" path="res://effect/armor_effect.gd" id="armor"]
-[ext_resource type="Script" uid="uid://sspp6hiu7tk5" path="res://cards/scripts/card_data.gd" id="card"]
-[ext_resource type="Script" uid="uid://bffkkoks4odyo" path="res://effect/effect.gd" id="effect"]
+[ext_resource type="Script" path="res://cards/scripts/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://effect/effect.gd" id="effect"]
+[ext_resource type="Script" path="res://cards/scripts/card_tier.gd" id="tier"]
+[ext_resource type="Script" path="res://effect/armor_effect.gd" id="armor"]
 
 [sub_resource type="Resource" id="armor1"]
 script = ExtResource("armor")
 amount = 2
 
+[sub_resource type="Resource" id="armor2"]
+script = ExtResource("armor")
+amount = 3
+
+[sub_resource type="Resource" id="Tier2"]
+script = ExtResource("tier")
+effects = Array[ExtResource("effect")]([SubResource("armor2")])
+
+[sub_resource type="Resource" id="armor3"]
+script = ExtResource("armor")
+amount = 4
+
+[sub_resource type="Resource" id="Tier3"]
+script = ExtResource("tier")
+effects = Array[ExtResource("effect")]([SubResource("armor3")])
+
 [resource]
 script = ExtResource("card")
 id = &"defense"
-level = 1
 display_name = "守"
-description = "获得2点护甲。"
 kind = 1
 effects = Array[ExtResource("effect")]([SubResource("armor1")])
+tiers = Array[ExtResource("tier")]([SubResource("Tier2"), SubResource("Tier3")])

@@ -1,18 +1,34 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://d2ccla8bfjfuu"]
 
-[ext_resource type="Script" uid="uid://sspp6hiu7tk5" path="res://cards/scripts/card_data.gd" id="card"]
-[ext_resource type="Script" uid="uid://cmuto234tnna5" path="res://effect/damage_effect.gd" id="damage"]
-[ext_resource type="Script" uid="uid://bffkkoks4odyo" path="res://effect/effect.gd" id="effect"]
+[ext_resource type="Script" path="res://cards/scripts/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://effect/effect.gd" id="effect"]
+[ext_resource type="Script" path="res://cards/scripts/card_tier.gd" id="tier"]
+[ext_resource type="Script" path="res://effect/damage_effect.gd" id="damage"]
 
 [sub_resource type="Resource" id="damage1"]
 script = ExtResource("damage")
 amount = 2
 
+[sub_resource type="Resource" id="damage2"]
+script = ExtResource("damage")
+amount = 3
+
+[sub_resource type="Resource" id="Tier2"]
+script = ExtResource("tier")
+effects = Array[ExtResource("effect")]([SubResource("damage2")])
+
+[sub_resource type="Resource" id="damage3"]
+script = ExtResource("damage")
+amount = 4
+
+[sub_resource type="Resource" id="Tier3"]
+script = ExtResource("tier")
+effects = Array[ExtResource("effect")]([SubResource("damage3")])
+
 [resource]
 script = ExtResource("card")
 id = &"attack"
-level = 1
 display_name = "攻"
-description = "造成2点伤害。"
 kind = 0
 effects = Array[ExtResource("effect")]([SubResource("damage1")])
+tiers = Array[ExtResource("tier")]([SubResource("Tier2"), SubResource("Tier3")])

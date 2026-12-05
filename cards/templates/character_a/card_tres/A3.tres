@@ -1,13 +1,21 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://drteruykw82xq"]
 
-[ext_resource type="Script" uid="uid://sspp6hiu7tk5" path="res://cards/scripts/card_data.gd" id="card"]
-[ext_resource type="Script" uid="uid://bffkkoks4odyo" path="res://effect/effect.gd" id="effect"]
+[ext_resource type="Script" path="res://cards/scripts/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://effect/effect.gd" id="effect"]
+[ext_resource type="Script" path="res://cards/scripts/card_tier.gd" id="tier"]
+
+[sub_resource type="Resource" id="Tier2"]
+script = ExtResource("tier")
+sequence_replacement = Array[int]([1, 1, 1])
+
+[sub_resource type="Resource" id="Tier3"]
+script = ExtResource("tier")
+sequence_replacement = Array[int]([1, 1, 1, 1])
 
 [resource]
 script = ExtResource("card")
 id = &"A3"
-level = 2
 display_name = "转守"
-description = "消耗任意位置的攻，在原位置生成两个守。"
 sequence_cost = Array[int]([0])
 sequence_replacement = Array[int]([1, 1])
+tiers = Array[ExtResource("tier")]([SubResource("Tier2"), SubResource("Tier3")])
