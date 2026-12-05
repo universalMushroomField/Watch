@@ -1,12 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cntj336tpne7b"]
 
-[ext_resource type="Script" path="res://character/templates/mobs/patrol_mob.gd" id="mob"]
-[ext_resource type="SpriteFrames" path="res://public/sprites/enemies/normal/spearbody.tres" id="frames"]
+[ext_resource type="SpriteFrames" uid="uid://e6uwm6wpqmv5" path="res://public/sprites/enemies/normal/spearbody.tres" id="frames"]
+[ext_resource type="Script" uid="uid://bhs6jlhd56yst" path="res://character/templates/mobs/patrol_mob.gd" id="mob"]
 
-[node name="spearbody" type="Node2D" node_paths=PackedStringArray("sprite")]
+[node name="spearbody" type="Node2D" unique_id=1240076995 node_paths=PackedStringArray("sprite")]
 script = ExtResource("mob")
 style = 4
-use_encounter_budget = false
 base_attack = 4
 base_guard = 3
 character_id = "spearbody"
@@ -14,7 +13,8 @@ character_name = "刺质体"
 health = 16
 sprite = NodePath("Sprite")
 
-[node name="Sprite" type="AnimatedSprite2D" parent="."]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=883099245]
+scale = Vector2(3, 3)
 sprite_frames = ExtResource("frames")
 animation = &"normal"
 autoplay = "normal"
