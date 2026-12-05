@@ -198,6 +198,7 @@ func bind_fight(fight) -> void:
 	_collection_bar.set_round(int(fight.round_count))
 	_max_hand_count = 0
 	card_manager.sequence.changed.connect(_refresh_sequence)
+	card_manager.hand_discarding.connect(_animate_discard)
 	card_manager.hand_changed.connect(_on_hand_changed)
 	update_hand(card_manager.hand)
 	_refresh_sequence()
@@ -240,6 +241,31 @@ func update_hand(instances: Array[CardInstance]) -> void:
 			old_view.queue_free()
 	_animate_hand(instances)
 	_refresh_pile_counts()
+
+
+func _animate_discard(cards: Array[CardInstance]) -> void:
+	var pile_center := _discard_button.get_global_transform_with_canvas() * (_discard_button.size * 0.5)
+	var destination := _hand_layer.get_global_transform_with_canvas().affine_inverse() * pile_center
+	for index in cards.size():
+		var view := _hand_views.get(cards[index]) as CardView
+		if not is_instance_valid(view):
+			continue
+		_hand_views.erase(cards[index])
+		_kill_hand_tween(view)
+		if view == _hovered_view:
+			_hovered_view = null
+		view.hand_card = null
+		view.set_process(false)
+		view.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+		view.animation_player.pause()
+		view.show()
+		view.z_index = 110 + index
+		var flight := view.create_tween()
+		flight.tween_interval(minf(index * 0.035, 0.18))
+		flight.tween_property(view, "position", destination - view.pivot_offset, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		flight.parallel().tween_property(view, "rotation", 0.0, 0.26)
+		flight.parallel().tween_property(view, "scale", Vector2.ZERO, 0.26)
+		flight.tween_callback(view.queue_free)
 
 
 func _make_hand_view(instance: CardInstance) -> CardView:

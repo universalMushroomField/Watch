@@ -2,6 +2,7 @@
 class_name CardManager
 extends Node
 
+signal hand_discarding(cards: Array[CardInstance])
 signal hand_changed
 
 ## 当前回合的红蓝序列。
@@ -232,6 +233,8 @@ func exhaust(hand_index: int) -> bool:
 
 ## 回合结束：手牌全部进弃牌堆，序列裁到继承长度。
 func end_turn() -> void:
+	if not hand.is_empty():
+		hand_discarding.emit(hand.duplicate())
 	discard_pile.append_array(hand)
 	hand.clear()
 	sequence.keep_tail(_sequence_carryover)
