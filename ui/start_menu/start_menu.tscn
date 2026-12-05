@@ -50,7 +50,7 @@ theme_override_constants/separation = 10
 [node name="TitleLabel" type="Label" parent="Menu/MenuColumn" unique_id=291123979]
 layout_mode = 2
 theme_override_font_sizes/font_size = 60
-text = "游戏标题"
+text = "阈值守望"
 horizontal_alignment = 1
 
 [node name="TitleSpacer" type="Control" parent="Menu/MenuColumn" unique_id=343851618]
