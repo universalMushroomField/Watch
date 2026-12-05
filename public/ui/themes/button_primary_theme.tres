@@ -1,0 +1,14 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="StyleBox" path="res://public/ui/styles/button_primary_normal.tres" id="normal"]
+[ext_resource type="StyleBox" path="res://public/ui/styles/button_primary_hover.tres" id="hover"]
+[ext_resource type="StyleBox" path="res://public/ui/styles/button_primary_pressed.tres" id="pressed"]
+[ext_resource type="StyleBox" path="res://public/ui/styles/button_primary_disabled.tres" id="disabled"]
+[ext_resource type="StyleBox" path="res://public/ui/styles/button_primary_focus.tres" id="focus"]
+
+[resource]
+Button/styles/normal = ExtResource("normal")
+Button/styles/hover = ExtResource("hover")
+Button/styles/pressed = ExtResource("pressed")
+Button/styles/disabled = ExtResource("disabled")
+Button/styles/focus = ExtResource("focus")

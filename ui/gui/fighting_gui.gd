@@ -10,14 +10,17 @@ const ICON_CLOSE := preload("res://public/ui/kit/ic-close_fix.png")
 const DESATURATE_SPRITE := preload("res://public/shaders/ui/desaturate_sprite.gdshader")
 const DESATURATE_OVERLAY := preload("res://public/shaders/ui/desaturate_overlay.gdshader")
 
-const CARD_WIDTH := 128.0
-const CARD_HEIGHT := 192.0
-const MAX_FAN_WIDTH := 900.0
-const MAX_CARD_STEP := 96.0
-const MIN_CARD_STEP := 34.0
+const HAND_CARD_SCALE := 2.0
+const CARD_WIDTH := 128.0 * HAND_CARD_SCALE
+const CARD_HEIGHT := 192.0 * HAND_CARD_SCALE
+const MAX_FAN_WIDTH := 1600.0
+const MAX_CARD_STEP := 192.0
+const MIN_CARD_STEP := 68.0
 const HAND_TWEEN_TIME := 0.22
 
-@export_range(1, 20, 1, "or_greater") var cards_per_row: int = 6
+## 牌堆浏览每行最多五张：五张加间距正好铺满一行，单张大小只随窗口宽度变化。
+const PILE_MAX_COLUMNS := 5
+const PILE_CARD_SIZE := Vector2(128.0, 192.0)
 
 var card_manager: CardManager
 ## 引导关的拖放限制：返回 false 时这张牌不能打出；空 [Callable] 表示不限制。
@@ -66,6 +69,7 @@ func _ready() -> void:
 	_cancel_button.pressed.connect(cancel_play)
 	_sequence.position_selected.connect(_select_sequence_position)
 	_hand_layer.resized.connect(_on_hand_layer_resized)
+	pile_view.resized.connect(_on_pile_view_resized)
 
 	_desat_material = ShaderMaterial.new()
 	_desat_material.shader = DESATURATE_SPRITE
@@ -117,18 +121,67 @@ func _show_pile(title: String, cards: Array[CardInstance]) -> void:
 		view.queue_free()
 	# 各牌堆的读取方法返回副本，浏览顺序独立于战斗顺序。
 	cards.shuffle()
-	pile_grid.columns = maxi(1, cards_per_row)
-	for instance in cards:
-		var view := CARD_VIEW.instantiate() as CardView
-		view.show_card(instance.card)
-		pile_grid.add_child(view)
 	pile_title.text = title
 	empty_message.visible = cards.is_empty()
 	pile_scroll.visible = not cards.is_empty()
 	pile_view.show()
+	pile_grid.columns = mini(PILE_MAX_COLUMNS, maxi(1, cards.size()))
+	# 先按目标尺寸加牌，避免面板打开时卡面先按原始大小排一遍再跳大。
+	var scale := _pile_card_scale()
+	for instance in cards:
+		var view := CARD_VIEW.instantiate() as CardView
+		view.show_card(instance.card)
+		view.set_preview_scale(scale)
+		pile_grid.add_child(view)
 	pile_scroll.scroll_vertical = 0
-	pile_scroll.scroll_horizontal = 0
 	_refresh_pile_counts()
+	# ScrollContainer 要等一帧才有真实尺寸，布局稳定后再按窗口宽度校准一次。
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_layout_pile_cards()
+
+
+## 按窗口宽度给牌堆浏览定单张大小：五张加间距正好占满一行，超出部分换行。
+func _layout_pile_cards() -> void:
+	if not pile_view.visible or pile_grid.get_child_count() == 0:
+		return
+	pile_grid.columns = mini(PILE_MAX_COLUMNS, pile_grid.get_child_count())
+	var scale := _pile_card_scale()
+	for child in pile_grid.get_children():
+		if child is CardView:
+			(child as CardView).set_preview_scale(scale)
+
+
+func _on_pile_view_resized() -> void:
+	_layout_pile_cards()
+
+
+## 单张牌的缩放系数：只由可用宽度决定，与牌数无关（否则每堆大小会变）。
+func _pile_card_scale() -> float:
+	var available := _pile_available_width()
+	var gap := float(pile_grid.get_theme_constant(&"h_separation"))
+	var card_width := (available - gap * float(PILE_MAX_COLUMNS - 1)) / float(PILE_MAX_COLUMNS)
+	if card_width < 1.0:
+		# 面板还没布局完成，先用原始大小，等布局回调再校准。
+		return 1.0
+	return floorf(card_width) / PILE_CARD_SIZE.x
+
+
+## 一行五张可用的宽度：从面板宽度推 Content/滚动条/GridMargin 的占用，
+## 不依赖 ScrollContainer 的布局结果，窗口缩放当帧就能算出新尺寸。
+func _pile_available_width() -> float:
+	var width := pile_view.size.x
+	var content := pile_scroll.get_parent() as Control
+	if content != null:
+		width = width * (content.anchor_right - content.anchor_left) + content.offset_right - content.offset_left
+	var bar := pile_scroll.get_v_scroll_bar().get_combined_minimum_size().x
+	if bar <= 0.0:
+		bar = 12.0
+	var margin := pile_grid.get_parent() as MarginContainer
+	var pad := 0.0
+	if margin != null:
+		pad = float(margin.get_theme_constant(&"margin_left") + margin.get_theme_constant(&"margin_right"))
+	return maxf(1.0, width - bar - pad)
 
 
 func bind_fight(fight) -> void:
@@ -189,6 +242,7 @@ func update_hand(instances: Array[CardInstance]) -> void:
 func _make_hand_view(instance: CardInstance) -> CardView:
 	var view := CARD_VIEW.instantiate() as CardView
 	view.show_card(instance.card)
+	view.set_preview_scale(HAND_CARD_SCALE)
 	view.hand_card = instance
 	view.drag_started.connect(_on_card_drag_started)
 	view.drag_ended.connect(_on_card_drag_ended)

@@ -72,6 +72,16 @@ func _run() -> void:
 		"棋盘不超过配置的列/行上限")
 	_check(view._hex_layer.get_tile_count() == view.run.graph.get_node_count(), "每个节点都生成了六边形")
 	var layer: MapHexLayer = view._hex_layer
+	var boss_icon := layer.get_location(view.run.graph.boss_id).get_node_or_null("InteractionPoint/TypeIcon") as Sprite3D
+	_check(boss_icon != null and is_equal_approx(boss_icon.scale.x, MapLocation.BOSS_ICON_SCALE),
+		"Boss 图标按 BOSS_ICON_SCALE 放大")
+	var normal_icon: Sprite3D
+	for node in view.run.graph.nodes:
+		if node.type != MapNode.Type.BOSS and node.id != view.run.current_id:
+			normal_icon = layer.get_location(node.id).get_node_or_null("InteractionPoint/TypeIcon") as Sprite3D
+			break
+	_check(normal_icon != null and boss_icon != null and boss_icon.scale.x > normal_icon.scale.x,
+		"Boss 图标比普通地点大")
 	var model := layer.terrain as MapTerrainModel
 	_check(model != null and model.source_mesh != null and model.mesh != null
 		and (model.mesh != model.source_mesh) == model.voxelize_terrain,

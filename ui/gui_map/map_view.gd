@@ -530,7 +530,7 @@ func _support_supply(node: MapNode) -> void:
 	var tree := get_tree()
 	var host: Node = tree.current_scene if tree.current_scene != null else tree.root
 	host.add_child(popup)
-	popup.present(cards, "补给支援：从六张牌中选择一张")
+	popup.present(cards, "补给支援：从 %d 张牌中选择一张" % cards.size())
 	popup.chosen.connect(func(card: CardData) -> void:
 		if run_state.player.add_card(card):
 			_complete_support(node, "补给支援：获得「%s」。" % card.face_name()))

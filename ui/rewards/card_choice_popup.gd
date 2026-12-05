@@ -9,7 +9,9 @@ signal chosen(card: CardData)
 signal canceled
 
 const GLOW_BUTTON := preload("res://shop/scripts/product_button.gd")
-const CARD_SCALE := 1.5
+const MAX_CARD_SCALE := 1.8
+const CARD_AREA_WIDTH := 1600.0
+const CARD_GAP := 16.0
 
 @onready var _title: Label = %Title
 @onready var _card_row: HBoxContainer = %Cards
@@ -51,23 +53,22 @@ func present(cards: Array[CardData], title := "选择一张牌", preview_acquisi
 		_card_row.remove_child(child)
 		child.queue_free()
 	_buttons.clear()
+	var card_scale := _card_scale(cards.size())
 	for card in cards:
 		if card == null:
 			continue
-		var button := _make_card_button(card)
+		var button := _make_card_button(card, card_scale)
 		_card_row.add_child(button)
 	visible = true
-	if not _buttons.is_empty():
-		_buttons[0].grab_focus()
-	else:
+	# 不默认聚焦第一张：焦点框会和悬停框叠成两个选择框。
+	if _cancel_button.visible:
 		_cancel_button.grab_focus()
 
 
-func _make_card_button(card: CardData) -> Button:
+func _make_card_button(card: CardData, card_scale: float) -> Button:
 	var button := GLOW_BUTTON.new()
-	button.setup_card(card, CARD_SCALE)
-	button.face.position.x = roundf((210.0 - button.face.size.x) * 0.5)
-	button.custom_minimum_size = Vector2(210, 310)
+	button.setup_card(card, card_scale)
+	button.face.position.x = 0.0
 	if _preview_acquisition:
 		button.pressed.connect(preload("res://ui/rewards/acquisition_detail.gd").present.bind(self, card, _on_card_pressed.bind(card)))
 	else:
@@ -75,6 +76,16 @@ func _make_card_button(card: CardData) -> Button:
 
 	_buttons.append(button)
 	return button
+
+
+## 六张牌也要完整落在面板里；按视口宽度动态缩小，避免第五/第六张被裁掉。
+func _card_scale(count: int) -> float:
+	if count <= 0:
+		return MAX_CARD_SCALE
+	var viewport_width := get_viewport().get_visible_rect().size.x
+	var available := clampf(viewport_width - 64.0, 640.0, CARD_AREA_WIDTH)
+	var raw := (available - (count - 1) * CARD_GAP) / (count * 128.0)
+	return clampf(raw, 0.8, MAX_CARD_SCALE)
 
 
 func _on_card_pressed(card: CardData) -> void:

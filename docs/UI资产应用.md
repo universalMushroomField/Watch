@@ -17,7 +17,6 @@
 | `cardslot_fix.png` | 32×48 | 战斗奖励卡位 |
 | `hp_fix.png` | 64×16 | 生命条外框 |
 | `guide_arrow_fix.png` | 32×32 | 玩家当前节点的向下指向箭头 |
-| `result_stamp_fix.png` | 310×320 | 获取藏品详情/奖励预览的底部垫图 |
 | `map_icons_fix.png` | 1280×160，8 格 ×160×160 | 地图节点类型图标 |
 | `seq_symbols_fix.png` | 64×16，4 格 ×16×16 | 序列符号 |
 | `seq_bar_fix_3_frame.png` | 120×40，3 格 ×40×40 | 序列左端 / 中间 / 右端底图 |
@@ -77,4 +76,32 @@
 
 ## 尚未使用
 
-当前没有保留未接入的 fix UI 贴图；旧版与未使用项已移除。
+`result_stamp_fix.png`（310×320，原「获取藏品详情/奖励预览」的底部垫图）已从藏品获取界面移除，当前没有代码引用；资源文件保留，若确认废弃可连同 `.import` 与 kit manifest 一起删除。
+
+
+## 按钮主题变体
+
+`public/ui/main_theme.tres` 为不同按钮图集提供 `theme_type_variation`，场景只写变体名，不再手写 `StyleBoxTexture`：
+
+| 变体 | 图集 | 用途 |
+| --- | --- | --- |
+| `PrimaryButton` | `btn_primary_fix.png` | 主按钮，和默认 Button 相同 |
+| `SecondaryButton` | `btn_secondary_fix.png` | 次级操作 |
+| `DangerButton` | `btn_danger_fix.png` | 退出、放弃、危险操作 |
+| `GhostButton` | `btn_ghost_fix.png` | 关闭、返回等轻量操作 |
+| `EndTurnButton` | `btn_endturn_fix.png` | 战斗「结束回合」 |
+
+每套图集固定为 128×16，四态各 32×16：normal `(0,0)`、hover `(32,0)`、pressed `(64,0)`、disabled `(96,0)`。所有按钮 StyleBox 不设 `texture_margin`，整格贴图直接铺满，避免四边被九宫格裁切；focus 使用同一图集的 hover 格。
+
+
+## StyleBox 与主题资源
+
+- `public/ui/styles/`：每个控件贴图对应的独立 `StyleBox`。
+  - 按钮：5 套图集 × normal/hover/pressed/disabled/focus；
+  - `panel_main.tres`、`cardslot.tres`、`dialog.tres`、`health_bar.tres`、`slider_track.tres`。
+- `public/ui/themes/`：组合好的局部主题资源，供需要重载的控件直接挂 `theme`。
+  - `button_primary_theme.tres`、`button_secondary_theme.tres`、`button_danger_theme.tres`、`button_ghost_theme.tres`、`button_endturn_theme.tres`；
+  - `dialog_theme.tres`。
+- `public/ui/main_theme.tres` 只保留全局字体、颜色、图标和控件主题入口，按钮/面板/滑条样式改为引用 `public/ui/styles/`。
+- 结束回合按钮、获取藏品弹窗、奖励卡位、生命条分别在节点上重载局部主题或 StyleBox，不再把贴图参数重复写在场景里。
+- 所有按钮 StyleBox 不设 `texture_margin`，保留完整四边；focus 使用对应图集的 hover 格。

@@ -7,7 +7,7 @@
 render_priority = 0
 shader = ExtResource("1_x3ise")
 shader_parameter/pixel_size = 4.0
-shader_parameter/pixel_color = Color(0.32156863, 0.44705882, 0.45882353, 0.65)
+shader_parameter/pixel_color = Color(0.9490196, 0.90588236, 0.8, 0.65)
 
 [node name="VerticalTrim" type="MeshInstance3D" unique_id=611856949]
 material_override = SubResource("ShaderMaterial_h3kya")

@@ -1,4 +1,4 @@
-[gd_resource type="StyleBoxFlat" format=3]
+[gd_resource type="StyleBoxFlat" format=3 uid="uid://bwx4tuu3f7ui1"]
 
 [resource]
 bg_color = Color(0.07843137, 0.09019608, 0.12156863, 1)
@@ -6,9 +6,9 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.16078431, 0.29019608, 0.25490196, 1)
-anti_aliasing = false
+border_color = Color(0.1607843, 0.2901961, 0.25490195, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
+anti_aliasing = false

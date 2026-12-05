@@ -36,6 +36,8 @@ var state: State = State.UNREACHED
 
 ## 玩家所在节点标签的放大倍数。
 const CURRENT_LABEL_SCALE := 1.25
+## Boss 类型图标比其他地点大一圈，远看就能认出本幕终点。
+const BOSS_ICON_SCALE := 1.3
 
 var _type_color := Color.WHITE
 var _glyph_view := SubViewport.new()
@@ -45,6 +47,7 @@ var _attachment_material := StandardMaterial3D.new()
 var _interaction_material := StandardMaterial3D.new()
 var _special_marker_pillar: MeshInstance3D
 var _icon: Sprite3D
+var _icon_scale := 1.0
 var _arrow: Sprite3D
 var _icon_cache := {}
 
@@ -117,6 +120,7 @@ func _create_arrow() -> void:
 func set_icon(node_type: int) -> void:
 	if _icon == null:
 		_create_icon()
+	_icon_scale = BOSS_ICON_SCALE if node_type == MapNode.Type.BOSS else 1.0
 	var index := _icon_index(node_type)
 	var atlas: AtlasTexture = _icon_cache.get(index)
 	if atlas == null:
@@ -268,7 +272,7 @@ func apply_state(next_state: State, hovered: bool = false, candidate: bool = fal
 	label.modulate = get_label_color(next_state, hovered, candidate)
 	if _icon != null:
 		_icon.modulate = label.modulate
-		_icon.scale = Vector3.ONE * (CURRENT_LABEL_SCALE if next_state == State.CURRENT else 1.0)
+		_icon.scale = Vector3.ONE * _icon_scale * (CURRENT_LABEL_SCALE if next_state == State.CURRENT else 1.0)
 	if _arrow == null and next_state == State.CURRENT:
 		_create_arrow()
 	if _arrow != null:
