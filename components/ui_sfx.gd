@@ -1,12 +1,15 @@
-## UI 音效约定：按钮按下时播放哪条音效，写在节点的 `ui_sfx` meta 上。
+## UI 音效约定：按钮按下时播放哪条音效，写在节点的 `ui_sfx` meta 上；
+## 鼠标进入按钮时默认播放 btn_into，卡牌悬停改用 card_select。
 ##
-## [AudioManager] 会给场景树里的所有 [BaseButton] 自动挂按下音效：
-## 默认播按钮音效，卡牌选择类按钮标记为 [constant CARD]，
-## 只是展示卡面、没有动作的预览按钮标记为 [constant NONE]。
+## [AudioManager] 会给场景树里的所有 [BaseButton] 自动挂按下与鼠标进入音效：
+## 默认按钮按下播 btn_select、进入播 btn_into，卡牌选择类按钮标记为 [constant CARD]，
+## 只是展示卡面、没有动作的预览按钮按下标记为 [constant NONE]。
 class_name UiSfx
 extends RefCounted
 
 const META := &"ui_sfx"
+## 鼠标进入音效类型；普通按钮默认 BUTTON，卡牌悬停标记为 CARD。
+const HOVER_META := &"ui_sfx_hover"
 ## 普通按钮。
 const BUTTON := &"button"
 ## 卡牌选择按钮（三选一、奖励选牌、商店买牌等）。
@@ -24,6 +27,13 @@ static func tag(button: BaseButton, kind: StringName) -> void:
 	if button == null:
 		return
 	button.set_meta(META, kind)
+
+
+## 标记按钮鼠标进入时使用的音效；卡牌按钮用 [constant CARD] 交给卡面逻辑。
+static func tag_hover(control: Control, kind: StringName) -> void:
+	if control == null:
+		return
+	control.set_meta(HOVER_META, kind)
 
 
 ## 鼠标进入卡牌区域时播放 card_select；卡牌在按钮里时由外层按钮调用。

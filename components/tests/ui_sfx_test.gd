@@ -93,7 +93,13 @@ func _run() -> void:
 	_check(played.size() == 8 and played[7] == AUDIO.UI_CARD_SFX,
 		"鼠标进入奖励卡播放卡牌音效")
 
-	for node in [button, card, silent, late, card_view, reward]:
+	var hover_button := Button.new()
+	root.add_child(hover_button)
+	hover_button.mouse_entered.emit()
+	_check(played.size() == 9 and played[8] == AUDIO.UI_BUTTON_HOVER_SFX,
+		"鼠标进入普通按钮播放 btn_into")
+
+	for node in [button, card, silent, late, card_view, reward, hover_button]:
 		node.queue_free()
 	await process_frame
 	if own_audio:

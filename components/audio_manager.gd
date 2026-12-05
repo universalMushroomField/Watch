@@ -7,8 +7,9 @@ var battle_theme := preload("res://public/audios/music/theme_fight.mp3")
 
 ## UI 按钮与卡牌选择音效。
 const UI_BUTTON_SFX := preload("res://public/audios/sfx/btn_select.mp3")
+const UI_BUTTON_HOVER_SFX := preload("res://public/audios/sfx/btn_into.mp3")
 const UI_CARD_SFX := preload("res://public/audios/sfx/card_select.mp3")
-## 已经挂过按下音效的按钮标记，避免节点重新入树时重复连接。
+## 已经挂过按下/悬停音效的按钮标记，避免节点重新入树时重复连接。
 const HOOKED_META := &"_ui_sfx_hooked"
 
 ## 每次实际播放一条音效时发出，供测试与调试观察。
@@ -23,7 +24,7 @@ func _ready() -> void:
 	alw_theme.loop = true
 	battle_theme.loop = true
 	_play_theme(alw_theme)
-	# 所有按钮统一挂 UI 音效；卡牌选择类按钮在 meta 里改用 card_select。
+	# 所有按钮统一挂按下与鼠标进入音效；卡牌选择类按钮在 meta 里改用 card_select。
 	get_tree().node_added.connect(_on_node_added)
 	_hook_buttons(get_tree().root)
 
@@ -73,10 +74,24 @@ func _hook_button(button: BaseButton) -> void:
 		return
 	button.set_meta(HOOKED_META, true)
 	button.pressed.connect(_play_button_sfx.bind(button))
+	if not button.mouse_entered.is_connected(_play_button_hover):
+		button.mouse_entered.connect(_play_button_hover.bind(button))
 
 
 func _play_button_sfx(button: BaseButton) -> void:
 	play_ui(StringName(button.get_meta(Sfx.META, Sfx.BUTTON)))
+
+
+## 鼠标进入按钮范围时播放 btn_into；卡牌按钮由卡面/商品按钮自己播 card_select。
+func _play_button_hover(button: BaseButton) -> void:
+	if button.disabled:
+		return
+	if StringName(button.get_meta(Sfx.HOVER_META, Sfx.BUTTON)) == Sfx.CARD:
+		return
+	# NONE 只用于纯展示按钮：按下静音，鼠标进入也不额外发声。
+	if StringName(button.get_meta(Sfx.META, Sfx.BUTTON)) == Sfx.NONE:
+		return
+	play_sfx(UI_BUTTON_HOVER_SFX)
 
 
 func play_sfx(sound: AudioStream) -> void:

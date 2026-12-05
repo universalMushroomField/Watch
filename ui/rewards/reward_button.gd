@@ -18,6 +18,7 @@ var _card_hover := false
 
 func _set_card_hover(enabled: bool) -> void:
 	_card_hover = enabled
+	Sfx.tag_hover(self, Sfx.CARD if enabled else Sfx.BUTTON)
 	if enabled and not mouse_entered.is_connected(_on_card_hover):
 		mouse_entered.connect(_on_card_hover)
 
