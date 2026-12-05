@@ -1,5 +1,7 @@
 extends Button
 
+const Sfx := preload("res://components/ui_sfx.gd")
+
 const FACE := preload("res://cards/templates/sprite_tscn/default_card.tscn")
 const SLOT_STYLE := preload("res://public/ui/styles/cardslot.tres")
 @onready var preview: Control = $Preview
@@ -16,6 +18,7 @@ func configure(category: String, title: String, scene: PackedScene, grant: Calla
 	$Category.text = category
 	$Title.text = title
 	collect = grant
+	Sfx.tag(self, Sfx.CARD if card != null else Sfx.BUTTON)
 	var visual_scene := scene
 	if item != null:
 		visual_scene = item.card_scene

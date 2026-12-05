@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Sfx := preload("res://components/ui_sfx.gd")
+
 ## 卡牌选择弹窗测试：展示传入党牌、选中发出 chosen、取消发出 canceled。
 
 const POPUP := preload("res://ui/rewards/card_choice_popup.tscn")
@@ -29,6 +31,7 @@ func _run() -> void:
 	_check((popup.get_node("%Title") as Label).text == "选择一张牌", "弹窗标题正确")
 	var choices = popup.get_node("%Cards").get_children()
 	_check(choices.size() == 6, "弹窗展示六张牌")
+	_check(StringName(choices[0].get_meta(Sfx.META, &"")) == Sfx.CARD, "卡牌按钮标记卡牌音效")
 	var viewport_width: float = popup.get_viewport().get_visible_rect().size.x
 	var last_rect: Rect2 = choices[5].get_global_rect()
 	_check(last_rect.end.x <= viewport_width, "六张牌全部落在屏幕内")

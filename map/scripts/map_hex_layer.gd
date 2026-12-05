@@ -186,32 +186,40 @@ func _update_label_bob() -> void:
 		location.set_label_offset(offset if location == current else 0.0)
 
 ## 按地表附着点划分区域，避免节点悬浮高度影响配色。
+## 喉舌的脉冲环只从还没走过的节点出发；百人斩的骨刺每批换地点，
+## 已走过的节点也可以长刺，避免后期地图上完全没有地形起伏。
 func _tick_territory_effect(delta: float) -> void:
 	var material := terrain.material_override as ShaderMaterial
 	if material == null:
 		return
 	var echo := bool(material.get_shader_parameter("echo_region"))
 	_batch_age += delta
-	if _batch_duration == 0.0 or (echo and _batch_age >= _batch_duration):
+	if _batch_duration == 0.0 or _batch_age >= _batch_duration:
 		var candidates: Array[int] = []
 		for node in run.graph.nodes:
-			if not node.visited:
+			if not echo or not node.visited:
 				candidates.append(node.id)
 		_source_ids.clear()
 		var positions := PackedVector2Array()
 		positions.resize(6)
-		var count := mini(candidates.size(), _effect_rng.randi_range(3, 5) if echo else 6)
+		var wanted := _effect_rng.randi_range(3, 5)
+		var count := mini(candidates.size(), wanted)
 		for index in count:
 			var pick := _effect_rng.randi_range(0, candidates.size() - 1)
 			var id := candidates[pick]
 			candidates.remove_at(pick)
 			_source_ids.append(id)
 			var point := get_location(id).attachment.global_position
+			if not echo:
+				# 骨刺簇不钉死在节点正中心：每批围绕地点随机错开一点。
+				point.x += _effect_rng.randf_range(-1.0, 1.0)
+				point.z += _effect_rng.randf_range(-1.0, 1.0)
 			positions[index] = Vector2(point.x, point.z)
 		material.set_shader_parameter("effect_sources", positions)
 		material.set_shader_parameter("source_count", count)
+		material.set_shader_parameter("batch_seed", _effect_rng.randf() * 64.0)
 		_batch_age = 0.0
-		_batch_duration = _effect_rng.randf_range(6.0, 11.0)
+		_batch_duration = _effect_rng.randf_range(6.0, 11.0) if echo else _effect_rng.randf_range(5.5, 8.0)
 	material.set_shader_parameter("batch_age", _batch_age)
 	material.set_shader_parameter("batch_duration", _batch_duration)
 

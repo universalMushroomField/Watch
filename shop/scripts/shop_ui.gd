@@ -1,5 +1,7 @@
 extends Control
 
+const Sfx := preload("res://components/ui_sfx.gd")
+
 ## 商店界面。玩家进入商店时由地图视图调用 [method present]；货架从本局奖励卡池
 ## 与全局收藏品池抽取，所有价格和数量读取 [ShopConfig]。
 
@@ -209,6 +211,7 @@ func _make_card_slot(card: CardData) -> VBoxContainer:
 	var price := _card_price(card)
 	var buy := ProductButton.new()
 	buy.setup(view, 1.0, card.face_name())
+	Sfx.tag(buy, Sfx.CARD)
 	if _sold_cards.has(_card_key(card)):
 		buy.mark_unavailable("已售出")
 	buy.pressed.connect(DETAIL.present.bind(self, card, _buy_card.bind(card, buy), price))
@@ -387,6 +390,7 @@ func _open_destroy_picker(price: int) -> void:
 		view.show_card(card)
 		_ignore_mouse(view)
 		slot.setup(view, 0.9, card.face_name())
+		Sfx.tag(slot, Sfx.CARD)
 		slot.add_to_group("shop_destroy_card")
 		slot.pressed.connect(_choose_destroy.bind(index, price, layer))
 		var cell := CenterContainer.new()

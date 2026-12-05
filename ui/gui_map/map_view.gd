@@ -5,6 +5,8 @@
 ## 既作为 run.tscn 的子场景使用，也可以单独运行调试（此时会自己创建一份 [RunState]）。
 extends Control
 
+const Sfx := preload("res://components/ui_sfx.gd")
+
 @export var content_scenes: Dictionary[MapNode.Type, PackedScene] = {
 	MapNode.Type.BATTLE: preload("res://fight/templates/base_fight.tscn"),
 	MapNode.Type.BOSS: preload("res://ui/gui_map/content/boss.tscn"),
@@ -769,6 +771,7 @@ func _open_inspector(button: Button) -> void:
 		var preview := preload("res://shop/scripts/product_button.gd").new()
 		preview.setup_card(card, 1.5)
 		preview.mouse_default_cursor_shape = Control.CURSOR_ARROW
+		Sfx.tag(preview, Sfx.NONE)
 		grid.add_child(preview)
 	viewer.get_node("%PileTitle").text = _deck_label.text
 	viewer.get_node("%EmptyMessage").visible = grid.get_child_count() == 0
