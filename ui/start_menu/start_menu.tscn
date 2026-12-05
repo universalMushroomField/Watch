@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://6nksrhx61ep5"]
 
 [ext_resource type="Script" uid="uid://dsyrw463wtbrc" path="res://ui/start_menu/start_menu.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://ui/character_select/character_select.tscn" id="2_dbk64"]
+[ext_resource type="PackedScene" uid="uid://gnc4rs5tchck" path="res://ui/character_select/character_select.tscn" id="2_dbk64"]
 
 [node name="StartMenu" type="Control" unique_id=907568525]
 texture_filter = 1
@@ -58,31 +58,30 @@ custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="ContinueButton" type="Button" parent="Menu/MenuColumn" unique_id=1253894172]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(360, 100)
-layout_mode = 2
-text = "继续"
-
 [node name="StartButton" type="Button" parent="Menu/MenuColumn" unique_id=1253894171]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 100)
 layout_mode = 2
 text = "开始游戏"
 
+[node name="ContinueButton" type="Button" parent="Menu/MenuColumn" unique_id=1253894172]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 100)
+layout_mode = 2
+text = "继续"
+
+[node name="AbandonButton" type="Button" parent="Menu/MenuColumn" unique_id=1918372461]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 100)
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+text = "放弃本局"
+
 [node name="TutorialButton" type="Button" parent="Menu/MenuColumn" unique_id=1144590021]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 100)
 layout_mode = 2
 text = "重玩引导"
-
-[node name="AbandonButton" type="Button" parent="Menu/MenuColumn" unique_id=1918372461]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(360, 100)
-layout_mode = 2
-theme_type_variation = &"DangerButton"
-text = "放弃本局"
 
 [node name="SettingsButton" type="Button" parent="Menu/MenuColumn" unique_id=136026735]
 unique_name_in_owner = true

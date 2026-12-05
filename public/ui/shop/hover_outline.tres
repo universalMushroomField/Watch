@@ -1,11 +1,11 @@
-[gd_resource type="StyleBoxFlat" format=3]
+[gd_resource type="StyleBoxFlat" format=3 uid="uid://bc82aatkyu40o"]
 
 [resource]
 draw_center = false
 border_width_left = 2
-border_width_right = 2
 border_width_top = 2
+border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.96470588, 0.85098039, 0.59215686, 1)
-shadow_color = Color(0.83529412, 0.64313725, 0.36470588, 0.67)
+border_color = Color(0.9647059, 0.8509804, 0.5921569, 1)
+shadow_color = Color(0.8352941, 0.6431373, 0.3647059, 0.67)
 shadow_size = 5
