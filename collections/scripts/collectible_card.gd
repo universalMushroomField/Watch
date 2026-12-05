@@ -34,4 +34,4 @@ func _fit() -> void:
 		return
 	var extent := picture.texture.get_size()
 	picture.scale = Vector2.ONE * minf(size.x / extent.x, size.y / extent.y)
-	picture.position = size * 0.5
+	picture.position = (size * 0.5).round()

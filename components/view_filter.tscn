@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://vajg2q0g7rru"]
 
 [ext_resource type="Shader" uid="uid://crdr0pvwu0msj" path="res://public/shaders/postprocess/color_dither.gdshader" id="shader"]
+[ext_resource type="Script" path="res://components/view_filter.gd" id="filter_script"]
 
 [sub_resource type="ShaderMaterial" id="dither"]
 shader = ExtResource("shader")
@@ -10,6 +11,7 @@ shader_parameter/strength = 0.499999988824
 
 [node name="ViewFilter" type="CanvasLayer" unique_id=1860691827]
 layer = 500
+script = ExtResource("filter_script")
 
 [node name="FinalViewportCopy" type="BackBufferCopy" parent="." unique_id=1428327691]
 copy_mode = 2
