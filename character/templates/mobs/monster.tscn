@@ -13,7 +13,7 @@ health = 20
 sprite = NodePath("Sprite")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1645534001]
-scale = Vector2(3, 3)
+scale = Vector2(2, 2)
 sprite_frames = ExtResource("frames")
 animation = &"normal"
 autoplay = "normal"
