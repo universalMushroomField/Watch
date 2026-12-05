@@ -1,6 +1,7 @@
 [gd_resource type="Theme" format=3 uid="uid://dhh77svvkoqgy"]
 
 [ext_resource type="Texture2D" uid="uid://doke6oesnmj5i" path="res://public/ui/kit/btn_danger_fix.png" id="tex_btn_danger_fix"]
+[ext_resource type="Texture2D" uid="uid://cggbfn0eddv53" path="res://public/ui/kit/btn_endturn_fix.png" id="tex_btn_endturn_fix"]
 [ext_resource type="Texture2D" uid="uid://b1c75mfcbxevj" path="res://public/ui/kit/btn_ghost_fix.png" id="tex_btn_ghost_fix"]
 [ext_resource type="Texture2D" uid="uid://gsu5772ojavk" path="res://public/ui/kit/btn_primary_fix.png" id="tex_btn_primary_fix"]
 [ext_resource type="Texture2D" uid="uid://doofwejw78yth" path="res://public/ui/kit/btn_secondary_fix.png" id="tex_btn_secondary_fix"]
@@ -16,13 +17,11 @@ content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
 texture = ExtResource("tex_btn_primary_fix")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
 region_rect = Rect2(96, 0, 32, 16)
 
-[sub_resource type="StyleBoxEmpty" id="SB_focus"]
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_cgxxq"]
+texture = ExtResource("tex_btn_primary_fix")
+region_rect = Rect2(32, 0, 32, 16)
 
 [sub_resource type="StyleBoxTexture" id="SB_primary_hover"]
 content_margin_left = 12.0
@@ -30,10 +29,6 @@ content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
 texture = ExtResource("tex_btn_primary_fix")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
 region_rect = Rect2(32, 0, 32, 16)
 
 [sub_resource type="StyleBoxTexture" id="SB_primary_pressed"]
@@ -42,10 +37,6 @@ content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
 texture = ExtResource("tex_btn_primary_fix")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
 region_rect = Rect2(64, 0, 32, 16)
 
 [sub_resource type="StyleBoxTexture" id="SB_primary_normal"]
@@ -54,10 +45,6 @@ content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
 texture = ExtResource("tex_btn_primary_fix")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
 region_rect = Rect2(0, 0, 32, 16)
 
 [sub_resource type="AtlasTexture" id="AT_check_on"]
@@ -82,11 +69,11 @@ content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
 texture = ExtResource("tex_btn_danger_fix")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
 region_rect = Rect2(96, 0, 32, 16)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_focus_danger"]
+texture = ExtResource("tex_btn_danger_fix")
+region_rect = Rect2(32, 0, 32, 16)
 
 [sub_resource type="StyleBoxTexture" id="SB_danger_hover"]
 content_margin_left = 12.0
@@ -94,10 +81,6 @@ content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
 texture = ExtResource("tex_btn_danger_fix")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
 region_rect = Rect2(32, 0, 32, 16)
 
 [sub_resource type="StyleBoxTexture" id="SB_danger_pressed"]
@@ -106,10 +89,6 @@ content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
 texture = ExtResource("tex_btn_danger_fix")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
 region_rect = Rect2(64, 0, 32, 16)
 
 [sub_resource type="StyleBoxTexture" id="SB_danger_normal"]
@@ -118,10 +97,42 @@ content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
 texture = ExtResource("tex_btn_danger_fix")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
+region_rect = Rect2(0, 0, 32, 16)
+
+[sub_resource type="StyleBoxTexture" id="SB_endturn_disabled"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("tex_btn_endturn_fix")
+region_rect = Rect2(96, 0, 32, 16)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_focus_endturn"]
+texture = ExtResource("tex_btn_endturn_fix")
+region_rect = Rect2(32, 0, 32, 16)
+
+[sub_resource type="StyleBoxTexture" id="SB_endturn_hover"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("tex_btn_endturn_fix")
+region_rect = Rect2(32, 0, 32, 16)
+
+[sub_resource type="StyleBoxTexture" id="SB_endturn_pressed"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("tex_btn_endturn_fix")
+region_rect = Rect2(64, 0, 32, 16)
+
+[sub_resource type="StyleBoxTexture" id="SB_endturn_normal"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("tex_btn_endturn_fix")
 region_rect = Rect2(0, 0, 32, 16)
 
 [sub_resource type="StyleBoxTexture" id="SB_ghost_disabled"]
@@ -130,11 +141,11 @@ content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
 texture = ExtResource("tex_btn_ghost_fix")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
 region_rect = Rect2(96, 0, 32, 16)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_focus_ghost"]
+texture = ExtResource("tex_btn_ghost_fix")
+region_rect = Rect2(32, 0, 32, 16)
 
 [sub_resource type="StyleBoxTexture" id="SB_ghost_hover"]
 content_margin_left = 12.0
@@ -142,10 +153,6 @@ content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
 texture = ExtResource("tex_btn_ghost_fix")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
 region_rect = Rect2(32, 0, 32, 16)
 
 [sub_resource type="StyleBoxTexture" id="SB_ghost_pressed"]
@@ -154,10 +161,6 @@ content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
 texture = ExtResource("tex_btn_ghost_fix")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
 region_rect = Rect2(64, 0, 32, 16)
 
 [sub_resource type="StyleBoxTexture" id="SB_ghost_normal"]
@@ -166,10 +169,6 @@ content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
 texture = ExtResource("tex_btn_ghost_fix")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
 region_rect = Rect2(0, 0, 32, 16)
 
 [sub_resource type="AtlasTexture" id="AT_slider_knob"]
@@ -200,11 +199,11 @@ content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
 texture = ExtResource("tex_btn_secondary_fix")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
 region_rect = Rect2(96, 0, 32, 16)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_focus_secondary"]
+texture = ExtResource("tex_btn_secondary_fix")
+region_rect = Rect2(32, 0, 32, 16)
 
 [sub_resource type="StyleBoxTexture" id="SB_secondary_hover"]
 content_margin_left = 12.0
@@ -212,10 +211,6 @@ content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
 texture = ExtResource("tex_btn_secondary_fix")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
 region_rect = Rect2(32, 0, 32, 16)
 
 [sub_resource type="StyleBoxTexture" id="SB_secondary_pressed"]
@@ -224,10 +219,6 @@ content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
 texture = ExtResource("tex_btn_secondary_fix")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
 region_rect = Rect2(64, 0, 32, 16)
 
 [sub_resource type="StyleBoxTexture" id="SB_secondary_normal"]
@@ -236,10 +227,6 @@ content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
 texture = ExtResource("tex_btn_secondary_fix")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
 region_rect = Rect2(0, 0, 32, 16)
 
 [resource]
@@ -252,7 +239,7 @@ Button/colors/font_hover_pressed_color = Color(0.9490196, 0.90588236, 0.8, 1)
 Button/colors/font_pressed_color = Color(0.9490196, 0.90588236, 0.8, 1)
 Button/font_sizes/font_size = 24
 Button/styles/disabled = SubResource("SB_primary_disabled")
-Button/styles/focus = SubResource("SB_focus")
+Button/styles/focus = SubResource("StyleBoxTexture_cgxxq")
 Button/styles/hover = SubResource("SB_primary_hover")
 Button/styles/hover_pressed = SubResource("SB_primary_pressed")
 Button/styles/normal = SubResource("SB_primary_normal")
@@ -263,14 +250,21 @@ CheckButton/icons/checked = SubResource("AT_toggle_on")
 CheckButton/icons/unchecked = SubResource("AT_toggle_off")
 DangerButton/base_type = &"Button"
 DangerButton/styles/disabled = SubResource("SB_danger_disabled")
-DangerButton/styles/focus = SubResource("SB_focus")
+DangerButton/styles/focus = SubResource("StyleBoxTexture_focus_danger")
 DangerButton/styles/hover = SubResource("SB_danger_hover")
 DangerButton/styles/hover_pressed = SubResource("SB_danger_pressed")
 DangerButton/styles/normal = SubResource("SB_danger_normal")
 DangerButton/styles/pressed = SubResource("SB_danger_pressed")
+EndTurnButton/base_type = &"Button"
+EndTurnButton/styles/disabled = SubResource("SB_endturn_disabled")
+EndTurnButton/styles/focus = SubResource("StyleBoxTexture_focus_endturn")
+EndTurnButton/styles/hover = SubResource("SB_endturn_hover")
+EndTurnButton/styles/hover_pressed = SubResource("SB_endturn_pressed")
+EndTurnButton/styles/normal = SubResource("SB_endturn_normal")
+EndTurnButton/styles/pressed = SubResource("SB_endturn_pressed")
 GhostButton/base_type = &"Button"
 GhostButton/styles/disabled = SubResource("SB_ghost_disabled")
-GhostButton/styles/focus = SubResource("SB_focus")
+GhostButton/styles/focus = SubResource("StyleBoxTexture_focus_ghost")
 GhostButton/styles/hover = SubResource("SB_ghost_hover")
 GhostButton/styles/hover_pressed = SubResource("SB_ghost_pressed")
 GhostButton/styles/normal = SubResource("SB_ghost_normal")
@@ -280,9 +274,16 @@ HSlider/icons/grabber_highlight = SubResource("AT_slider_knob")
 HSlider/styles/slider = SubResource("SB_slider_track")
 Label/colors/font_color = Color(0.9490196, 0.90588236, 0.8, 1)
 PanelContainer/styles/panel = SubResource("SB_panel")
+PrimaryButton/base_type = &"Button"
+PrimaryButton/styles/disabled = SubResource("SB_primary_disabled")
+PrimaryButton/styles/focus = SubResource("StyleBoxTexture_cgxxq")
+PrimaryButton/styles/hover = SubResource("SB_primary_hover")
+PrimaryButton/styles/hover_pressed = SubResource("SB_primary_pressed")
+PrimaryButton/styles/normal = SubResource("SB_primary_normal")
+PrimaryButton/styles/pressed = SubResource("SB_primary_pressed")
 SecondaryButton/base_type = &"Button"
 SecondaryButton/styles/disabled = SubResource("SB_secondary_disabled")
-SecondaryButton/styles/focus = SubResource("SB_focus")
+SecondaryButton/styles/focus = SubResource("StyleBoxTexture_focus_secondary")
 SecondaryButton/styles/hover = SubResource("SB_secondary_hover")
 SecondaryButton/styles/hover_pressed = SubResource("SB_secondary_pressed")
 SecondaryButton/styles/normal = SubResource("SB_secondary_normal")

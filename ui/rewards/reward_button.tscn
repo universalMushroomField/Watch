@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://e821msn6o1ho" path="res://ui/rewards/reward_button.gd" id="1"]
 [ext_resource type="AnimationLibrary" uid="uid://mtyw226230il" path="res://public/animations/rewards/take.tres" id="Motion"]
-[ext_resource type="StyleBox" path="res://ui/rewards/cardslot_style.tres" id="FaceStyle"]
+[ext_resource type="StyleBox" path="res://public/ui/styles/cardslot.tres" id="FaceStyle"]
 
 [sub_resource type="StyleBoxEmpty" id="Empty"]
 

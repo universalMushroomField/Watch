@@ -1,0 +1,6 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="StyleBox" path="res://public/ui/styles/dialog.tres" id="dialog"]
+
+[resource]
+PanelContainer/styles/panel = ExtResource("dialog")
