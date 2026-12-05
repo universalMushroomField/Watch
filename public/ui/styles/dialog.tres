@@ -1,14 +1,16 @@
 [gd_resource type="StyleBoxTexture" format=3]
 
-[ext_resource type="Texture2D" path="res://public/ui/kit/dialog_fix.png" id="tex"]
+[ext_resource type="Texture2D" path="res://public/ui/kit/dialog_fix8x.png" id="tex"]
 
 [resource]
-content_margin_left = 22.0
-content_margin_top = 18.0
-content_margin_right = 22.0
-content_margin_bottom = 18.0
 texture = ExtResource("tex")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
+texture_margin_left = 56.0
+texture_margin_top = 136.0
+texture_margin_right = 56.0
+texture_margin_bottom = 32.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0

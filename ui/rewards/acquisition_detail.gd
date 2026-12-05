@@ -24,6 +24,9 @@ static func present(host: Node, entry: Resource, confirm: Callable, price := -1,
 	dialog.transient = true
 	dialog.exclusive = true
 	dialog.borderless = true
+	## 底板四角在原画里是透明的，窗口本身也必须透明，否则四角会填成窗口背景色。
+	## 依赖 project.godot 的 display/window/per_pixel_transparency/allowed。
+	dialog.transparent = true
 	dialog.unresizable = true
 	dialog.theme = DIALOG_THEME
 	dialog.visible = false
@@ -31,7 +34,7 @@ static func present(host: Node, entry: Resource, confirm: Callable, price := -1,
 	dialog.add_to_group("acquisition_details")
 	dialog._build(entry, confirm, price, action_text, detail_level, prompt, mode, blocked_reason)
 	dialog.close_requested.connect(dialog.queue_free)
-	dialog.popup_centered_clamped(Vector2i(960, 474), 0.94)
+	dialog.popup_centered_clamped(Vector2i(720, 540), 0.94)
 
 
 func _build(entry: Resource, confirm: Callable, price: int, action_text: String,
@@ -40,12 +43,17 @@ func _build(entry: Resource, confirm: Callable, price: int, action_text: String,
 	var purchase := mode == Mode.PURCHASE or (mode == Mode.ACQUIRE and price >= 0)
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", DIALOG_STYLE)
+	## 像素画底板：放大后必须最近邻采样，线性插值会把 1px 描边和珠串糊成灰块。
+	panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var margin := MarginContainer.new()
 	margin.z_index = 1
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 28)
+	## 顶部让开底板 136px 的珠串带（dialog.tres 的 texture_margin_top）+ 呼吸。
+	margin.add_theme_constant_override("margin_left", 40)
+	margin.add_theme_constant_override("margin_right", 40)
+	margin.add_theme_constant_override("margin_top", 152)
+	margin.add_theme_constant_override("margin_bottom", 28)
 	panel.add_child(margin)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
@@ -109,6 +117,8 @@ func _build(entry: Resource, confirm: Callable, price: int, action_text: String,
 			question.add_theme_color_override("font_color", ArtPalette.color(43))
 		box.add_child(question)
 	var actions := HBoxContainer.new()
+	## 按钮定宽靠右：铺满整行会把 32x16 的按钮底图横向拉成细长胶囊。
+	actions.alignment = BoxContainer.ALIGNMENT_END
 	box.add_child(actions)
 	var cancel := Button.new()
 	cancel.name = "Cancel"
@@ -118,22 +128,19 @@ func _build(entry: Resource, confirm: Callable, price: int, action_text: String,
 	back.atlas = ICON_BACK
 	back.region = Rect2(0, 0, 160, 160)
 	cancel.icon = back
-	cancel.expand_icon = true
+	cancel.expand_icon = false
 	cancel.add_theme_constant_override("icon_max_width", 22)
-	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cancel.custom_minimum_size.y = 48
+	cancel.size_flags_horizontal = Control.SIZE_SHRINK_END
+	cancel.custom_minimum_size = Vector2(152, 48)
 	cancel.pressed.connect(queue_free)
 	actions.add_child(cancel)
 	var accept := Button.new()
 	accept.name = "Confirm"
-	var accent := StyleBoxFlat.new()
-	accent.bg_color = ArtPalette.color(1)
-	accept.add_theme_stylebox_override("normal", accent)
-	var highlight := accent.duplicate() as StyleBoxFlat
-	highlight.bg_color = ArtPalette.color(2)
-	accept.add_theme_stylebox_override("hover", highlight)
+	## 主按钮用主题里的 PrimaryButton 变体，不再在代码里手搭 StyleBoxFlat。
+	accept.theme_type_variation = &"PrimaryButton"
 	accept.text = action_text if not action_text.is_empty() else ("确认购买" if purchase else "确认领取")
-	accept.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	accept.size_flags_horizontal = Control.SIZE_SHRINK_END
+	accept.custom_minimum_size = Vector2(208, 48)
 	accept.pressed.connect(func():
 		if not is_queued_for_deletion():
 			hide()
@@ -145,8 +152,8 @@ func _build(entry: Resource, confirm: Callable, price: int, action_text: String,
 		accept.tooltip_text = blocked_reason
 	actions.add_child(accept)
 	if viewing and action_text.is_empty():
+		## 只剩一个按钮时也保持定宽靠右：铺满整行会把底板横向拉长。
 		accept.hide()
-		cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cancel.grab_focus()
 
 

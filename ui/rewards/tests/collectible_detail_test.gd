@@ -40,6 +40,17 @@ func _run() -> void:
 	_check(_button(detail, "Cancel").text == "关闭", "取消按钮写「关闭」")
 	_check(_button(detail, "Confirm").text == "使用", "确认按钮写「使用」")
 	_check(_button(detail, "Confirm").visible, "可用时显示确认按钮")
+	_check(_button(detail, "Cancel").size_flags_horizontal == Control.SIZE_SHRINK_END,
+			"关闭按钮不撑满整行（会被横向拉长）")
+	_check(not _button(detail, "Cancel").expand_icon, "关闭按钮的图标不拉伸")
+	_check(_button(detail, "Cancel").custom_minimum_size == Vector2(152, 48),
+			"关闭按钮定宽 152x48")
+	_check(_button(detail, "Confirm").theme_type_variation == &"PrimaryButton",
+			"使用按钮走主题 PrimaryButton")
+	_check(_button(detail, "Confirm").size_flags_horizontal == Control.SIZE_SHRINK_END,
+			"使用按钮不撑满整行")
+	var action_row := _button(detail, "Cancel").get_parent() as HBoxContainer
+	_check(action_row != null and action_row.alignment == BoxContainer.ALIGNMENT_END, "按钮行靠右对齐")
 	# `present()` 见到同名子节点就直接返回，所以这里必须立刻 free，不能 queue_free。
 	detail.free()
 
@@ -48,6 +59,8 @@ func _run() -> void:
 	_check(_has_text(detail, texts.collectible_status_used), "已用时写「已用」")
 	_check(not _has_text(detail, "是否"), "已用时不问「是否…」")
 	_check(_button(detail, "Cancel").text == "关闭", "已用时只留「关闭」")
+	_check(_button(detail, "Cancel").size_flags_horizontal == Control.SIZE_SHRINK_END,
+			"只剩关闭按钮时也不撑满整行（会被横向拉长）")
 	_check(not _button(detail, "Confirm").visible, "已用时隐藏确认按钮")
 	# `present()` 见到同名子节点就直接返回，所以这里必须立刻 free，不能 queue_free。
 	detail.free()
