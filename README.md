@@ -1,6 +1,59 @@
-# Watch
+<a href="https://2026gamejam.osgame.org/"><img src="https://atompie.osgame.org/api/v1/promotions/9/revisions/14/image?file_id=2963" alt="2026 开源游戏开发大赛" width="100%" /></a>
 
-[2026开源游戏开发大赛](https://2026gamejam.osgame.org/) 参赛作品。一款卡牌肉鸽游戏，核心机制是 **序列**：资源限制不是费用，而是出牌的顺序——攻防牌按顺序堆叠成序列，特殊牌消耗序列片段来触发效果。
+# 阈值守望 · Watch
+
+![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478CBF?style=for-the-badge)
+[![代码许可 AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-527A35?style=for-the-badge)](LICENSE)
+[![原创资产 CC BY 4.0](https://img.shields.io/badge/Assets-CC%20BY%204.0-647B36?style=for-the-badge)](LICENSES/CC-BY-4.0.txt)
+
+## 游戏介绍
+
+《阈值守望》是一款以「序列」为核心资源的卡牌肉鸽。每回合抽牌后，玩家把攻/守牌按顺序压入序列，特殊牌消耗或改写序列片段来触发效果；出牌顺序本身就是资源规划。玩家在持续崩解的两幕地图上选择路线，在战斗、商店与事件之间调整卡组，最终迎战每局顺序随机的两位 Boss。
+
+## 操作说明
+
+1. **启动方式（Windows 10 / 11）**：从 AtomGit 仓库的「发行版」下载 `Watch-Windows-x64.zip`，完整解压到空目录后双击 `Watch.exe`。不要直接在压缩包内运行；若 Windows 提示未知发布者，可选择「更多信息 → 仍要运行」。
+2. **退出方式**：在主菜单点击「退出游戏」并确认；局内先按 `Esc` 打开暂停菜单，可继续游戏、进入设置或返回主菜单。
+
+| 场景 | 动作 | 鼠标 / 键盘 |
+| --- | --- | --- |
+| 地图 | 前往节点 | 左键点击可前往的地点 |
+| 地图 | 旋转视角 | 按住右键拖动 |
+| 地图 | 放大 | 滚轮向上 |
+| 地图 | 复位缩放 | 滚轮向下 |
+| 地图 | 平移视角 | 放大后按住左键拖动 |
+| 战斗 | 出牌 | 按住左键拖拽手牌；目标牌拖到敌人身上，非目标牌拖到出牌区，松开确认 |
+| 战斗 | 选择序列起点 | 左键点击序列栏中的符号；点击「取消」撤销 |
+| 战斗 | 结束回合 | 左键点击「结束回合」 |
+| 战斗 | 查看牌堆 / 藏品 | 左键点击抽牌堆、弃牌堆、除外堆或藏品栏图标 |
+| 全局 | 暂停 / 返回 | `Esc` 打开或关闭暂停菜单；主菜单「退出游戏」退出 |
+| 界面 | 键盘导航 | `Tab` / `Shift+Tab` 切换焦点，`Enter` / `Space` 确认，`Esc` 关闭弹窗 |
+| 手柄 | — | 当前版本暂不支持手柄 |
+
+## 开源协议
+
+| 范围 | 适用许可 | 署名 |
+| --- | --- | --- |
+| 项目原创代码（GDScript、着色器、场景程序逻辑、测试、构建配置与技术文档） | [AGPL-3.0-only](LICENSE) | 《阈值守望》项目贡献者 |
+| 团队原创非代码资产（美术、3D 模型、音频、文案、色板、关卡数据） | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) | 《阈值守望》项目贡献者及协作者；再利用时保留署名、[项目来源](https://github.com/universalMushroomField/Watch)与许可链接，并注明是否修改 |
+
+## 第三方素材与组件
+
+- **第三方素材使用比例**：约 0%（游戏内美术、模型、音频和文案均由团队原创或协作者授权；仅引擎与字体为第三方组件）。
+
+| 素材或组件 | 作者与来源链接 | 许可证或授权依据 | 使用位置及修改 |
+| --- | --- | --- | --- |
+| Godot Engine 4.7（.NET/Mono 构建） | [Godot Engine contributors](https://github.com/godotengine/godot) | [MIT](LICENSES/MIT-Godot-Engine.txt) | 游戏运行时与编辑器；未修改引擎源码 |
+| Fusion Pixel Font 12px 比例简体中文（2026.11.10） | [TakWolf / Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) | [SIL OFL 1.1](LICENSES/OFL-1.1-Fusion-Pixel-Font.txt) | 界面与地图文字；未修改字形，随项目分发完整许可与版权声明 |
+
+## AIGC 声明
+
+| 工具或模型 | 生成或辅助的内容 | 人工修改与核对 |
+| --- | --- | --- |
+| DeepSeek（DeepSeek Harness） | 辅助编写 GDScript、着色器、测试与文档草稿 | 开发者逐项审阅；运行 Godot headless 测试、实机截图与交互验证后才合并 |
+| OpenAI Codex | 辅助仓库整理、文档草稿与代码审查 | 人工核对变更并运行相关测试；未直接用于生成最终美术或音频 |
+
+本作品未使用生成式 AI 直接生成游戏美术或音频；AI 仅用于代码与文档辅助，最终内容由团队确认。
 
 ## 当前状态
 
@@ -119,16 +172,6 @@ godot --headless --path . -s res://public/tests/art_palette_test.gd
 
 ## 字体与致谢
 
-游戏界面与地图地点标签默认使用 [Fusion Pixel Font（缝合像素字体）](https://github.com/TakWolf/fusion-pixel-font)，采用 [2026.11.10 发行版](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10)的 12 px 比例简体中文 OTF。字体按 [SIL Open Font License 1.1](public/fonts/LICENSE-OFL) 随项目分发。
+游戏界面与地图地点标签默认使用 [Fusion Pixel Font（缝合像素字体）](https://github.com/TakWolf/fusion-pixel-font)，采用 [2026.11.10 发行版](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10)的 12 px 比例简体中文 OTF。字体按 [SIL Open Font License 1.1](LICENSES/OFL-1.1-Fusion-Pixel-Font.txt) 随项目分发。
 
 感谢 TakWolf 和 Fusion Pixel Font 的贡献者维护这套开源字体。
-
-## 许可证
-
-本仓库按内容适用不同的许可：
-
-- **代码和技术文件**适用 [Apache License 2.0](LICENSE)，包括脚本、着色器、构建配置、场景的程序逻辑及技术文档。遵守许可条款即可修改、分发和商业使用这些内容。
-- **原创素材**适用 CC BY 4.0，遵守署名条件即可复制、改编、分发及商用。素材目录、内嵌资产和署名示例见[素材权利声明](LICENSE-ASSETS.md)。
-- **第三方资源**适用各自的许可。随仓库分发的 Fusion Pixel Font 适用 [SIL Open Font License 1.1](public/fonts/LICENSE-OFL)。
-
-如果要分发含有原创素材的游戏构建，须同时满足代码许可和素材授权。
