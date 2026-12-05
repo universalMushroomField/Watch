@@ -13,7 +13,8 @@
 | `btn_ghost_fix.png` | 128×16，4 态 ×32×16 | 轻量关闭按钮 |
 | `btn_endturn_fix.png` | 128×16，4 态 ×32×16 | 战斗「结束回合」 |
 | `panel_main_fix.png` | 640×640 | 全局 PanelContainer |
-| `dialog_fix.png` | 64×48 | 藏品/卡牌详情弹窗 |
+| `dialog_fix.png` | 64×48 | 详情弹窗**原画**，只在美术库保留，代码不再直接引用 |
+| `dialog_fix8x.png` | 512×384 | 上一张的最近邻 8 倍放大，藏品/卡牌详情弹窗实际使用 |
 | `cardslot_fix.png` | 32×48 | 战斗奖励卡位 |
 | `hp_fix.png` | 64×16 | 生命条外框 |
 | `guide_arrow_fix.png` | 32×32 | 玩家当前节点的向下指向箭头 |
@@ -92,6 +93,21 @@
 | `EndTurnButton` | `btn_endturn_fix.png` | 战斗「结束回合」 |
 
 每套图集固定为 128×16，四态各 32×16：normal `(0,0)`、hover `(32,0)`、pressed `(64,0)`、disabled `(96,0)`。所有按钮 StyleBox 不设 `texture_margin`，整格贴图直接铺满，避免四边被九宫格裁切；focus 使用同一图集的 hover 格。
+
+
+## 详情弹窗底板（`dialog.tres`）
+
+`ui/rewards/acquisition_detail.gd` 的窗口是 720×540（和原画 64×48 同为 4:3），底板用 `public/ui/styles/dialog.tres`：
+
+- 贴图取 8 倍放大的 `dialog_fix8x.png`。原画描边只有 1~2px，直接铺到 720 宽会细到看不见；放大只增加方块边长，不引入新像素。
+- 九切片边距（原画坐标 ×8）：`texture_margin_left/right = 56`、`top = 136`、`bottom = 32`。左右 7（×8 = 56）是为了把两侧的灰色垂饰包进角块；上 17（×8 = 136）包含珠带、垂饰和分隔线。
+- `axis_stretch_horizontal = 1`（平铺）：珠串是固定间距的像素装饰，拉伸会变成一排长条。
+- `content_margin_* = 0`：留白交给代码里的 `MarginContainer`（左右 40、上 152、下 28）。不写 0 时 `StyleBoxTexture` 会退回用 `texture_margin` 当留白，正文被顶进装饰带。
+- 绘制节点设 `texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST`：`StyleBox` 贴图自己没有过滤属性，听持有它的 `Control`。
+- 窗口 `transparent = true` + `project.godot` 的 `display/window/per_pixel_transparency/allowed=true`，否则底板四角的透明像素会填成窗口背景色。
+- 按钮定宽靠右（`关闭` 152×48、`使用` 208×48，`HBoxContainer` 的 `ALIGNMENT_END`），不放 `EXPAND_FILL`：32×16 的按钮底图铺满整行会被横向拉成细长胶囊。
+
+注意：手写 `##` 注释会吞掉 `.tres` 里紧随其后的那一行属性（实测 `texture_margin_left` 被读成 0、`axis_stretch_horizontal` 被读成 0），说明文字请写进文档和 `.gd`，不要写进 `.tres`。
 
 
 ## StyleBox 与主题资源
