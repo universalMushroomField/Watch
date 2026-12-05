@@ -99,7 +99,7 @@ func _add_section_title(title: String) -> void:
 		settings_list.add_child(separator)
 	var label := Label.new()
 	label.text = title
-	label.add_theme_font_size_override("font_size", 20)
+	label.add_theme_font_size_override("font_size", 24)
 	settings_list.add_child(label)
 
 
@@ -117,15 +117,15 @@ func _add_item(item: Dictionary) -> void:
 	header.add_child(label)
 	var value_label := Label.new()
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	value_label.modulate = Color(1, 1, 1, 0.7)
+	value_label.add_theme_color_override("font_color", ArtPalette.color(39))
 	header.add_child(value_label)
 	_value_labels[key] = value_label
 
 	if item.has("hint"):
 		var hint := Label.new()
 		hint.text = String(item["hint"])
-		hint.add_theme_font_size_override("font_size", 13)
-		hint.modulate = Color(1, 1, 1, 0.55)
+		hint.add_theme_font_size_override("font_size", 12)
+		hint.add_theme_color_override("font_color", ArtPalette.color(43))
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(hint)
 

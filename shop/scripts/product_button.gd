@@ -20,7 +20,7 @@ func setup(visual: Control, display_scale: float, title: String) -> void:
 	tooltip_text = title
 	accessibility_name = title
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	custom_minimum_size = visual.get_combined_minimum_size() * display_scale
+	custom_minimum_size = (visual.get_combined_minimum_size() * display_scale).round()
 	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	face.size = custom_minimum_size
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -32,7 +32,11 @@ func setup(visual: Control, display_scale: float, title: String) -> void:
 	glow.position = -Vector2.ONE * 2
 	glow.size = face.size + Vector2.ONE * 4
 	glow.modulate.a = 0
-	visual.scale = Vector2.ONE * display_scale
+	if visual is CardView:
+		visual.set_preview_scale(display_scale)
+	else:
+		visual.custom_minimum_size = custom_minimum_size
+		visual.size = custom_minimum_size
 	face.add_child(visual)
 	face.add_child(glow)
 	motion.add_animation_library(&"", preload("res://public/animations/cards/selection_hover.tres"))

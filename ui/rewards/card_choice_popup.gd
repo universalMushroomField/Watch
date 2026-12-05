@@ -66,7 +66,7 @@ func present(cards: Array[CardData], title := "选择一张牌", preview_acquisi
 func _make_card_button(card: CardData) -> Button:
 	var button := GLOW_BUTTON.new()
 	button.setup_card(card, CARD_SCALE)
-	button.face.position.x = (210.0 - button.face.size.x) * 0.5
+	button.face.position.x = roundf((210.0 - button.face.size.x) * 0.5)
 	button.custom_minimum_size = Vector2(210, 310)
 	if _preview_acquisition:
 		button.pressed.connect(preload("res://ui/rewards/acquisition_detail.gd").present.bind(self, card, _on_card_pressed.bind(card)))

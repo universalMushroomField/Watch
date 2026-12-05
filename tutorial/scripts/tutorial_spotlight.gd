@@ -9,17 +9,17 @@
 class_name TutorialSpotlight
 extends Control
 
-const DIM := Color(0.02, 0.03, 0.05, 0.62)
-const BORDER := Color(1.0, 0.84, 0.35, 0.95)
-const BORDER_WIDTH := 3.0
+const DIM := Color("#121c289e")
+const BORDER := Color("#d5a45d")
+const BORDER_WIDTH := 2.0
 ## 只画框、不点亮：用来标「牌往这里拖」这类大面积目标，点亮整块屏幕中部反而看不出高亮。
-const OUTLINE := Color(1.0, 0.84, 0.35, 0.5)
+const OUTLINE := Color("#a47745")
 const OUTLINE_WIDTH := 2.0
 ## 高亮外扩的像素，让边框不贴死在控件边上。
 const PADDING := 4.0
 ## 高亮区里铺一层极淡的金色。各区域的底色并不一样（手牌是青绿面板、序列条压在近黑
 ## 战场上），只压暗周边的话两块高亮看起来是两种颜色；铺同一层淡色，它们才像同一种标记。
-const TINT := Color(1.0, 0.84, 0.35, 0.1)
+const TINT := Color("#d5a45d1a")
 
 var _holes: Array[Rect2] = []
 var _outlines: Array[Rect2] = []
@@ -56,7 +56,7 @@ func get_outlines() -> Array[Rect2]:
 	var result: Array[Rect2] = []
 	var screen := Rect2(Vector2.ZERO, size)
 	for rect in _outlines:
-		var clipped := rect.intersection(screen)
+		var clipped := Rect2(rect.position.floor(), rect.end.ceil() - rect.position.floor()).intersection(screen)
 		if clipped.size.x > 1.0 and clipped.size.y > 1.0:
 			result.append(clipped)
 	return result
@@ -105,7 +105,7 @@ func _clipped_holes() -> Array[Rect2]:
 	var screen := Rect2(Vector2.ZERO, size)
 	for rect in _holes:
 		var grown := rect.grow(PADDING)
-		var clipped := grown.intersection(screen)
+		var clipped := Rect2(grown.position.floor(), grown.end.ceil() - grown.position.floor()).intersection(screen)
 		if clipped.size.x > 1.0 and clipped.size.y > 1.0:
 			result.append(clipped)
 	return result

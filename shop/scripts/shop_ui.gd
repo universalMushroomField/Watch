@@ -149,7 +149,7 @@ func _empty_label(text: String) -> Label:
 	label.custom_minimum_size = Vector2(200, 48)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.modulate = Color(0.63137255, 0.55294118, 0.54117647, 1)
+	label.add_theme_color_override(&"font_color", ArtPalette.color(28))
 	return label
 
 
@@ -311,7 +311,7 @@ func _open_destroy_picker(price: int) -> void:
 	var hint := Label.new()
 	hint.text = "选择一张牌销毁；取消不会扣除活性晶珀。"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.modulate = Color(0.68627451, 0.6627451, 0.61960784, 1)
+	hint.add_theme_color_override(&"font_color", ArtPalette.color(43))
 	box.add_child(hint)
 
 	var scroll := ScrollContainer.new()
