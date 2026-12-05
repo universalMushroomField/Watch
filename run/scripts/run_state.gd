@@ -38,6 +38,8 @@ var act_index := 0
 
 ## 存档结构版本，读档时用来做兼容迁移。
 const SAVE_VERSION := 1
+## 进入下一幕后极端度不归零，而是减去这么多步（最低 0）。
+const ACT_EXTREME_DROP := 2.0
 
 ## 本局种子。为 0 时在初始化阶段从 SeedGenerator 取当前单局种子。
 @export var run_seed: int = 0
@@ -122,8 +124,9 @@ func advance_act() -> void:
 	if act_index == region_order.size() - 1:
 		completed = true
 		return
+	var carried_steps := maxf(map.extreme_steps - ACT_EXTREME_DROP, 0.0)
 	act_index += 1
-	_generate_act()
+	_generate_act(carried_steps)
 
 
 func _region_seed() -> int:
@@ -180,7 +183,7 @@ func finish_battle(battle: BaseFight) -> void:
 	fight_system = null
 
 
-func _generate_act() -> void:
+func _generate_act(carried_extreme: float = 0.0) -> void:
 	map_type = region_order[act_index]
 	map.enemy_pool = POOLS[map_type]
 	if collection_pool != null:
@@ -189,6 +192,9 @@ func _generate_act() -> void:
 		map.load_graph(TutorialMap.build(map.layout), get_act_seed())
 	else:
 		map.generate(get_act_seed())
+	# load_graph() 会清零极端度；换幕时把上一幕扣掉 2 步后的值接回来。
+	map.extreme_steps = carried_extreme
+	map.decay_changed.emit(map.get_decay_ratio())
 	act_started.emit(act_index, map.graph)
 
 

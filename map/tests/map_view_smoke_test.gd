@@ -223,6 +223,7 @@ func _run() -> void:
 	_check(view.run.find_path_to(view.run.current_id) == [view.run.current_id], "悬停自己时不画路径")
 
 	var first_act: int = view.run_state.act_index
+	var carried_steps := maxf(view.run.extreme_steps - RunState.ACT_EXTREME_DROP, 0.0)
 	_check(_boss_leave != null, "Boss 胜利后可以离开奖励结算")
 	if _boss_leave != null:
 		_boss_leave.pressed.emit()
@@ -231,10 +232,13 @@ func _run() -> void:
 	_check(view.run_state.act_index == first_act + 1, "进入下一幕")
 	_check(view.run.current_id == view.run.graph.start_id, "新一幕从起点开始")
 	_check(view.run.get_visited_count() == 1, "新一幕只访问了起点")
-	# 换幕必须归零；但离场后紧跟的一次性藏品可能立刻把人送进下一场战斗（+1 步），
-	# 或原地重访（+0.25 步），所以只断言没把上一幕的进度带过来。
-	_check(view.run.extreme_steps < 0.5,
-		"新一幕重置极端度（实为 %s 步）" % view.run.extreme_steps)
+	# 换幕不再归零：极端度保留并 -2 步；但离场后紧跟的一次性藏品可能立刻把人
+	# 送进下一场战斗（+1 步）或原地重访（+0.25 步），所以用区间断言。
+	var carried_ok: bool = (
+		view.run.extreme_steps >= carried_steps - 0.01
+		and view.run.extreme_steps <= carried_steps + 1.01
+	)
+	_check(carried_ok, "新一幕极端度应约为 %s 步，实为 %s 步" % [carried_steps, view.run.extreme_steps])
 
 	view.queue_free()
 	await process_frame
