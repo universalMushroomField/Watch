@@ -82,6 +82,9 @@ func get_summary() -> Dictionary:
 
 ## 新开一局：记录统计并立即写入唯一存档。
 func begin_run(run: RunState) -> bool:
+	if run == null:
+		return false
+	run.allow_autosave = true
 	if profile == null:
 		profile = MetaProfileScript.new()
 	profile.record_run_started()
@@ -103,6 +106,10 @@ func save_run(run: RunState) -> bool:
 
 ## 进入新节点前调用；受设置里的自动存档开关控制。
 func autosave_run(run: RunState) -> bool:
+	# 直接从编辑器 F6 启动 run/map 场景时，单局没有经过主菜单的 begin_run；
+	# 这种调试局只能看，不能把半成品写进唯一存档。
+	if run == null or not run.allow_autosave:
+		return false
 	var settings := get_node_or_null("/root/SettingsManager")
 	if settings != null and not bool(settings.get_value("gameplay/autosave")):
 		return false
@@ -161,6 +168,7 @@ func _restore_run(run_data: Dictionary) -> RunState:
 	if not run.from_dict(run_data):
 		run.free()
 		return null
+	run.allow_autosave = true
 	save_loaded.emit(run)
 	return run
 
@@ -263,8 +271,7 @@ func _load_from_disk() -> void:
 	# 当前格式：顶层 run。
 	var run_data = data.get("run", {})
 	if run_data is Dictionary and not run_data.is_empty():
-		_run = run_data
-		_saved_at = int(data.get("saved_at", 0))
+		_set_loaded_run(run_data, int(data.get("saved_at", 0)))
 		return
 
 	# 兼容 v2 多栏位：自动栏迁移为唯一单局。
@@ -274,8 +281,34 @@ func _load_from_disk() -> void:
 		if auto is Dictionary:
 			var migrated = auto.get("run", {})
 			if migrated is Dictionary and not migrated.is_empty():
-				_run = migrated
-				_saved_at = int(auto.get("saved_at", 0))
+				_set_loaded_run(migrated, int(auto.get("saved_at", 0)))
+
+
+## 调试场景或中断写入可能留下没有地图/玩家/角色的半成品；不要让主菜单把它当成可继续局。
+func _set_loaded_run(run_data: Dictionary, saved_at: int) -> void:
+	if not _is_valid_run_data(run_data):
+		push_warning("忽略不完整的单局存档。")
+		_run.clear()
+		_saved_at = 0
+		return
+	_run = run_data
+	_saved_at = saved_at
+
+
+func _is_valid_run_data(run_data: Dictionary) -> bool:
+	if run_data.is_empty():
+		return false
+	if int(run_data.get("run_seed", 0)) <= 0:
+		return false
+	if String(run_data.get("character_scene", "")).is_empty():
+		return false
+	var player: Variant = run_data.get("player", {})
+	if not player is Dictionary or (player as Dictionary).is_empty():
+		return false
+	var map_data: Variant = run_data.get("map", {})
+	if not map_data is Dictionary or (map_data as Dictionary).is_empty():
+		return false
+	return true
 
 
 func _read_json(path: String) -> Dictionary:

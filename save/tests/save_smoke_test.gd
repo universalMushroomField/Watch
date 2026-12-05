@@ -154,6 +154,10 @@ func _test_save_manager(run: RunState) -> void:
 	var had_backup := FileAccess.file_exists(manager.BACKUP_PATH)
 	var original_backup := FileAccess.get_file_as_bytes(manager.BACKUP_PATH) if had_backup else PackedByteArray()
 
+	var debug_run := RunState.new()
+	_check(not manager.autosave_run(debug_run), "直接调试启动的单局不自动写档")
+	debug_run.free()
+	_check(not manager._is_valid_run_data({"run_seed": 1, "player": {}, "map": {}}), "半成品存档被拒绝")
 	_check(manager.save_run(run), "SaveManager 可以写入单局")
 	_check(manager.has_run(), "写入后存在单局")
 	var summary: Dictionary = manager.get_summary()

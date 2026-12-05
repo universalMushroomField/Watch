@@ -52,6 +52,8 @@ var fight_system: BaseFight
 var player_character: CharacterSelectable
 ## 没有实例化角色时记录默认角色路径，保证存档仍能恢复角色。
 var character_scene_path := ""
+## 只有从主菜单开始或读档恢复的单局才允许自动保存；直接 F6 调试场景不写档。
+var allow_autosave := false
 
 ## 当前这一局的地图进度。
 var map: MapRun
@@ -289,6 +291,10 @@ func from_dict(data: Dictionary) -> bool:
 	map.enemy_pool = POOLS[map_type]
 	if map.config != null:
 		map_config = map.config
+	# 旧版本在 Boss 结算后、推进下一幕前写过档。读到这种死档时补推进一幕。
+	if map.current_id == map.graph.boss_id and not battle_pending and not completed:
+		if act_index < region_order.size() - 1:
+			advance_act()
 	return true
 
 

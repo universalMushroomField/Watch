@@ -464,14 +464,14 @@ func _on_battle_finished(victory: bool, battle: BaseFight) -> void:
 	battle.hide()
 	battle.queue_free()
 	if victory:
-		if not run_state.tutorial:
+		if not run_state.tutorial and run_state.allow_autosave:
 			SaveManager.record_battle_won()
 		var settlement := preload("res://ui/rewards/settlement.tscn").instantiate()
 		_battle_layer.add_child(settlement)
 		settlement.populate(run_state.player, run_state.get_reward_seed(run.current_id), run_state.collection_pool, battle.collection_reward, run.get_current_node().type)
 		settlement.departed.connect(_leave_settlement, CONNECT_ONE_SHOT)
 		return
-	if not run_state.tutorial:
+	if not run_state.tutorial and run_state.allow_autosave:
 		SaveManager.finish_run(false, run_state.act_index)
 	_return_to_map()
 	_open_panel("战斗失败")
@@ -481,17 +481,19 @@ func _on_battle_finished(victory: bool, battle: BaseFight) -> void:
 func _leave_settlement() -> void:
 	run.get_current_node().finish_exploration()
 	_return_to_map()
-	_autosave()
 	var finished := false
 	if run.current_id == run.graph.boss_id:
+		# 先推进到下一幕再写档，避免留下「Boss 已清理、act_index 仍是旧幕」的死档。
 		run_state.advance_act()
 		if run_state.completed:
 			finished = true
-			SaveManager.finish_run(true, run_state.act_index)
+			if run_state.allow_autosave:
+				SaveManager.finish_run(true, run_state.act_index)
 			_open_panel(GameText.shared().victory_title)
 			_add_action(GameText.shared().menu_action, func(): get_tree().change_scene_to_file("res://ui/start_menu/start_menu.tscn"))
 	if not finished:
 		_resolve_pending_collectibles()
+		_autosave()
 
 
 func _return_to_map() -> void:
