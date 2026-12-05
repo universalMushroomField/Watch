@@ -173,6 +173,13 @@ func apply_opening_hand(manager: CardManager) -> void:
 	manager.forced_opening_hand = OPENING_HAND.duplicate()
 
 
+## 回合结束时序列保留的符号数，取当前卡组的配置。
+func _sequence_carryover() -> int:
+	if run_state == null or run_state.player == null:
+		return 0
+	return run_state.player.deck.sequence_carryover
+
+
 ## 讲解文案。文字全部来自 [GameText]，这里只决定「哪一步用哪一条」。
 func _step_text() -> String:
 	var copy := GameText.shared()
@@ -186,7 +193,8 @@ func _step_text() -> String:
 		Step.COST_PLAY:
 			return copy.tutorial_cost_play
 		Step.END_TURN:
-			return copy.tutorial_end_turn
+			# 序列在回合结束时只保留尾部几个符号，数量写在卡组里，文案跟着数据走。
+			return copy.tutorial_end_turn % _sequence_carryover()
 		Step.SETTLEMENT:
 			return copy.tutorial_settlement
 		Step.MAP_SECOND:

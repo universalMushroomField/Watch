@@ -6,8 +6,10 @@ signal position_selected(index: int)
 
 const SEQ_SYMBOLS := preload("res://public/ui/kit/seq_symbols.png")
 const SYMBOL_CELL := Vector2(231, 328)
-const AVAILABLE_COLOR_INDEX := 9
-const SELECTED_COLOR_INDEX := 39
+## 描边不改按钮样式，而是单独挂在按钮上：按钮的四态贴图要留着，
+## 否则悬停、按下的反馈会和选中效果一起被抹掉。
+const SELECTED_OUTLINE := preload("res://public/ui/shop/hover_outline.tres")
+const CANDIDATE_OUTLINE := preload("res://public/ui/gui/sequence_candidate_outline.tres")
 const BUTTON_SIZE := 52.0
 ## 新符号冒出来的时间：短到不打断操作，又足够让人看见「这里多了一个」。
 const POP_TIME := 0.18
@@ -20,6 +22,8 @@ const HINT_ALPHA := 0.42
 ## 上一次显示的符号，用来和这次的对比，找出新增/被消耗的符号。
 var _shown: Array[CardSequence.Symbol] = []
 var _buttons: Array[Button] = []
+## 和 [member _buttons] 一一对应的描边层。
+var _outlines: Array[Panel] = []
 var _empty_label: Label
 var _grow_hint: Label
 ## 重建按钮后强制刷新一次样式。
@@ -33,7 +37,9 @@ var _hint_tween: Tween
 var _burst_tween: Tween
 
 
-func display(symbols: Array[CardSequence.Symbol], starts: Array[int], cost: int, start: int, selected: int) -> void:
+func display(
+	symbols: Array[CardSequence.Symbol], starts: Array[int], cost: int, start: int, selected: int
+) -> void:
 	var added: Array[int] = _added_indices(_shown, symbols) if _primed else ([] as Array[int])
 	var consumed := _primed and symbols.size() < _shown.size()
 	_primed = true
@@ -67,6 +73,7 @@ func _rebuild(added: Array[int]) -> void:
 		remove_child(button)
 		button.queue_free()
 	_buttons.clear()
+	_outlines.clear()
 	if _shown.is_empty():
 		_ensure_empty_label()
 		return
@@ -78,6 +85,7 @@ func _rebuild(added: Array[int]) -> void:
 		button.pressed.connect(_on_button_pressed.bind(index))
 		add_child(button)
 		_buttons.append(button)
+		_outlines.append(_make_outline(button))
 		if index in added:
 			_pop_in(button)
 	if _grow_hint != null:
@@ -92,7 +100,8 @@ func _pop_in(button: Button) -> void:
 	button.scale = Vector2(0.4, 0.4)
 	button.modulate = Color(POP_COLOR.r, POP_COLOR.g, POP_COLOR.b, 0.0)
 	var tween := button.create_tween().set_parallel()
-	tween.tween_property(button, "scale", Vector2.ONE, POP_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(button, "scale", Vector2.ONE, POP_TIME).set_trans(Tween.TRANS_BACK) \
+		.set_ease(Tween.EASE_OUT)
 	tween.tween_property(button, "modulate", Color.WHITE, POP_TIME + 0.12)
 	if _grow_hint == null:
 		return
@@ -127,11 +136,15 @@ func _apply_states(starts: Array[int], cost: int, start: int, selected: int) -> 
 		button.expand_icon = false
 		button.add_theme_constant_override("icon_max_width", 36)
 		button.disabled = not (index in starts if start < 0 else index == start + selected)
-		_clear_outline(button)
-		if start >= 0 and index >= start and index < start + selected:
-			_outline(button, ArtPalette.color(SELECTED_COLOR_INDEX))
-		elif (start < 0 and outlined.has(index)) or (start >= 0 and index == start + selected):
-			_outline(button, ArtPalette.color(AVAILABLE_COLOR_INDEX))
+		var chosen := start >= 0 and index >= start and index < start + selected
+		var candidate := (
+			(start < 0 and outlined.has(index)) or (start >= 0 and index == start + selected)
+		)
+		_outlines[index].visible = chosen or candidate
+		if chosen:
+			_outlines[index].add_theme_stylebox_override("panel", SELECTED_OUTLINE)
+		elif candidate:
+			_outlines[index].add_theme_stylebox_override("panel", CANDIDATE_OUTLINE)
 
 
 func _symbol_icon(symbol: CardSequence.Symbol) -> AtlasTexture:
@@ -141,22 +154,19 @@ func _symbol_icon(symbol: CardSequence.Symbol) -> AtlasTexture:
 	return atlas
 
 
-func _outline(button: Button, color: Color) -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = ArtPalette.color(31)
-	style.border_color = color
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(5)
-	# focus 也要盖：默认的焦点框会把描边颜色吃掉。
-	for name in ["normal", "hover", "pressed", "disabled", "focus"]:
-		button.add_theme_stylebox_override(name, style)
-	button.add_theme_color_override("font_disabled_color", color)
-
-
-func _clear_outline(button: Button) -> void:
-	for name in ["normal", "hover", "pressed", "disabled", "focus"]:
-		button.remove_theme_stylebox_override(name)
-	button.remove_theme_color_override("font_disabled_color")
+## 描边层比按钮大 2px，正好压在按钮边缘外侧；不挡鼠标，点击仍然落到按钮上。
+func _make_outline(button: Button) -> Panel:
+	var outline := Panel.new()
+	outline.name = "Outline"
+	outline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	outline.visible = false
+	outline.set_anchors_preset(Control.PRESET_FULL_RECT)
+	outline.offset_left = -2.0
+	outline.offset_top = -2.0
+	outline.offset_right = 2.0
+	outline.offset_bottom = 2.0
+	button.add_child(outline)
+	return outline
 
 
 ## 「序列为空」的提示不留在树里：留在树里会占掉按钮的位置。
