@@ -8,6 +8,9 @@ static var force_tutorial := false
 
 const CARD_PREVIEW := preload("res://shop/scripts/product_button.gd")
 const RUN := preload("res://run/templates/run.tscn")
+## 与牌堆浏览一致：一行按最多五张卡计算单张大小。
+const DECK_COLUMNS := 5
+const CARD_BASE_WIDTH := 128.0
 @export var characters: Array[PackedScene] = [preload("res://character/templates/character_a.tscn")]
 
 var selected: PackedScene
@@ -51,17 +54,28 @@ func _select(scene: PackedScene, title: String, deck: CardDeck) -> void:
 		%Cards.remove_child(child)
 		child.queue_free()
 	%Confirm.disabled = deck == null
+	var card_scale := _deck_card_scale()
 	var count := 0
 	if deck != null:
 		for card in deck.cards:
 			var view := CARD_PREVIEW.new()
-			view.setup_card(card, 1.0)
+			view.setup_card(card, card_scale)
 			view.mouse_default_cursor_shape = Control.CURSOR_ARROW
 			Sfx.tag(view, Sfx.NONE)
 			%Cards.add_child(view)
 			count += 1
 	%DeckTitle.text = "%s 的初始卡组（%d 张）" % [title, count]
 	%Scroll.scroll_vertical = 0
+
+
+## 与牌堆浏览保持同尺寸：直接按牌堆面板的宽度公式算单张大小。
+## 牌堆面板占窗口 86%，内部扣掉 Content 48、滚动条 12、GridMargin 32。
+func _deck_card_scale() -> float:
+	var available := get_viewport_rect().size.x * 0.86 - 48.0 - 12.0 - 32.0
+	var card_width := (available - 12.0 * float(DECK_COLUMNS - 1)) / float(DECK_COLUMNS)
+	if card_width < 1.0:
+		return 1.0
+	return floorf(card_width) / CARD_BASE_WIDTH
 
 
 func _confirm() -> void:
