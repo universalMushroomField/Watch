@@ -144,6 +144,10 @@ func description_text(context: Dictionary = {}) -> String:
 		clauses.append("打出后向序列加入 1 个%s。" % GameText.shared().symbol_red_name)
 	if has_meta(META_ASSIST):
 		clauses.append("援助：每场战斗第一次打出时，生命上限 +1。")
+	if extra_draw > 0:
+		clauses.append("额外抽%s张牌。" % CardText.numeral(extra_draw))
+	if exhaust_on_play:
+		clauses.append("打出后本场除外。")
 	return "\n".join(clauses)
 
 
