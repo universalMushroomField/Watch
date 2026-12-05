@@ -51,7 +51,7 @@ func _run() -> void:
 	_finish()
 
 
-## 序列条上的文字必须从文案资源取，不能在 UI 脚本里再硬编码一份。
+## 序列符号只显示图标，名字走无障碍名；名字必须从文案资源取，不能在 UI 脚本里硬编码。
 func _check_selector_text(copy: GameText) -> void:
 	var selector := SequenceSelector.new()
 	root.add_child(selector)
@@ -61,9 +61,9 @@ func _check_selector_text(copy: GameText) -> void:
 	var labels: Array[String] = []
 	for child in selector.get_children():
 		if child is Button:
-			labels.append((child as Button).text)
+			labels.append((child as Button).accessibility_name)
 	_check(labels == [copy.symbol_red_name, copy.symbol_blue_name, copy.symbol_yi_name],
-		"序列条按钮显示文案资源里的名字（实际 %s）" % [labels])
+		"序列条按钮的无障碍名来自文案资源（实际 %s）" % [labels])
 
 	selector.display([] as Array[CardSequence.Symbol], [], 0, -1, 0)
 	var empty_text := ""

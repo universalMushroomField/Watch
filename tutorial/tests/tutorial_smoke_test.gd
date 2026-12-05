@@ -205,6 +205,11 @@ func _test_copy() -> void:
 	for key in keys:
 		var value: String = copy.get(key)
 		_check(not value.is_empty(), "文案 %s 已配置" % key)
+	# 回合结束文案里的符号留存数量跟着卡组走，别让文档改数值后文案还在撒谎。
+	var deck := load("res://cards/templates/character_a/deck.tres") as CardDeck
+	var end_turn := copy.tutorial_end_turn % deck.sequence_carryover
+	_check(end_turn.contains(str(deck.sequence_carryover)), "回合结束文案写出了卡组的留存数")
+	_check(not end_turn.contains("%"), "回合结束文案的占位符已替换")
 
 
 func _test_start_menu() -> void:
