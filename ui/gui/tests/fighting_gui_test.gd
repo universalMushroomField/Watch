@@ -37,9 +37,21 @@ func _run() -> void:
 			views.append(child)
 	_check(views.size() == 5, "手牌子节点均为 CardView")
 	if views.size() == 5:
+		_check(views[0].custom_minimum_size == Vector2(256, 384), "手牌放大到原先两倍")
 		_check(views[0].position.x < views[4].position.x, "手牌从左到右展开")
 		_check(absf(views[0].rotation) > 0.01, "外侧手牌有扇形旋转")
 		_check(views[2].z_index < 100, "普通手牌 z_index 正常")
+
+	var end_turn := gui.get_node_or_null("OverRoundButton") as Button
+	_check(end_turn != null and end_turn.theme != null and end_turn.theme.resource_path.ends_with("button_endturn_theme.tres"), "结束回合重载专用主题")
+	if end_turn != null:
+		var normal := end_turn.get_theme_stylebox("normal") as StyleBoxTexture
+		var hover := end_turn.get_theme_stylebox("hover") as StyleBoxTexture
+		_check(normal != null and normal.texture != null and normal.texture.resource_path.ends_with("btn_endturn_fix.png"), "结束回合 normal 使用结束回合图集")
+		_check(normal != null and normal.region_rect == Rect2(0, 0, 32, 16), "结束回合 normal 取第一格")
+		_check(hover != null and hover.region_rect == Rect2(32, 0, 32, 16), "结束回合 hover 取第二格")
+		if normal != null:
+			_check(normal.texture_margin_left == 0.0 and normal.texture_margin_top == 0.0 and normal.texture_margin_right == 0.0 and normal.texture_margin_bottom == 0.0, "结束回合四边不裁切")
 
 	var hint: ColorRect = gui.get_node("%DropHint")
 	_check(not hint.visible, "拖牌提示默认隐藏")
