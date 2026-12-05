@@ -69,6 +69,13 @@ const ENTRANCE_GUIDE_DELAY := NODE_GROW_TIME + PATH_DRAW_TIME
 const ENTRANCE_TOTAL := ENTRANCE_TERRAIN_TIME \
 		+ (NODE_GROW_TIME + PATH_DRAW_TIME + AUX_FADE_TIME) / ENTRANCE_SPEED
 
+
+## 入场动画统一的先快后慢曲线（cubic ease-out）：开头推进快，收尾逐渐变慢。
+static func ease_out(value: float) -> float:
+	var t := clampf(value, 0.0, 1.0)
+	var inverse := 1.0 - t
+	return 1.0 - inverse * inverse * inverse
+
 func play_entrance() -> void:
 	if terrain == null or run == null:
 		return
@@ -102,17 +109,17 @@ func _tick_entrance(delta: float) -> void:
 		material.set_shader_parameter("entrance_breakup", 1.0 - smoothstep(0.0, ENTRANCE_TERRAIN_TIME, _entrance_time))
 	for location in _locations.values():
 		location.visible = _entrance_time >= ENTRANCE_TERRAIN_TIME
-	# 地形碎裂结束后，后续阶段按 3 倍速推进。
+	# 地形碎裂结束后，后续阶段按 3 倍速推进，并用先快后慢的曲线收尾。
 	var reveal_time := maxf(_entrance_time - ENTRANCE_TERRAIN_TIME, 0.0) * ENTRANCE_SPEED
-	var node_light := smoothstep(0.0, NODE_GROW_TIME, reveal_time)
+	var node_light := ease_out(reveal_time / NODE_GROW_TIME)
 	for marker in _entrance_markers:
 		if is_instance_valid(marker):
 			marker.scale = _entrance_markers[marker] * node_light
-	_entrance_path_progress = clampf((reveal_time - NODE_GROW_TIME) / PATH_DRAW_TIME, 0.0, 1.0)
+	_entrance_path_progress = ease_out((reveal_time - NODE_GROW_TIME) / PATH_DRAW_TIME)
 	_update_paths()
 	if is_instance_valid(_vertical_trim):
 		_vertical_trim.visible = reveal_time >= ENTRANCE_GUIDE_DELAY
-	var auxiliary := smoothstep(ENTRANCE_GUIDE_DELAY, ENTRANCE_GUIDE_DELAY + AUX_FADE_TIME, reveal_time)
+	var auxiliary := ease_out((reveal_time - ENTRANCE_GUIDE_DELAY) / AUX_FADE_TIME)
 	for child in _entrance_aux:
 		if is_instance_valid(child):
 			if child is Sprite3D or child is Label3D:

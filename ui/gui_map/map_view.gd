@@ -734,7 +734,7 @@ func _play_map_entrance() -> void:
 	tween.tween_interval(MapHexLayer.ENTRANCE_TERRAIN_TIME
 			+ MapHexLayer.ENTRANCE_GUIDE_DELAY / MapHexLayer.ENTRANCE_SPEED)
 	tween.tween_property(_guide_layer, "modulate:a", 1.0,
-			MapHexLayer.AUX_FADE_TIME / MapHexLayer.ENTRANCE_SPEED)
+			MapHexLayer.AUX_FADE_TIME / MapHexLayer.ENTRANCE_SPEED).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func _on_node_travel_rejected(_node_id: int) -> void:
