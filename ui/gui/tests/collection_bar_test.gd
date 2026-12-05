@@ -17,9 +17,11 @@ func _run() -> void:
 	bag.acquire(load("res://collections/data/bio_saw.tres") as Collectible)
 	bar.bind(bag, func() -> int: return 2)
 	await process_frame
-	var grid := bar.get_node("Grid") as GridContainer
+	var grid := bar.get_node("Grid") as HBoxContainer
 	_check(bar.visible, "有藏品时藏品栏显示")
-	_check(grid.columns == 12, "藏品每行最多 12 个")
+	_check(grid != null, "藏品栏使用动态单行容器")
+	_check(bar.size.y <= 60.1, "藏品栏保持单行高度")
+	_check(bar.size.x < 400.0, "藏品栏宽度随藏品数量收缩")
 	_check(grid.get_child_count() == 2, "两件藏品生成两个控件")
 	var first := grid.get_child(0) as Button
 	_check(first != null and first.has_node("Face"), "藏品按钮带发光面板")
@@ -35,6 +37,7 @@ func _run() -> void:
 		var detail = get_first_node_in_group("acquisition_details")
 		_check(detail != null, "点击藏品打开详情")
 		if detail != null:
+			_check(detail.find_child("CollectibleStamp", true, false) != null, "获取藏品详情使用垫图")
 			var confirm := detail.find_child("Confirm", true, false) as Button
 			_check(confirm != null and confirm.text == "关闭", "详情按钮为关闭")
 			(detail.find_child("Cancel", true, false) as Button).pressed.emit()

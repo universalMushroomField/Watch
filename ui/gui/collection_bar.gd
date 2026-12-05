@@ -1,10 +1,10 @@
-## 战斗/地图共用的已获得藏品栏：每行最多 12 个藏品控件，排满后换行。
+## 战斗/地图共用的已获得藏品栏：单行动态宽度，不强制换行。
 class_name CollectionBar
-extends VBoxContainer
+extends HBoxContainer
 
 const WIDGET := preload("res://ui/gui/collectible_widget.tscn")
 
-@onready var _grid: GridContainer = $Grid
+@onready var _grid: HBoxContainer = $Grid
 
 var _backpack: RunBackpack
 var _round_provider: Callable = Callable()
@@ -13,9 +13,8 @@ var _widgets: Array = []
 
 
 func _ready() -> void:
-	_grid.columns = 12
-	_grid.add_theme_constant_override(&"h_separation", 4)
-	_grid.add_theme_constant_override(&"v_separation", 4)
+	add_theme_constant_override(&"separation", 0)
+	_grid.add_theme_constant_override(&"separation", 4)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 
 
@@ -67,9 +66,7 @@ func _refresh() -> void:
 
 func _ensure_grid() -> void:
 	if _grid == null:
-		_grid = get_node_or_null("Grid") as GridContainer
-	if _grid != null:
-		_grid.columns = 12
+		_grid = get_node_or_null("Grid") as HBoxContainer
 
 
 func _counter_for(item: Collectible) -> String:

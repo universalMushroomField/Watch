@@ -12,7 +12,7 @@ const SEQ_CONTAINER := preload("res://public/ui/kit/single_seq_container_fix.png
 ## 描边层不改按钮主题：按钮的 fix 四态贴图需要保留。
 const SELECTED_OUTLINE := preload("res://public/ui/shop/hover_outline.tres")
 const CANDIDATE_OUTLINE := preload("res://public/ui/gui/sequence_candidate_outline.tres")
-const BUTTON_SIZE := 52.0
+const BUTTON_SIZE := 40.0
 ## 新符号冒出来的时间：短到不打断操作，又足够让人看见「这里多了一个」。
 const POP_TIME := 0.18
 const POP_COLOR := Color("#f6d997")
@@ -38,6 +38,11 @@ var _primed := false
 
 var _hint_tween: Tween
 var _burst_tween: Tween
+
+
+func _ready() -> void:
+	# 每个 40×40 的序列底图直接相邻，左/中/右三帧拼成一条无接缝的底条。
+	add_theme_constant_override(&"separation", 0)
 
 
 func display(symbols: Array[CardSequence.Symbol], starts: Array[int], cost: int, start: int, selected: int) -> void:
@@ -93,7 +98,7 @@ func _rebuild(added: Array[int]) -> void:
 		var base := TextureRect.new()
 		base.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		base.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		base.position = Vector2(6, 6)
+		base.position = Vector2.ZERO
 		base.size = BASE_CELL
 		button.add_child(base)
 		_bases.append(base)
@@ -101,13 +106,13 @@ func _rebuild(added: Array[int]) -> void:
 		frame.texture = SEQ_CONTAINER
 		frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		frame.position = Vector2(10, 10)
+		frame.position = Vector2(4, 4)
 		frame.size = Vector2(32, 32)
 		button.add_child(frame)
 		var symbol := TextureRect.new()
 		symbol.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		symbol.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		symbol.position = Vector2(10, 10)
+		symbol.position = Vector2(4, 4)
 		symbol.size = Vector2(32, 32)
 		symbol.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		symbol.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
