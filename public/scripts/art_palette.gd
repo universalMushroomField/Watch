@@ -20,8 +20,8 @@ const SHADOW_EDGE := 32
 const FOG_SURFACE := 14
 ## 粒子雾远端颜色，冷色与暖底模分层。
 const FOG_MIST := 34
-## 贴地折线与交互折线。
-const PATH_LINE := 37
+## 贴地折线与交互折线：近白暖色，压在深色地表的线网上最醒目。
+const PATH_LINE := 44
 ## 折线透明度；色板色本身都是不透明的。
 const PATH_LINE_ALPHA := 0.65
 ## 悬停节点时高亮出来的那条路径。
