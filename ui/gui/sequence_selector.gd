@@ -8,11 +8,13 @@ const SEQ_SYMBOLS := preload("res://public/ui/kit/seq_symbols_fix.png")
 const SYMBOL_CELL := Vector2(16, 16)
 const SEQ_BASE := preload("res://public/ui/kit/seq_bar_fix_3_frame.png")
 const BASE_CELL := Vector2(40, 40)
+## 序列底图/容器/符号统一放大到 2 倍显示。
+const DISPLAY_SCALE := 2.0
 const SEQ_CONTAINER := preload("res://public/ui/kit/single_seq_container_fix.png")
 ## 描边层不改按钮主题：按钮的 fix 四态贴图需要保留。
 const SELECTED_OUTLINE := preload("res://public/ui/shop/hover_outline.tres")
 const CANDIDATE_OUTLINE := preload("res://public/ui/gui/sequence_candidate_outline.tres")
-const BUTTON_SIZE := 40.0
+const BUTTON_SIZE := 40.0 * DISPLAY_SCALE
 ## 新符号冒出来的时间：短到不打断操作，又足够让人看见「这里多了一个」。
 const POP_TIME := 0.18
 const POP_COLOR := Color("#f6d997")
@@ -110,7 +112,9 @@ func _rebuild(added: Array[int]) -> void:
 		base.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		base.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		base.position = Vector2.ZERO
-		base.size = BASE_CELL
+		base.size = BASE_CELL * DISPLAY_SCALE
+		base.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		base.stretch_mode = TextureRect.STRETCH_SCALE
 		button.add_child(base)
 		_bases.append(base)
 		var frame := TextureRect.new()
@@ -118,15 +122,17 @@ func _rebuild(added: Array[int]) -> void:
 		frame.z_index = 1
 		frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		frame.position = Vector2(4, 4)
-		frame.size = Vector2(32, 32)
+		frame.position = Vector2(4, 4) * DISPLAY_SCALE
+		frame.size = Vector2(32, 32) * DISPLAY_SCALE
+		frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		frame.stretch_mode = TextureRect.STRETCH_SCALE
 		button.add_child(frame)
 		var symbol := TextureRect.new()
 		symbol.z_index = 1
 		symbol.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		symbol.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		symbol.position = Vector2(4, 4)
-		symbol.size = Vector2(32, 32)
+		symbol.position = Vector2(4, 4) * DISPLAY_SCALE
+		symbol.size = Vector2(32, 32) * DISPLAY_SCALE
 		symbol.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		symbol.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		button.add_child(symbol)
@@ -259,10 +265,10 @@ func _make_outline(button: Button) -> Panel:
 	outline.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	outline.visible = false
 	outline.set_anchors_preset(Control.PRESET_FULL_RECT)
-	outline.offset_left = -2.0
-	outline.offset_top = -2.0
-	outline.offset_right = 2.0
-	outline.offset_bottom = 2.0
+	outline.offset_left = -2.0 * DISPLAY_SCALE
+	outline.offset_top = -2.0 * DISPLAY_SCALE
+	outline.offset_right = 2.0 * DISPLAY_SCALE
+	outline.offset_bottom = 2.0 * DISPLAY_SCALE
 	button.add_child(outline)
 	return outline
 
@@ -272,6 +278,7 @@ func _ensure_empty_label() -> void:
 	if _empty_label == null:
 		_empty_label = Label.new()
 		_empty_label.text = GameText.shared().sequence_empty_text
+		_empty_label.add_theme_font_size_override("font_size", int(16 * DISPLAY_SCALE))
 	if not _empty_label.is_inside_tree():
 		add_child(_empty_label)
 
@@ -293,7 +300,7 @@ func _refresh_hint() -> void:
 		_grow_hint.text = GameText.shared().sequence_grow_hint
 		_grow_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_grow_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_grow_hint.add_theme_font_size_override("font_size", 12)
+		_grow_hint.add_theme_font_size_override("font_size", int(12 * DISPLAY_SCALE))
 		_grow_hint.add_theme_color_override("font_color", Color(1, 1, 1, HINT_ALPHA))
 		add_child(_grow_hint)
 	move_child(_grow_hint, 0)

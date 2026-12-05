@@ -1,8 +1,9 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dh74ug0074egg"]
 
-[ext_resource type="Script" path="res://shop/scripts/shop_ui.gd" id="1_shop"]
+[ext_resource type="Script" uid="uid://dxe82gej40k5s" path="res://shop/scripts/shop_ui.gd" id="1_shop"]
+[ext_resource type="Texture2D" uid="uid://b52p4rjn7gf2c" path="res://public/sprites/business/busi.png" id="2_h2sll"]
 
-[node name="ShopContent" type="Control"]
+[node name="ShopContent" type="Control" unique_id=2077085096]
 custom_minimum_size = Vector2(1200, 730)
 layout_mode = 3
 anchors_preset = 0
@@ -10,7 +11,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("1_shop")
 
-[node name="Layout" type="HBoxContainer" parent="."]
+[node name="Layout" type="HBoxContainer" parent="." unique_id=1453675320]
 z_index = 1
 layout_mode = 1
 anchors_preset = 15
@@ -20,126 +21,117 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 24
 
-[node name="Left" type="VBoxContainer" parent="Layout"]
+[node name="Left" type="VBoxContainer" parent="Layout" unique_id=160402183]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="MerchantSquare" type="PanelContainer" parent="Layout/Left"]
+[node name="MerchantSquare" type="PanelContainer" parent="Layout/Left" unique_id=1635280533]
 custom_minimum_size = Vector2(360, 360)
 layout_mode = 2
 
-[node name="MerchantArea" type="Control" parent="Layout/Left/MerchantSquare"]
+[node name="MerchantArea" type="Control" parent="Layout/Left/MerchantSquare" unique_id=1317089824]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="MerchantSprite" type="TextureRect" parent="Layout/Left/MerchantSquare/MerchantArea"]
+[node name="MerchantSprite" type="TextureRect" parent="Layout/Left/MerchantSquare/MerchantArea" unique_id=343029716]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 29.0
+offset_right = -26.0
+offset_bottom = 3.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+texture = ExtResource("2_h2sll")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="MerchantHint" type="Label" parent="Layout/Left/MerchantSquare/MerchantArea"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-text = "商人立绘预留
-360 × 360"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_colors/font_color = Color(0.63137255, 0.55294118, 0.54117647, 1)
-
-[node name="RefreshButton" type="Button" parent="Layout/Left"]
+[node name="RefreshButton" type="Button" parent="Layout/Left" unique_id=1018470240]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 text = "刷新货架"
 
-[node name="GoldLabel" type="Label" parent="Layout/Left"]
+[node name="GoldLabel" type="Label" parent="Layout/Left" unique_id=1400831529]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 24
 text = "活性晶珀：0"
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 24
 
-[node name="Status" type="Label" parent="Layout/Left"]
+[node name="Status" type="Label" parent="Layout/Left" unique_id=16572517]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-autowrap_mode = 3
+theme_override_colors/font_color = Color(0.6862745, 0.6627451, 0.61960787, 1)
 horizontal_alignment = 1
-theme_override_colors/font_color = Color(0.68627451, 0.6627451, 0.61960784, 1)
+autowrap_mode = 3
 
-[node name="Right" type="VBoxContainer" parent="Layout"]
+[node name="Right" type="VBoxContainer" parent="Layout" unique_id=702989547]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 16
 
-[node name="CardsSection" type="VBoxContainer" parent="Layout/Right"]
+[node name="CardsSection" type="VBoxContainer" parent="Layout/Right" unique_id=1205063369]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="CardsTitle" type="Label" parent="Layout/Right/CardsSection"]
+[node name="CardsTitle" type="Label" parent="Layout/Right/CardsSection" unique_id=1195616919]
 layout_mode = 2
+theme_override_font_sizes/font_size = 24
 text = "卡牌"
-theme_override_font_sizes/font_size = 24
 
-[node name="CardsRow" type="HBoxContainer" parent="Layout/Right/CardsSection"]
+[node name="CardsRow" type="HBoxContainer" parent="Layout/Right/CardsSection" unique_id=1637050453]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="CollectiblesSection" type="VBoxContainer" parent="Layout/Right"]
+[node name="CollectiblesSection" type="VBoxContainer" parent="Layout/Right" unique_id=921626610]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="CollectiblesTitle" type="Label" parent="Layout/Right/CollectiblesSection"]
+[node name="CollectiblesTitle" type="Label" parent="Layout/Right/CollectiblesSection" unique_id=227835485]
 layout_mode = 2
+theme_override_font_sizes/font_size = 24
 text = "收藏品"
-theme_override_font_sizes/font_size = 24
 
-[node name="CollectiblesRow" type="HBoxContainer" parent="Layout/Right/CollectiblesSection"]
+[node name="CollectiblesRow" type="HBoxContainer" parent="Layout/Right/CollectiblesSection" unique_id=1193139100]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="ActionsSection" type="VBoxContainer" parent="Layout/Right"]
+[node name="ActionsSection" type="VBoxContainer" parent="Layout/Right" unique_id=726354707]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="ActionsTitle" type="Label" parent="Layout/Right/ActionsSection"]
+[node name="ActionsTitle" type="Label" parent="Layout/Right/ActionsSection" unique_id=1993229767]
 layout_mode = 2
-text = "服务"
 theme_override_font_sizes/font_size = 24
+text = "服务"
 
-[node name="ActionsRow" type="HBoxContainer" parent="Layout/Right/ActionsSection"]
+[node name="ActionsRow" type="HBoxContainer" parent="Layout/Right/ActionsSection" unique_id=1372272747]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="HealButton" type="Button" parent="Layout/Right/ActionsSection/ActionsRow"]
+[node name="HealButton" type="Button" parent="Layout/Right/ActionsSection/ActionsRow" unique_id=317647164]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "恢复生命"
 
-[node name="DestroyButton" type="Button" parent="Layout/Right/ActionsSection/ActionsRow"]
+[node name="DestroyButton" type="Button" parent="Layout/Right/ActionsSection/ActionsRow" unique_id=1581662128]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "销毁牌"
 
-[node name="LeaveButton" type="Button" parent="Layout/Right"]
+[node name="LeaveButton" type="Button" parent="Layout/Right" unique_id=758353664]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2

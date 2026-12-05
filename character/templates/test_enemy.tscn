@@ -37,3 +37,4 @@ sprite = NodePath("AnimatedSprite2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2009500848]
 sprite_frames = ExtResource("frames")
+scale = Vector2(2, 2)

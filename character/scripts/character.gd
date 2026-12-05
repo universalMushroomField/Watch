@@ -78,6 +78,7 @@ func _refresh_health_bar() -> void:
 	var text := _health_bar.get_node("HealthText") as Label
 	text.text = "%d / %d" % [maxi(0, health), capacity]
 	var armor_text := _health_bar.get_node("ArmorText") as Label
+	armor_text.visible = armor > 0 or persistent_armor > 0
 	armor_text.text = "甲 %d" % armor
 	if persistent_armor > 0:
 		armor_text.text += " · 持续甲 %d" % persistent_armor

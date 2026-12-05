@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://ui/gui/collection_bar.gd" id="1_bar"]
 
 [node name="CollectionBar" type="HBoxContainer"]
-custom_minimum_size = Vector2(0, 60)
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 size_flags_horizontal = 0
 mouse_filter = 1

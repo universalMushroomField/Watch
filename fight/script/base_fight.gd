@@ -17,8 +17,8 @@ const CARD_VIEW := preload("res://cards/templates/sprite_tscn/default_card.tscn"
 @export var enemy_pos: Node2D
 ## 玩家的定位位置
 @export var player_pos: Node2D
-## 相邻敌人精灵中心之间的水平间距。
-@export_range(0.0, 1024.0, 1.0, "or_greater") var enemy_spacing: float = 264.0
+## 相邻敌人精灵边缘之间的水平间距（像素）。
+@export_range(0.0, 256.0, 1.0) var enemy_gap: float = -20.0
 
 @export var collection_reward := CollectionRewardConfig.new()
 ## 战斗界面藏品栏读取的本局背包；由 RunState.prepare_battle 注入。
@@ -99,6 +99,22 @@ func start_fight(player: CharacterSelectable) -> bool:
 	return true
 
 
+## 敌人从右向左排开；首领固定在敌人队列最右侧，其他敌人保持原行动顺序。
+func _enemy_visual_order() -> Array[int]:
+	var order: Array[int] = []
+	var boss_index := -1
+	for index in enemies.size():
+		if is_instance_valid(enemies[index]) and enemies[index].is_boss:
+			boss_index = index
+			break
+	for index in enemies.size():
+		if index != boss_index:
+			order.append(index)
+	if boss_index >= 0:
+		order.append(boss_index)
+	return order
+
+
 ## 玩家放在玩家锚点，敌人从最右侧锚点向左排开。
 func prepare() -> void:
 	var viewport_size := get_viewport_rect().size
@@ -114,14 +130,32 @@ func prepare() -> void:
 
 	if not is_instance_valid(enemy_pos):
 		return
-	var spacing := minf(enemy_spacing, viewport_size.x * 0.58 / maxi(enemies.size(), 1))
-	for index in range(enemies.size()):
-		var enemy := enemies[index]
+	var order := _enemy_visual_order()
+	var count := order.size()
+	if count == 0:
+		return
+	# 先取每个精灵的显示宽度，再从右向左按「右边缘 → 左边缘 20px」排开。
+	var widths: Array[float] = []
+	widths.resize(count)
+	for slot_index in count:
+		var enemy := enemies[order[slot_index]]
+		widths[slot_index] = enemy.get_sprite_rect().size.x \
+				if is_instance_valid(enemy) and is_instance_valid(enemy.sprite) else 0.0
+	var anchor := enemy_pos.global_position
+	var centers: Array[float] = []
+	centers.resize(count)
+	centers[count - 1] = anchor.x
+	for slot_index in range(count - 2, -1, -1):
+		centers[slot_index] = centers[slot_index + 1] - widths[slot_index + 1] * 0.5 \
+				- enemy_gap - widths[slot_index] * 0.5
+	for slot_index in count:
+		var enemy := enemies[order[slot_index]]
 		if not is_instance_valid(enemy) or not is_instance_valid(enemy.sprite):
 			continue
-		var offset := Vector2((index - enemies.size() + 1) * spacing, 0.0)
 		var slot := enemy.sprite.get_parent() as Node2D
-		slot.global_position = enemy_pos.to_global(offset)
+		slot.global_position = Vector2(centers[slot_index], anchor.y)
+		# 越靠右的敌人绘制在越前面，重叠时不会被左侧敌人盖住。
+		enemy.z_index = slot_index + 1
 
 
 func _refresh_hand() -> void:

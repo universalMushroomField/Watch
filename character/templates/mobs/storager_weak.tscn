@@ -3,6 +3,5 @@
 [ext_resource type="PackedScene" uid="uid://cwertes3ujrpk" path="res://character/templates/mobs/storager.tscn" id="base"]
 
 [node name="storager_weak" unique_id=30622090 instance=ExtResource("base")]
-scale = Vector2(3, 3)
 character_name = "储藏体（弱化）"
 health = 6

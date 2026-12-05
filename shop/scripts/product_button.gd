@@ -44,6 +44,10 @@ func setup(visual: Control, display_scale: float, title: String) -> void:
 		visual.custom_minimum_size = custom_minimum_size
 		visual.size = custom_minimum_size
 	face.add_child(visual)
+	if not visual is CardView:
+		# 藏品卡等普通 Control 自带最小尺寸，入树后强制填满商品按钮的 face。
+		visual.custom_minimum_size = Vector2.ZERO
+		visual.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	face.add_child(glow)
 	motion.add_animation_library(&"", preload("res://public/animations/cards/selection_hover.tres"))
 	add_child(motion)

@@ -1,37 +1,19 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://bvrmkjdhflked"]
 
-[ext_resource type="Script" path="res://cards/scripts/card_data.gd" id="card"]
-[ext_resource type="Script" path="res://effect/effect.gd" id="effect"]
-[ext_resource type="Script" path="res://cards/scripts/card_tier.gd" id="tier"]
-[ext_resource type="Script" path="res://effect/damage_effect.gd" id="damage"]
+[ext_resource type="Script" uid="uid://sspp6hiu7tk5" path="res://cards/scripts/card_data.gd" id="card"]
+[ext_resource type="Script" uid="uid://cmuto234tnna5" path="res://effect/damage_effect.gd" id="damage"]
+[ext_resource type="Script" uid="uid://bffkkoks4odyo" path="res://effect/effect.gd" id="effect"]
 
 [sub_resource type="Resource" id="damage1"]
 script = ExtResource("damage")
 amount = 2
 all_enemies = true
 
-[sub_resource type="Resource" id="damage2"]
-script = ExtResource("damage")
-amount = 3
-all_enemies = true
-
-[sub_resource type="Resource" id="Tier2"]
-script = ExtResource("tier")
-effects = Array[ExtResource("effect")]([SubResource("damage2")])
-
-[sub_resource type="Resource" id="damage3"]
-script = ExtResource("damage")
-amount = 4
-all_enemies = true
-
-[sub_resource type="Resource" id="Tier3"]
-script = ExtResource("tier")
-effects = Array[ExtResource("effect")]([SubResource("damage3")])
-
 [resource]
 script = ExtResource("card")
 id = &"A1p"
+level = 2
 display_name = "横扫"
+description = "消耗任意位置的攻守，对每个敌人造成2点伤害。"
 sequence_cost = Array[int]([0, 1])
 effects = Array[ExtResource("effect")]([SubResource("damage1")])
-tiers = Array[ExtResource("tier")]([SubResource("Tier2"), SubResource("Tier3")])
