@@ -20,6 +20,7 @@ func _ready() -> void:
 	var group := ButtonGroup.new()
 	for scene in characters:
 		var character := scene.instantiate() as CharacterSelectable
+		character._show_head()
 		var button := Button.new()
 		button.text = character.character_name
 		button.toggle_mode = true

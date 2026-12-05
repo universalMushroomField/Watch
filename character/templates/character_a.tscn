@@ -2,16 +2,18 @@
 
 [ext_resource type="Script" uid="uid://b73i3n7qwx06n" path="res://character/scripts/character_selectable.gd" id="1_r1ich"]
 [ext_resource type="Resource" uid="uid://d4bjheop27cpm" path="res://cards/templates/character_a/deck.tres" id="2_tepe0"]
-[ext_resource type="SpriteFrames" path="res://public/sprites/placeholder_frames.tres" id="frames"]
+[ext_resource type="SpriteFrames" uid="uid://bylxdgpkwu836" path="res://public/sprites/player/sp_lu.tres" id="frames"]
 
 [node name="CharacterA" type="Node" unique_id=147786586 node_paths=PackedStringArray("sprite")]
 script = ExtResource("1_r1ich")
 deck = ExtResource("2_tepe0")
 character_id = "a_1_t"
-character_name = "A"
+character_name = "陆"
 health = 30
 sprite = NodePath("AnimatedSprite2D")
 metadata/_custom_type_script = "uid://b73i3n7qwx06n"
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2012762570]
 sprite_frames = ExtResource("frames")
+animation = &"head"
+autoplay = "idle"

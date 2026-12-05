@@ -218,6 +218,8 @@ func play_card(instance: CardInstance, target: Enemy, sequence_start: int) -> bo
 	var context := {&"target": target, &"enemies": living_enemies}
 	if not card_manager.play(card_manager.hand.find(instance), context, sequence_start):
 		return false
+	if is_instance_valid(player_character):
+		player_character.play_card_animation(instance.card)
 	_finish_if_decided()
 	return true
 
