@@ -74,8 +74,26 @@ func _run() -> void:
 		"三选一卡牌按钮标记为卡牌音效")
 	choice.pressed.emit()
 	_check(played.size() == 5 and played[4] == AUDIO.UI_CARD_SFX, "三选一按下播放卡牌音效")
+	choice.mouse_entered.emit()
+	_check(played.size() == 6 and played[5] == AUDIO.UI_CARD_SFX,
+		"鼠标进入三选一卡牌按钮播放卡牌音效")
 
-	for node in [button, card, silent, late]:
+	var card_view = load("res://cards/templates/sprite_tscn/default_card.tscn").instantiate()
+	root.add_child(card_view)
+	await process_frame
+	card_view.mouse_entered.emit()
+	_check(played.size() == 7 and played[6] == AUDIO.UI_CARD_SFX,
+		"鼠标进入独立卡面播放卡牌音效")
+
+	var reward = load("res://ui/rewards/reward_button.tscn").instantiate()
+	root.add_child(reward)
+	await process_frame
+	reward.configure("卡牌", "测试", null, func() -> void: pass, cards[0])
+	reward.mouse_entered.emit()
+	_check(played.size() == 8 and played[7] == AUDIO.UI_CARD_SFX,
+		"鼠标进入奖励卡播放卡牌音效")
+
+	for node in [button, card, silent, late, card_view, reward]:
 		node.queue_free()
 	await process_frame
 	if own_audio:

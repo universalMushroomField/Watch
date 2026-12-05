@@ -15,8 +15,25 @@ const CARD := &"card"
 const NONE := &"none"
 
 
+## 鼠标进入卡牌时统一播卡牌音效；同一张卡 150ms 内只播一次。
+const HOVER_TIME_META := &"_card_sfx_time"
+
+
 ## 标记按钮按下时使用的音效；[param button] 也可以是任意 [BaseButton] 子类。
 static func tag(button: BaseButton, kind: StringName) -> void:
 	if button == null:
 		return
 	button.set_meta(META, kind)
+
+
+## 鼠标进入卡牌区域时播放 card_select；卡牌在按钮里时由外层按钮调用。
+static func play_card_hover(control: Control) -> void:
+	if control == null or Engine.is_editor_hint() or not control.is_inside_tree():
+		return
+	var now := Time.get_ticks_msec()
+	if now - int(control.get_meta(HOVER_TIME_META, -10000)) < 150:
+		return
+	control.set_meta(HOVER_TIME_META, now)
+	var audio := control.get_tree().root.get_node_or_null("AudioManager")
+	if audio != null and audio.has_method("play_ui"):
+		audio.call("play_ui", CARD)

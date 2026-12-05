@@ -1,8 +1,11 @@
 extends Button
 
+const Sfx := preload("res://components/ui_sfx.gd")
+
 var face := Control.new()
 var glow := Panel.new()
 var motion := AnimationPlayer.new()
+var _card_hover := false
 
 
 func setup_card(card: CardData, display_scale: float) -> void:
@@ -16,6 +19,7 @@ func setup_card(card: CardData, display_scale: float) -> void:
 
 
 func setup(visual: Control, display_scale: float, title: String) -> void:
+	_set_card_hover(visual is CardView)
 	flat = true
 	for state in ["normal", "hover", "pressed", "disabled", "hover_pressed", "focus"]:
 		add_theme_stylebox_override(state, StyleBoxEmpty.new())
@@ -58,6 +62,17 @@ func setup(visual: Control, display_scale: float, title: String) -> void:
 	mouse_exited.connect(_update_hover)
 	focus_entered.connect(_update_hover)
 	focus_exited.connect(_update_hover)
+
+
+func _set_card_hover(enabled: bool) -> void:
+	_card_hover = enabled
+	if enabled and not mouse_entered.is_connected(_on_card_hover):
+		mouse_entered.connect(_on_card_hover)
+
+
+func _on_card_hover() -> void:
+	if _card_hover:
+		Sfx.play_card_hover(self)
 
 
 func _update_hover() -> void:

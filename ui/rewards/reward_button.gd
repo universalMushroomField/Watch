@@ -13,12 +13,26 @@ var take_progress := 0.0:
 		modulate.a = 1.0 - value
 var collect: Callable
 var hover_motion: AnimationPlayer
+var _card_hover := false
+
+
+func _set_card_hover(enabled: bool) -> void:
+	_card_hover = enabled
+	if enabled and not mouse_entered.is_connected(_on_card_hover):
+		mouse_entered.connect(_on_card_hover)
+
+
+func _on_card_hover() -> void:
+	if _card_hover:
+		Sfx.play_card_hover(self)
+
 
 func configure(category: String, title: String, scene: PackedScene, grant: Callable, card: CardData = null, item: Collectible = null) -> void:
 	$Category.text = category
 	$Title.text = title
 	collect = grant
 	Sfx.tag(self, Sfx.CARD if card != null else Sfx.BUTTON)
+	_set_card_hover(card != null)
 	var visual_scene := scene
 	if item != null:
 		visual_scene = item.card_scene

@@ -6,6 +6,7 @@ signal hover_changed(hovered: bool)
 signal drag_started(card: CardInstance)
 signal drag_ended
 
+const Sfx := preload("res://components/ui_sfx.gd")
 const UP := &"card_animation/card_up_move"
 const DOWN := &"card_animation/card_down_move"
 
@@ -58,7 +59,14 @@ var hand_card: CardInstance:
 
 
 func _ready() -> void:
+	if not Engine.is_editor_hint() and not mouse_entered.is_connected(_on_mouse_entered):
+		mouse_entered.connect(_on_mouse_entered)
 	_update_hand_hover()
+
+
+## 鼠标进入独立卡面时播放卡牌音效；放在按钮里的卡面由按钮负责。
+func _on_mouse_entered() -> void:
+	Sfx.play_card_hover(self)
 
 
 ## Lay out fixed previews at their destination size so glyphs and borders render on the pixel grid.
