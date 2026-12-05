@@ -43,6 +43,7 @@ var _highlighted_enemy: Enemy
 ## 被压暗的非目标敌人与它们原来的材质，松手/移开时逐个还原。
 var _dimmed_enemies := {}
 var _desat_material: ShaderMaterial
+var _sequence_dim: ColorRect
 
 @onready var _play_zone: Control = %PlayZone
 @onready var _sequence: SequenceSelector = %SequenceSelector
@@ -65,6 +66,16 @@ var _desat_material: ShaderMaterial
 
 
 func _ready() -> void:
+	_sequence_dim = ColorRect.new()
+	_sequence_dim.name = "SequenceDim"
+	_sequence_dim.color = Color(0.0, 0.0, 0.0, 0.65)
+	_sequence_dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_sequence_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sequence_dim.z_index = 10
+	_sequence_dim.hide()
+	add_child(_sequence_dim)
+	(_sequence.get_parent() as Control).z_index = 11
+	_status_label.z_index = 11
 	_draw_button.pressed.connect(_show_draw_pile)
 	_discard_button.pressed.connect(_show_discard_pile)
 	_exhaust_button.pressed.connect(_show_exhaust_pile)
@@ -358,6 +369,21 @@ func _on_card_drag_started(card: CardInstance) -> void:
 
 
 func _on_card_drag_ended() -> void:
+	if is_instance_valid(_dragging_card) and not get_viewport().gui_is_drag_successful():
+		var card := _dragging_card
+		var point := get_viewport().get_mouse_position()
+		if not is_instance_valid(_fight) or _fight.cur_stage != BattlePhase.Stage.PLAYER:
+			_status("现在不能出牌")
+		elif is_instance_valid(_pending_card):
+			_status("请先完成或取消序列选择")
+		elif play_gate.is_valid() and not play_gate.call(card):
+			_status("当前引导步骤不能打出这张牌")
+		elif card.card.requires_target() and _enemy_at(point) == null:
+			_status("请将这张牌拖到敌人身上")
+		elif not _is_in_play_zone(point):
+			_status("请将牌拖到出牌区")
+		else:
+			_status("无法打出这张牌")
 	_end_drag_visual()
 
 
@@ -469,6 +495,7 @@ func _drop_data(at_position: Vector2, data: Variant) -> void:
 			_commit_play(data, target, 0)
 		else:
 			_cancel_button.show()
+			_sequence_dim.show()
 			_refresh_sequence()
 		return
 	if data.card.sequence_cost.is_empty():
@@ -477,31 +504,17 @@ func _drop_data(at_position: Vector2, data: Variant) -> void:
 	_pending_card = data
 	_pending_target = null
 	_cancel_button.show()
+	_sequence_dim.show()
 	_refresh_sequence()
 
 
 func _input(event: InputEvent) -> void:
-	if not is_instance_valid(_pending_card) or is_instance_valid(_pending_target):
+	if not is_instance_valid(_pending_card):
 		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		cancel_play()
 		return
-	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
-		return
-	var enemy := _enemy_at(event.position)
-	if enemy == null:
-		return
-	get_viewport().set_input_as_handled()
-	_pending_target = enemy
-	if _pending_card.card.sequence_cost.is_empty():
-		var card := _pending_card
-		cancel_play()
-		_commit_play(card, enemy, 0)
-	else:
-		_refresh_sequence()
-
-
 func _is_in_play_zone(viewport_position: Vector2) -> bool:
 	return Rect2(Vector2.ZERO, _play_zone.size).has_point(
 		_play_zone.get_global_transform_with_canvas().affine_inverse() * viewport_position
@@ -570,6 +583,7 @@ func cancel_play() -> void:
 	_selected_start = -1
 	_selected_count = 0
 	_cancel_button.hide()
+	_sequence_dim.hide()
 	_status("")
 	_refresh_sequence()
 
