@@ -1,8 +1,8 @@
 extends Window
 
-const PANEL := preload("res://public/ui/main_theme.tres")
 const CARD := preload("res://cards/templates/sprite_tscn/default_card.tscn")
-const DIALOG_TEXTURE := preload("res://public/ui/kit/dialog_fix.png")
+const DIALOG_STYLE := preload("res://public/ui/styles/dialog.tres")
+const DIALOG_THEME := preload("res://public/ui/themes/dialog_theme.tres")
 const ICON_BACK := preload("res://public/ui/kit/ic-back_fix.png")
 const STAMP := preload("res://public/ui/kit/result_stamp_fix.png")
 
@@ -15,7 +15,7 @@ static func present(host: Node, entry: Resource, confirm: Callable, price := -1,
 	dialog.exclusive = true
 	dialog.borderless = true
 	dialog.unresizable = true
-	dialog.theme = PANEL
+	dialog.theme = DIALOG_THEME
 	dialog.visible = false
 	host.add_child(dialog)
 	dialog.add_to_group("acquisition_details")
@@ -26,17 +26,7 @@ static func present(host: Node, entry: Resource, confirm: Callable, price := -1,
 
 func _build(entry: Resource, confirm: Callable, price: int, action_text: String) -> void:
 	var panel := PanelContainer.new()
-	var dialog_style := StyleBoxTexture.new()
-	dialog_style.texture = DIALOG_TEXTURE
-	dialog_style.texture_margin_left = 8
-	dialog_style.texture_margin_top = 8
-	dialog_style.texture_margin_right = 8
-	dialog_style.texture_margin_bottom = 8
-	dialog_style.content_margin_left = 22
-	dialog_style.content_margin_top = 18
-	dialog_style.content_margin_right = 22
-	dialog_style.content_margin_bottom = 18
-	panel.add_theme_stylebox_override("panel", dialog_style)
+	panel.add_theme_stylebox_override("panel", DIALOG_STYLE)
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var margin := MarginContainer.new()

@@ -2,7 +2,7 @@ extends Button
 
 const FACE := preload("res://cards/templates/sprite_tscn/default_card.tscn")
 const STAMP := preload("res://public/ui/kit/result_stamp_fix.png")
-const SLOT_STYLE := preload("res://ui/rewards/cardslot_style.tres")
+const SLOT_STYLE := preload("res://public/ui/styles/cardslot.tres")
 @onready var preview: Control = $Preview
 signal taken
 var take_progress := 0.0:

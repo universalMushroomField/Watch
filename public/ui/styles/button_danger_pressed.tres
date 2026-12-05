@@ -1,0 +1,11 @@
+[gd_resource type="StyleBoxTexture" format=3]
+
+[ext_resource type="Texture2D" path="res://public/ui/kit/btn_danger_fix.png" id="tex"]
+
+[resource]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("tex")
+region_rect = Rect2(64, 0, 32, 16)
