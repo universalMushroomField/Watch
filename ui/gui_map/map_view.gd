@@ -54,6 +54,7 @@ const GUIDE_FRAME_SIZE := Vector2(48, 48)
 const GUIDE_FRAME_TIME := 0.08
 var _inspector_button: Button
 var _battle_layer: CanvasLayer
+var _battle_transitioning := false
 
 
 func _ready() -> void:
@@ -609,6 +610,13 @@ func _finish_location() -> void:
 
 
 func _start_battle() -> void:
+	if _battle_layer != null or _battle_transitioning:
+		return
+	_battle_transitioning = true
+	SceneTransition.show_transition(get_tree(), _enter_battle)
+
+
+func _enter_battle() -> void:
 	var battle := content_scenes[MapNode.Type.BATTLE].instantiate() as BaseFight
 	run_state.prepare_battle(battle)
 	battle.finished.connect(_on_battle_finished.bind(battle), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
@@ -618,9 +626,19 @@ func _start_battle() -> void:
 	_battle_layer.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_battle_layer)
 	_battle_layer.add_child(battle)
+	_battle_transitioning = false
 
 
 func _on_battle_finished(victory: bool, battle: BaseFight) -> void:
+	if _battle_transitioning:
+		return
+	_battle_transitioning = true
+	SceneTransition.show_transition(get_tree(), func() -> void:
+		_battle_transitioning = false
+		_finish_battle(victory, battle))
+
+
+func _finish_battle(victory: bool, battle: BaseFight) -> void:
 	run_state.battle_pending = false
 	run_state.finish_battle(battle)
 	battle.hide()
@@ -661,6 +679,15 @@ func _show_run_summary(victory: bool) -> void:
 
 
 func _leave_settlement() -> void:
+	if _battle_transitioning:
+		return
+	_battle_transitioning = true
+	SceneTransition.show_transition(get_tree(), func() -> void:
+		_battle_transitioning = false
+		_finish_settlement())
+
+
+func _finish_settlement() -> void:
 	run.get_current_node().finish_exploration()
 	_return_to_map()
 	var finished := false
@@ -691,7 +718,7 @@ func _on_node_travel_rejected(_node_id: int) -> void:
 
 
 func _on_node_pressed(node: MapNode) -> void:
-	if _battle_layer != null or _panel_open:
+	if _battle_layer != null or _battle_transitioning or _panel_open:
 		return
 	if _board_input.is_picking():
 		_resolve_destination_pick(node)

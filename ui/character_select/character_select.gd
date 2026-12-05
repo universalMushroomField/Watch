@@ -9,6 +9,7 @@ const RUN := preload("res://run/templates/run.tscn")
 @export var characters: Array[PackedScene] = [preload("res://character/templates/character_a.tscn")]
 
 var selected: PackedScene
+var _starting_run := false
 
 func _ready() -> void:
 	var group := ButtonGroup.new()
@@ -61,13 +62,15 @@ func _select(scene: PackedScene, title: String, deck: CardDeck) -> void:
 
 
 func _confirm() -> void:
-	if selected == null or %Confirm.disabled:
+	if _starting_run or selected == null or %Confirm.disabled:
 		return
 	var seed_value := SeedGenerator.parse_seed(%SeedInput.text)
 	if seed_value == 0:
 		SeedGenerator.randomize_run_seed()
 	else:
 		SeedGenerator.set_run_seed(seed_value)
+	_starting_run = true
+	%Confirm.disabled = true
 	begin_run(get_tree(), selected, force_tutorial or not bool(SettingsManager.get_value("gameplay/tutorial_done")))
 	force_tutorial = false
 
@@ -87,4 +90,7 @@ static func begin_run(tree: SceneTree, character: PackedScene, tutorial: bool) -
 	# 否则会先写入一份没有地图和玩家的半成品存档。引导关不写档。
 	if not tutorial:
 		run.ready.connect(func() -> void: SaveManager.begin_run(run), CONNECT_ONE_SHOT)
-	tree.change_scene_to_node(run)
+	SceneTransition.show_transition(tree, func() -> void:
+		var error := tree.change_scene_to_node(run)
+		if error != OK:
+			push_error("确认角色后切换场景失败：%s" % error_string(error)))
