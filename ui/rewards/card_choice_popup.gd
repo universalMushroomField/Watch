@@ -9,8 +9,8 @@ signal chosen(card: CardData)
 signal canceled
 
 const GLOW_BUTTON := preload("res://shop/scripts/product_button.gd")
-const MAX_CARD_SCALE := 1.5
-const CARD_AREA_WIDTH := 1120.0
+const MAX_CARD_SCALE := 1.8
+const CARD_AREA_WIDTH := 1600.0
 const CARD_GAP := 16.0
 
 @onready var _title: Label = %Title
@@ -83,7 +83,7 @@ func _card_scale(count: int) -> float:
 	if count <= 0:
 		return MAX_CARD_SCALE
 	var viewport_width := get_viewport().get_visible_rect().size.x
-	var available := clampf(viewport_width - 120.0, 640.0, CARD_AREA_WIDTH)
+	var available := clampf(viewport_width - 64.0, 640.0, CARD_AREA_WIDTH)
 	var raw := (available - (count - 1) * CARD_GAP) / (count * 128.0)
 	return clampf(raw, 0.8, MAX_CARD_SCALE)
 
