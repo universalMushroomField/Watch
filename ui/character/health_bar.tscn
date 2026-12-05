@@ -1,43 +1,44 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cldrpm6va0gsm"]
 
 [ext_resource type="StyleBox" path="res://public/ui/styles/health_bar.tres" id="health_style"]
 
 [sub_resource type="StyleBoxFlat" id="Fill"]
-bg_color = Color(0.63921569, 0.6745098, 0.44705882, 1)
+bg_color = Color(0.6392157, 0.6745098, 0.44705883, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 anti_aliasing = false
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
 
-[node name="HealthBar" type="ProgressBar"]
-offset_right = 88.0
-offset_bottom = 20.0
+[node name="HealthBar" type="ProgressBar" unique_id=936017369]
+custom_minimum_size = Vector2(176, 40)
+offset_right = 176.0
+offset_bottom = 40.0
 mouse_filter = 2
 theme_override_styles/background = ExtResource("health_style")
 theme_override_styles/fill = SubResource("Fill")
 show_percentage = false
 
-[node name="HealthText" type="Label" parent="."]
+[node name="HealthText" type="Label" parent="." unique_id=771104435]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-mouse_filter = 2
 theme_override_colors/font_outline_color = Color(0.07058824, 0.10980392, 0.15686274, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 12
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ArmorText" type="Label" parent="."]
+[node name="ArmorText" type="Label" parent="." unique_id=2021753648]
+layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 4.0
-offset_right = 48.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.94901961, 0.90588235, 0.8, 1)
+offset_right = 68.0
+theme_override_colors/font_color = Color(0.9490196, 0.90588236, 0.8, 1)
 theme_override_colors/font_outline_color = Color(0.07058824, 0.10980392, 0.15686274, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 12
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
 text = "甲 0"
 vertical_alignment = 1
