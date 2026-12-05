@@ -37,6 +37,17 @@ func set_backdrop(texture: Texture2D) -> void:
 	$Backdrop.visible = texture != null
 
 
+## 使用区域色板，不根据背景文件名推断区域。
+func set_ground_region(mouthpiece: bool) -> void:
+	var material := $BattleGround.material as ShaderMaterial
+	if material == null:
+		return
+	var colors := [6, 5, 0] if mouthpiece else [27, 26, 20]
+	material.set_shader_parameter("center_color", ArtPalette.color(colors[0]))
+	material.set_shader_parameter("middle_color", ArtPalette.color(colors[1]))
+	material.set_shader_parameter("edge_color", ArtPalette.color(colors[2]))
+
+
 func load_group(group: EnemyGroup) -> void:
 	for enemy in enemies:
 		enemy.free()
@@ -123,7 +134,11 @@ func _enemy_visual_order() -> Array[int]:
 func prepare() -> void:
 	var viewport_size := get_viewport_rect().size
 	$Backdrop.size = viewport_size
+	$BattleGround.size = viewport_size
 	var battle_line := (viewport_size.y - 372.0 + 92.0) * 0.5
+	var material := $BattleGround.material as ShaderMaterial
+	if material != null and viewport_size.y > 0.0:
+		material.set_shader_parameter("center_y", (battle_line + 160.0) / viewport_size.y)
 	if player_pos != null:
 		player_pos.position = Vector2(viewport_size.x * 0.18, battle_line)
 	if enemy_pos != null:

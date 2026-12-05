@@ -154,6 +154,7 @@ func battle_backdrop_for(node: MapNode) -> Texture2D:
 func prepare_battle(battle: BaseFight) -> void:
 	battle.collection_backpack = backpack
 	battle.set_backdrop(battle_backdrop_for(map.get_current_node()))
+	battle.set_ground_region(map_type == MapType.喉舌)
 	battle.load_group(map.get_current_node().enemy_group)
 	battle.fire_support_pending = fire_support_pending
 	fire_support_pending = false

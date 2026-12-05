@@ -8,6 +8,11 @@
 [ext_resource type="PackedScene" uid="uid://bqbin3h1h1ygq" path="res://character/templates/mobs/mimic_insect.tscn" id="mimic_insect"]
 [ext_resource type="PackedScene" uid="uid://djr6o7bxy3s1n" path="res://character/templates/mobs/slime_mold.tscn" id="slime_mold"]
 [ext_resource type="PackedScene" uid="uid://bg2usjxg7wspr" path="res://character/templates/mobs/spearfoot.tscn" id="spearfoot"]
+[ext_resource type="Shader" path="res://public/shaders/ui/battle_ground.gdshader" id="ground_shader"]
+
+[sub_resource type="ShaderMaterial" id="ground_material"]
+resource_local_to_scene = true
+shader = ExtResource("ground_shader")
 
 [node name="BaseFight" type="Node2D" unique_id=1541558387 node_paths=PackedStringArray("card_manager", "player_character", "enemies", "fight_ui", "enemy_pos", "player_pos")]
 script = ExtResource("1_685ei")
@@ -19,13 +24,21 @@ enemy_pos = NodePath("EnemyPosition")
 player_pos = NodePath("PlayerPosition")
 
 [node name="Backdrop" type="TextureRect" parent="." unique_id=1744169605]
-z_index = -1
+z_index = -2
+modulate = Color(0.8, 0.8, 0.8, 1)
 texture_filter = 1
 offset_top = 3.0
 offset_right = 1923.0
 offset_bottom = 1080.0
 mouse_filter = 2
 texture = ExtResource("Backdrop")
+
+[node name="BattleGround" type="ColorRect" parent="."]
+z_index = -1
+material = SubResource("ground_material")
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
 
 [node name="CardManager" type="Node" parent="." unique_id=590390513]
 script = ExtResource("3_p2c5i")
