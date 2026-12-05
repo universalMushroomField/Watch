@@ -8,12 +8,12 @@
 
 [sub_resource type="Resource" id="Vitality"]
 script = ExtResource("Bonus")
-max_health_delta = 1
+max_health_delta = 5
 
 [resource]
 script = ExtResource("Item")
 card_scene = ExtResource("CardScene")
 icon = ExtResource("appearance")
 display_name = "旧哨所徽章"
-description = "生命上限 +1。"
+description = "生命上限 +5。"
 bonuses = Array[ExtResource("Bonus")]([SubResource("Vitality")])
