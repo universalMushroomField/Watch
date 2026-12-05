@@ -39,7 +39,7 @@ func _run() -> void:
 		var detail = get_first_node_in_group("acquisition_details")
 		_check(detail != null, "点击藏品打开详情")
 		if detail != null:
-			_check(detail.find_child("CollectibleStamp", true, false) != null, "获取藏品详情使用垫图")
+			_check(detail.find_child("CollectibleStamp", true, false) == null, "获取藏品详情不再使用垫图")
 			# 收藏品栏点开的是「查看」模式：被动藏品没有可点的动作，只剩一个「关闭」。
 			var confirm := detail.find_child("Confirm", true, false) as Button
 			var close := detail.find_child("Cancel", true, false) as Button

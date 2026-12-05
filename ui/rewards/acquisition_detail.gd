@@ -8,7 +8,6 @@ const CARD := preload("res://cards/templates/sprite_tscn/default_card.tscn")
 const DIALOG_STYLE := preload("res://public/ui/styles/dialog.tres")
 const DIALOG_THEME := preload("res://public/ui/themes/dialog_theme.tres")
 const ICON_BACK := preload("res://public/ui/kit/ic-back_fix.png")
-const STAMP := preload("res://public/ui/kit/result_stamp_fix.png")
 
 
 ## [param detail_level] 藏品在本局的档位（-1 表示用资源自带的等级）；
@@ -71,16 +70,6 @@ func _build(entry: Resource, confirm: Callable, price: int, action_text: String,
 	art.custom_minimum_size.x = 200
 	body.add_child(art)
 	if collectible:
-		var stamp := TextureRect.new()
-		stamp.name = "CollectibleStamp"
-		stamp.texture = STAMP
-		stamp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		stamp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		stamp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		stamp.custom_minimum_size = Vector2(210, 210)
-		stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		stamp.modulate = Color(1, 1, 1, 0.68)
-		art.add_child(stamp)
 		var face := collectible.card_scene.instantiate() as CollectibleCard
 		face.item = collectible
 		art.add_child(face)
