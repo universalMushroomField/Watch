@@ -14,8 +14,18 @@ signal act_completed(act_index: int, decay_ratio: float)
 
 enum MapType { 百人斩, 喉舌 }
 const REGION_BACKDROPS := {
-	MapType.百人斩: preload("res://public/art/watch/blade-yard.png"),
-	MapType.喉舌: preload("res://public/art/watch/echo-marsh.png"),
+	MapType.百人斩: preload("res://public/art/backgrounds/bg_collapsed_street.png"),
+	MapType.喉舌: preload("res://public/art/backgrounds/bg_nest_gate.png"),
+}
+const BATTLE_BACKDROPS := {
+	"百人斩_normal_early": preload("res://public/art/backgrounds/bg_village_burn.png"),
+	"百人斩_normal_late": preload("res://public/art/backgrounds/bg_collapsed_street.png"),
+	"百人斩_elite": preload("res://public/art/backgrounds/bg_snow_tower.png"),
+	"百人斩_boss": preload("res://public/art/backgrounds/bg_ward.png"),
+	"喉舌_normal_early": preload("res://public/art/backgrounds/bg_nest_gate.png"),
+	"喉舌_normal_late": preload("res://public/art/backgrounds/bg_nest_core.png"),
+	"喉舌_elite": preload("res://public/art/backgrounds/bg_nest_core.png"),
+	"喉舌_boss": preload("res://public/art/backgrounds/bg_nest_core.png"),
 }
 const POOLS := [preload("res://fight/encounters/executioner.tres"), preload("res://fight/encounters/mouthpiece.tres")]
 var region_order := MapType.values()
@@ -123,9 +133,25 @@ func encounter_seed() -> int:
 
 
 ## 在战斗节点入树前绑定本次遭遇及单局玩家状态。
+## 按区域、节点类型与极端度阶段选择战斗背景。
+func battle_backdrop_for(node: MapNode) -> Texture2D:
+	var is_boss := node != null and node.type == MapNode.Type.BOSS
+	var is_elite := node != null and node.type == MapNode.Type.ELITE
+	var stage := map.get_extreme_stage() if map != null else 0
+	if map_type == MapType.百人斩:
+		if is_boss:
+			return BATTLE_BACKDROPS["百人斩_boss"]
+		if is_elite:
+			return BATTLE_BACKDROPS["百人斩_elite"]
+		return BATTLE_BACKDROPS["百人斩_normal_early" if stage <= 1 else "百人斩_normal_late"]
+	if is_boss or is_elite:
+		return BATTLE_BACKDROPS["喉舌_boss" if is_boss else "喉舌_elite"]
+	return BATTLE_BACKDROPS["喉舌_normal_early" if stage <= 2 else "喉舌_normal_late"]
+
+
 func prepare_battle(battle: BaseFight) -> void:
 	battle.collection_backpack = backpack
-	battle.set_backdrop(REGION_BACKDROPS[map_type])
+	battle.set_backdrop(battle_backdrop_for(map.get_current_node()))
 	battle.load_group(map.get_current_node().enemy_group)
 	battle.fire_support_pending = fire_support_pending
 	fire_support_pending = false

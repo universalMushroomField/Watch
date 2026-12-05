@@ -34,6 +34,7 @@ var cur_stage: BattlePhase.Stage = BattlePhase.Stage.START
 
 func set_backdrop(texture: Texture2D) -> void:
 	$Backdrop.texture = texture
+	$Backdrop.visible = texture != null
 
 
 func load_group(group: EnemyGroup) -> void:
