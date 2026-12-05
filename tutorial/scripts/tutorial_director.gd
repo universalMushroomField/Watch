@@ -242,10 +242,13 @@ func _highlights() -> Array[Rect2]:
 
 
 ## 只画框、不点亮的目标：牌要拖进去的地方。屏幕中部整块点亮就看不出「高亮」了。
+##
+## 第一次教出牌的步骤不给中间这个框：那一步只需要玩家看到「敌人是可以拖上去的目标」，
+## 再框一块空地反而把注意力从敌人身上带走。
 func _outlines() -> Array[Rect2]:
 	var result: Array[Rect2] = []
 	match _step:
-		Step.FREE_PLAY, Step.COST_PLAY:
+		Step.COST_PLAY:
 			_push_rect(result, _play_hint_rect())
 		Step.END_TURN:
 			_push_rect(result, _gui_rect(&"end_turn"))

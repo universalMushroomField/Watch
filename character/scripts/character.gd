@@ -12,6 +12,9 @@ class_name Character
 signal died(character: Character)
 
 const HEALTH_BAR := preload("res://ui/character/health_bar.tscn")
+## 点选/拖放的富裕判定（屏幕像素）。敌人立绘小、又有空隙，只按精灵矩形判定
+## 时往身上拖很容易「差一像素就脱手」，所以四周多给一圈。
+const HIT_MARGIN := 18.0
 
 var _health_bar: ProgressBar
 var _initial_health: int
@@ -100,8 +103,10 @@ func fit_battle_sprite(target_size: float) -> void:
 func has_sprite_at(viewport_position: Vector2) -> bool:
 	if not is_instance_valid(sprite) or not sprite.is_visible_in_tree():
 		return false
-	var local := sprite.get_global_transform_with_canvas().affine_inverse() * viewport_position
-	return _sprite_bounds().has_point(local)
+	# 取屏幕矩形而不是把点反变换到精灵本地：只有这样才能按屏幕像素外擦，
+	# 不随整数信缩放变化。角色立绘不旋转，所以 AABB 足够。
+	var screen_rect := sprite.get_global_transform_with_canvas() * _sprite_bounds()
+	return screen_rect.grow(HIT_MARGIN).has_point(viewport_position)
 
 
 ## 精灵在屏幕上占的矩形，引导关高亮「拖到敌人身上」的目标时用。

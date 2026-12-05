@@ -89,9 +89,14 @@ func _run() -> void:
 		_check(end_turn != null, "战斗界面有结束回合按钮")
 		if end_turn != null:
 			_check(end_turn.disabled == _has_free_card(gui), "手里还有无费用牌时不能结束回合")
-		# 「守」要拖到中间的出牌区：那块太大，不点亮，只画框指方向。
+		# 第一次教出牌这一步只圈敌人：中间那块出牌区不再画框，注意力留在目标身上。
 		var play_zone: Rect2 = gui.get_focus_rects().get("play_zone", Rect2())
-		_check(_has_outline_at(overlay, play_zone.get_center()), "出牌区画框标出来（%s）" % play_zone)
+		_check(not _has_outline_at(overlay, play_zone.get_center()), "出牌区不再画框（%s）" % play_zone)
+		var enemy_rect := _first_living_enemy_rect(gui)
+		_check(
+			enemy_rect.size.x > 1.0 and _has_hole_at(overlay, enemy_rect.get_center()),
+			"敌人被点亮，可以拖上去（%s）" % enemy_rect,
+		)
 
 	# 打出无费用的牌，进到「用符号出牌」：这一步不能再拦牌，否则凑不出符号就卡死。
 	var free_index := _first_free_index(gui)
@@ -174,6 +179,16 @@ func _has_outline_at(overlay, point: Vector2) -> bool:
 		if rect.has_point(point):
 			return true
 	return false
+
+
+## 第一个活着的敌人的立绘矩形（引导关高亮用它）。
+func _first_living_enemy_rect(gui) -> Rect2:
+	if gui == null or not is_instance_valid(gui._fight):
+		return Rect2()
+	for enemy in gui._fight.enemies:
+		if is_instance_valid(enemy) and enemy.health > 0:
+			return enemy.get_sprite_rect()
+	return Rect2()
 
 
 ## 遮罩里有没有一块高亮盖住这个点。
