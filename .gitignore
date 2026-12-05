@@ -15,3 +15,5 @@ ohmygame.json
 .codex/
 .local/
 /canvas/
+# 导出产物（just export 生成）
+/build/
