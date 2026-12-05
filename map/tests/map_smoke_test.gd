@@ -29,6 +29,7 @@ func _init() -> void:
 	_run_generation_suite("压力上限 %d×%d" % [stress.max_columns, stress.max_rows],
 		HexLayout.new(stress.max_columns, stress.max_rows, stress.hex_radius), stress, -1)
 	_check_hub_travel(fitted)
+	_check_stage_thresholds()
 	_check_settlement()
 
 	if _failures.is_empty():
@@ -139,19 +140,37 @@ func _run_generation_suite(name: String, layout: HexLayout, config: MapConfig, e
 
 		if not is_equal_approx(run.extreme_steps, float(path.size()) - 0.75):
 			_failures.append(label + "本幕崩解度未按步累加")
+		var carried_steps := maxf(run.extreme_steps - RunState.ACT_EXTREME_DROP, 0.0)
 		var old_graph := graph
 		session.advance_act()
 		if session.act_index != 1:
 			_failures.append(label + "进入下一幕失败")
 		if run.graph == old_graph or run.get_visited_count() != 1:
 			_failures.append(label + "下一幕未重铺地图")
-		if not is_zero_approx(run.extreme_steps):
-			_failures.append(label + "下一幕崩解度未重置")
+		if not is_equal_approx(run.extreme_steps, carried_steps):
+			_failures.append(label + "下一幕极端度应保留并 -2 步（期望 %s，实为 %s）" % [carried_steps, run.extreme_steps])
 
 		var signature := _signature(run.graph)
 		if signatures.has(signature):
 			_failures.append(label + "不同种子生成了相同地图")
 		signatures[signature] = true
+
+
+## 崩解度门槛：首档 6 步，之后每 3 步一档。
+func _check_stage_thresholds() -> void:
+	var run := MapRun.new(GAME_CONFIG, HexLayout.new(1, 1, 1.0))
+	run.graph = MapGraph.new()
+	if run.stage_steps != [0, 6, 9, 12, 15, 18]:
+		_failures.append("崩解度门槛应为 0/6/9/12/15/18，实为 %s" % [run.stage_steps])
+	run.extreme_steps = 5.99
+	if run.get_extreme_stage() != 0:
+		_failures.append("5.99 步应仍在第 0 档")
+	run.extreme_steps = 6.0
+	if run.get_extreme_stage() != 1:
+		_failures.append("6 步应进入第 1 档")
+	run.extreme_steps = 18.0
+	if run.get_extreme_stage() != 5 or not is_equal_approx(run.get_stage_span(), 18.0):
+		_failures.append("18 步应进入第 5 档且进度条满格")
 
 
 ## 事件结算、卡组复制，以及缺少布局时拒绝创建地图。
