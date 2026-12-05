@@ -524,6 +524,14 @@ func set_end_turn_enabled(enabled: bool) -> void:
 
 
 ## 引导关高亮用：各区域在屏幕上的矩形，不可见时为空矩形。
+## 引导关高亮用：序列里当前能点的符号矩形，没有待选中的牌时为空。
+func get_sequence_candidate_rects() -> Array[Rect2]:
+	if not is_instance_valid(_sequence):
+		var none: Array[Rect2] = []
+		return none
+	return _sequence.get_candidate_rects()
+
+
 func get_focus_rects() -> Dictionary:
 	return {
 		&"hand": _control_rect(_hand_layer),
