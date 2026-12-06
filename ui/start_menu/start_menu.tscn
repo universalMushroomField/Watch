@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dsyrw463wtbrc" path="res://ui/start_menu/start_menu.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://gnc4rs5tchck" path="res://ui/character_select/character_select.tscn" id="2_dbk64"]
+[ext_resource type="Texture2D" uid="uid://sqgin3ogg1s8" path="res://public/art/watch/face_f.png" id="3_qpy53"]
 
 [node name="StartMenu" type="Control" unique_id=907568525]
 texture_filter = 1
@@ -32,6 +33,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+texture = ExtResource("3_qpy53")
 expand_mode = 1
 stretch_mode = 6
 

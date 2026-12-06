@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://dnnefwxml1i6v" path="res://fight/encounters/group.gd" id="group"]
 [ext_resource type="PackedScene" uid="uid://bg2usjxg7wspr" path="res://character/templates/mobs/spearfoot.tscn" id="guard"]
 [ext_resource type="Script" uid="uid://bfdrn2tmjehdq" path="res://fight/encounters/pool.gd" id="pool"]
-[ext_resource type="PackedScene" path="res://character/templates/mobs/mimic_insect.tscn" id="scout"]
+[ext_resource type="PackedScene" uid="uid://bqbin3h1h1ygq" path="res://character/templates/mobs/mimic_insect.tscn" id="scout"]
 
 [sub_resource type="Resource" id="g0_0"]
 script = ExtResource("group")

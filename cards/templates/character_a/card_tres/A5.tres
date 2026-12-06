@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://b6tfs4bly1nr"]
 
-[ext_resource type="Script" path="res://cards/scripts/card_data.gd" id="card"]
-[ext_resource type="Script" path="res://effect/effect.gd" id="effect"]
-[ext_resource type="Script" path="res://cards/scripts/card_tier.gd" id="tier"]
-[ext_resource type="Script" path="res://effect/draw_cards_effect.gd" id="draw"]
+[ext_resource type="Script" uid="uid://sspp6hiu7tk5" path="res://cards/scripts/card_data.gd" id="card"]
+[ext_resource type="Script" uid="uid://cymkf1w0b3h3y" path="res://effect/draw_cards_effect.gd" id="draw"]
+[ext_resource type="Script" uid="uid://bffkkoks4odyo" path="res://effect/effect.gd" id="effect"]
+[ext_resource type="Script" uid="uid://d4jxywm3ho6tq" path="res://cards/scripts/card_tier.gd" id="tier"]
 
 [sub_resource type="Resource" id="draw1"]
 script = ExtResource("draw")

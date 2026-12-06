@@ -2,11 +2,11 @@
 
 [ext_resource type="PackedScene" path="res://fight/encounters/mouthpiece.tscn" id="boss"]
 [ext_resource type="Script" uid="uid://dnnefwxml1i6v" path="res://fight/encounters/group.gd" id="group"]
-[ext_resource type="PackedScene" path="res://character/templates/mobs/mimic_insect.tscn" id="guard"]
-[ext_resource type="PackedScene" path="res://character/templates/mobs/monster.tscn" id="monster"]
+[ext_resource type="PackedScene" uid="uid://bqbin3h1h1ygq" path="res://character/templates/mobs/mimic_insect.tscn" id="guard"]
+[ext_resource type="PackedScene" uid="uid://c0f6552tip0lv" path="res://character/templates/mobs/monster.tscn" id="monster"]
 [ext_resource type="Script" uid="uid://bfdrn2tmjehdq" path="res://fight/encounters/pool.gd" id="pool"]
-[ext_resource type="PackedScene" path="res://character/templates/mobs/slime_mold.tscn" id="scout"]
-[ext_resource type="PackedScene" path="res://character/templates/mobs/spearbody.tscn" id="spearbody"]
+[ext_resource type="PackedScene" uid="uid://djr6o7bxy3s1n" path="res://character/templates/mobs/slime_mold.tscn" id="scout"]
+[ext_resource type="PackedScene" uid="uid://cntj336tpne7b" path="res://character/templates/mobs/spearbody.tscn" id="spearbody"]
 [ext_resource type="PackedScene" uid="uid://cwertes3ujrpk" path="res://character/templates/mobs/storager.tscn" id="storager"]
 
 [sub_resource type="Resource" id="g0_0"]
